@@ -281,8 +281,14 @@ func can_pause_bed() -> bool:
 	return is_sitting() and game.overlay_kind in ["hotel_bed_waiting", "hotel_bed_choices"]
 
 func handle_target(id: String) -> bool:
-	if id in ["town_walk_ctf","town_walk_school"]:
-		var destination := "ctf_bus_stop" if id == "town_walk_ctf" else "school_stop"
+	if id=="daily_board":
+		preload("res://scripts/game/daily_board.gd").show_board(AppState,SaveService,_daily_dialog,game._close_overlay)
+		return true
+	if id == "town_walk_school":
+		_show_travel("school_reception", "Accueil du lycée", "Entrer au lycée Louise Michel.")
+		return true
+	if id == "town_walk_ctf":
+		var destination := "ctf_bus_stop"
 		game._open_overlay("hotel_travel")
 		game._label(game.modal_content,"Accès à pied · " + TransitService.DESTINATIONS[destination],25)
 		game._label(game.modal_content,"Rejoindre l’entrée du bâtiment à pied. Aucun billet n’est nécessaire ; prenez votre sac avant de poursuivre l’histoire.")
@@ -318,7 +324,7 @@ func handle_target(id: String) -> bool:
 			"school_passage_return": _show_travel("school_passage", "Long couloir", "Revenir dans le couloir de liaison.")
 			"school_enter": _show_travel("school_reception", "Accueil du lycée", "Bienvenue au lycée Louise Michel. La surveillante vous accueille et peut vous accompagner aux ateliers.")
 			"school_exit", "school_reception_return": _show_travel("school_reception", "Accueil du lycée", "Rejoignez la vie scolaire et la sortie du lycée.")
-			"school_reception_exit": _show_travel("school_stop", "Sortir du lycée", "Rejoignez l’arrêt de bus devant l’entrée.")
+			"school_reception_exit": _show_travel("courtyard", "Sortir du lycée", "Rejoignez l’arrêt de bus devant l’entrée.")
 			"school_bus": _show_return_bus()
 			_: game._show_dialog("Salle cyber · Louise Michel", {"school_3d": "Imprimante 3D : châssis, plateau, tête et bobine de filament. Utilisez cet établi pour les futures activités de prototypage.", "school_laptops": "Deux ordinateurs portables dédiés aux manipulations du laboratoire.", "school_electronics": "Banc électronique : carte de prototypage et instrument de mesure. Les futurs exercices se feront en basse tension.", "school_network": "Baie pédagogique : commutateur, routeur, panneau de brassage et onduleur. Les équipements de ce laboratoire sont isolés du réseau réel.", "school_course": "Espace de cours : observez les postes, les câbles et les équipements. Les prochains défis seront ajoutés ici."}.get(id, "Poste de travail équipé : écran, clavier, souris et unité centrale. Les prochaines épreuves seront préparées dans cette salle."), game._close_overlay)
 		return true
@@ -671,7 +677,7 @@ func _show_bus() -> void:
 	game._wire_modal()
 
 func _board_bus(destination: String = "ctf_bus_stop") -> void:
-	var result: Dictionary = TransitService.travel(destination)
+	var result: Dictionary = TransitService.travel(destination, false, true)
 	if not result.ok:
 		_show_error("Trajet non enregistré",result,_show_bus)
 		return
@@ -823,3 +829,11 @@ func _start_school_escort() -> void:
 func finish_school_escort() -> void:
 	var panel=game.modal_content.get_node_or_null("school_escort_panel")
 	if is_instance_valid(panel): panel.finish()
+
+func _daily_dialog(title: String, body: String, choices: Array) -> void:
+	game._open_overlay("daily_board")
+	game._label(game.modal_content,title,25)
+	game._label(game.modal_content,body)
+	for i in choices.size():
+		game._button(game.modal_content,choices[i].text,choices[i].action,"daily_choice_%d"%i)
+	game._wire_modal()
