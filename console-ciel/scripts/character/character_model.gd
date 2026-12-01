@@ -11,6 +11,7 @@ var _materials={}
 var _appearance={}
 var _sample_rotations: Array[Quaternion]=[]
 var _sample_positions: Array[Vector3]=[]
+var _bone_indices: Dictionary = {}
 var _clips: Dictionary = {}
 var _model_id: String = ""
 var _world_shadows := false
@@ -20,6 +21,7 @@ func _load_body(id: String) -> void:
 	if figure!=null:
 		remove_child(figure)
 		figure.free()
+	_bone_indices.clear()
 	meshes.clear();_materials.clear();_clips.clear();_sample_rotations.clear();_sample_positions.clear()
 	animation=null;skeleton=null;_model_id=id
 	figure=load(BODIES[id]).instantiate()
@@ -80,9 +82,17 @@ func pose(walking: bool, seconds: float) -> void:
 		for i in skeleton.get_bone_count():
 			_sample_rotations.append(skeleton.get_bone_pose_rotation(i))
 			_sample_positions.append(skeleton.get_bone_pose_position(i))
+		if walking:
+			var stride:=TAU * seconds / animation.get_animation(selected).length
+			_sway("spine",Vector3(0,sin(stride)*.044,cos(stride)*.018))
+			_sway("head",Vector3(cos(stride*2)*.012,-sin(stride)*.022,0))
+
 func _sway(name_: String,angles: Vector3) -> void:
-	var index=skeleton.find_bone(name_)
-	if index<0: index=skeleton.find_bone(name_.replace("-1","_1"))
+	if not _bone_indices.has(name_):
+		var found=skeleton.find_bone(name_)
+		if found<0: found=skeleton.find_bone(name_.replace("-1","_1"))
+		_bone_indices[name_]=found
+	var index: int=_bone_indices[name_]
 	if index>=0 and index<_sample_rotations.size():skeleton.set_bone_pose_rotation(index,_sample_rotations[index]*Quaternion.from_euler(angles))
 func sit() -> void:
 	if skeleton==null:return
