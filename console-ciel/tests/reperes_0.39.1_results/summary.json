@@ -1,0 +1,56 @@
+{
+  "version": "0.39.1",
+  "source_suites": {
+    "school_ateliers_ui_tests": 65
+  },
+  "compiled_suites": [
+    {
+      "platform": "windows",
+      "name": "school_ateliers_ui_tests",
+      "assertions": 65,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "cd72ba572a99878c33052d83a38b008974239da677514f364edc2d037494f290",
+      "log_sha256": "ac0fb9c7ea94fe803d7429afb43800354c856abbe9d3a3031af87c2d8e738501"
+    },
+    {
+      "platform": "linux",
+      "name": "school_ateliers_ui_tests",
+      "assertions": 65,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "cd72ba572a99878c33052d83a38b008974239da677514f364edc2d037494f290",
+      "log_sha256": "ac0fb9c7ea94fe803d7429afb43800354c856abbe9d3a3031af87c2d8e738501"
+    },
+    {
+      "platform": "windows",
+      "name": "windows_art_pack",
+      "assertions": 111,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "a0697a21d8dc8c0f61db5eb9547a47759f7d83192df23ea4bf14f7765c296350",
+      "log_sha256": "e9bd476c8ed54f80544dff7a7100594ecbff1192e9d0717f9f25fe50393aa33f"
+    },
+    {
+      "platform": "linux",
+      "name": "windows_art_pack",
+      "assertions": 111,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "a0697a21d8dc8c0f61db5eb9547a47759f7d83192df23ea4bf14f7765c296350",
+      "log_sha256": "e9bd476c8ed54f80544dff7a7100594ecbff1192e9d0717f9f25fe50393aa33f"
+    }
+  ],
+  "native_linux_atelier_assertions": 89,
+  "native_arm64_execution": false,
+  "native_windows_execution": false,
+  "physical_controller_tested": false
+}
