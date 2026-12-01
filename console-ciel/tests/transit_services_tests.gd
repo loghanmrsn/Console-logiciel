@@ -30,7 +30,7 @@ func _run() -> void:
 	_check(not transit.travel("school_stop").ok and state.profile==before,"Double soumission impossible depuis l’arrivée")
 	_check(saves.read_profile(id).data==state.profile,"Disque et mémoire identiques")
 	state.clear_profile()
-	_check(profiles.select_profile(id).ok and state.profile.progress.room_id=="school_stop" and state.profile.wallet.points==20,"Reprise à l’arrivée : pas de nouveau billet")
+	_check(profiles.select_profile(id).ok and state.profile.progress.checkpoint_id=="school_arrival" and state.profile.progress.room_id=="courtyard" and state.profile.wallet.points==20,"Reprise à l’arrivée : pas de nouveau billet")
 	_check(transit.travel("courtyard").ok and state.profile.wallet.points==10 and state.profile.bus_travel.rides==2,"Retour payant une seule fois")
 	doc=state.profile.duplicate(true)
 	doc.wallet.points=0
