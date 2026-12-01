@@ -18,25 +18,15 @@ func _draw() -> void:
 		if use_baked_art and preload("res://scripts/game/baked_art.gd").draw_school(self,str(furniture_only.kind),furniture_only.rect): return
 		_prop_art(str(furniture_only.kind), furniture_only.rect)
 		return
-	draw_rect(Rect2(0,0,2000,1400), Color("8b9695") if zone == "school_stop" else Color("dce3e5"))
-	if zone in Ateliers.IDS: AtelierScene.draw_floor(self,zone)
+	draw_rect(Rect2(0,0,2000,1400), Color("dce3e5"))
+	if zone in Ateliers.IDS:
+		AtelierScene.draw_floor(self,zone)
+		if zone == "school_cyber": _text("Salle cyber",Vector2(1000,1170),22,DARK,true)
+		if zone == "school_workshop": _text("Imprimante 3D",Vector2(460,575),18,DARK,true)
 	elif zone in ["school_hall", "school_passage"]: _atelier_area()
-	elif zone == "school_stop": _exterior()
 	elif zone == "school_reception": School.Reception.draw(self)
 	else: _cyber()
 	preload("res://scripts/game/school_architecture.gd").draw_room(self,zone)
-
-func _exterior() -> void:
-	for y in range(440,1300,80): draw_line(Vector2(80,y),Vector2(1920,y),Color("929b98"),1)
-	Facade.draw_facade(self,School.EXTERIOR)
-	_text("RUFFEC · ENTRÉE",Vector2(400,470),19,DARK,true)
-	# Quiet landscaping and route to a clearly identified bus stop.
-	draw_rect(Rect2(880,900,240,340),Color("c9c7b8"))
-	draw_rect(Rect2(310,420,180,480),Color("c9c7b8"))
-	draw_rect(Rect2(310,800,810,180),Color("c9c7b8"))
-	for y in range(520,1210,60): draw_line(Vector2(880,y),Vector2(1120,y),Color("b6b7ab"),1)
-	_text("2 · LYCÉE LOUISE MICHEL",Vector2(1560,1175),20,DARK,true)
-	_text("BUS · RETOUR EN VILLE",Vector2(1560,1210),16,DARK,true)
 
 func _cyber() -> void:
 	for x in range(80,1920,120): draw_line(Vector2(x,64),Vector2(x,1336),Color("cbd4d6"),1)
@@ -48,7 +38,7 @@ func _cyber() -> void:
 	_text("POSTES PÉDAGOGIQUES",Vector2(770,1030),21,DARK,true)
 	_text("RÉSEAU ISOLÉ",Vector2(1630,355),18,DARK,true)
 	draw_rect(Rect2(860,1300,280,18),METAL)
-	_text("SORTIE · PARVIS / BUS",Vector2(1000,1285),19,DARK,true)
+	_text("SORTIE · ACCUEIL",Vector2(1000,1285),19,DARK,true)
 	# Cable paths run along the wall and between rows, outside the walking lanes.
 	draw_polyline(PackedVector2Array([Vector2(1810,260),Vector2(1810,930),Vector2(170,930)]),Color("9aabad"),8,true)
 	for y in [365,695]: draw_line(Vector2(170,y),Vector2(1810,y),Color("8ca4a7"),3)
