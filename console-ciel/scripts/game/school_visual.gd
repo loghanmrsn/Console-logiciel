@@ -22,11 +22,29 @@ func _draw() -> void:
 	if zone in Ateliers.IDS:
 		AtelierScene.draw_floor(self,zone)
 		if zone == "school_cyber": _text("Salle cyber",Vector2(1000,1170),22,DARK,true)
-		if zone == "school_workshop": _text("Imprimante 3D",Vector2(460,575),18,DARK,true)
+		_draw_equipment_labels()
 	elif zone in ["school_hall", "school_passage"]: _atelier_area()
 	elif zone == "school_reception": School.Reception.draw(self)
 	else: _cyber()
 	preload("res://scripts/game/school_architecture.gd").draw_room(self,zone)
+
+# Use the same approach points as the interaction prompts. Door signs belong
+# to the architecture and do not need an additional floor label.
+func _draw_equipment_labels() -> void:
+	var pc_number := 0
+	for point in School.interactions(zone):
+		var caption: String = point.label
+		match point.id:
+			"school_city_door", "school_passage_return", "school_hall", "school_exit":
+				continue
+			"school_3d": caption = "Imprimante 3D"
+			"school_network": caption = "Baie réseau"
+			"school_course": caption = "Tableau de cours"
+			_:
+				if str(point.id).begins_with("school_pc_"):
+					pc_number += 1
+					caption = "Poste cyber %02d" % pc_number
+		_text(caption, point.at + Vector2(0, 35), 18, DARK, true)
 
 func _cyber() -> void:
 	for x in range(80,1920,120): draw_line(Vector2(x,64),Vector2(x,1336),Color("cbd4d6"),1)
