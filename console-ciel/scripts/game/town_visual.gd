@@ -59,6 +59,23 @@ func _prop(spec: Dictionary) -> void:
 		if spec.kind=="fountain": Details.fountain_water(self,rect,water_time)
 		return
 	match str(spec.kind):
+		"school_shelter":
+			draw_texture_rect(preload("res://assets/campus3d/school_bus_shelter.png"),Rect2(at-Vector2(12,134),Vector2(234,175)),false)
+			_text("BUS · LYCÉE",rect.get_center()+Vector2(0,23),15)
+		"daily_board":
+			for x in [at.x+8,rect.end.x-8]:
+				draw_rect(Rect2(x,at.y-80,8,100),Color("674a34"))
+			Art.rounded(self,Rect2(at-Vector2(0,88),Vector2(rect.size.x,78)),Color("896846"),4)
+			_text("MISSIONS DU JOUR",rect.get_center()-Vector2(0,76),13)
+			for i in 3:
+				draw_rect(Rect2(at+Vector2(16+i*44,-57),Vector2(34,36)),Color("fff3d7"))
+				draw_circle(at+Vector2(33+i*44,-54),2,Color("ad5449"))
+		"internat":
+			_building({"rect":rect,"index":24,"floors":3,"title":"Internat"})
+			draw_rect(Rect2(at.x,rect.end.y-32,rect.size.x,22),Color("f9ecdc"))
+			for i in 15:
+				draw_rect(Rect2(at.x+i*38,rect.end.y-32,19,22),Color("bf6250"))
+			_text("INTERNAT · EN TRAVAUX",rect.get_center()+Vector2(0,108),20)
 		"building": _building(spec)
 		"cafe_table", "cafe_chair", "menu_board": Storefront.furniture(self,spec)
 		"campus_planter", "campus_bench", "campus_sign", "campus_arrow": SchoolFacade.prop(self,spec)
