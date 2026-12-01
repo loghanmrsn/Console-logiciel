@@ -1,5 +1,5 @@
 CONSOLE CIEL — LINUX ARM64 POUR RASPBERRY PI 4
-Logiciel 0.38.1 — Godot 4.6.3 stable — rendu Compatibility / OpenGL ES 3
+Logiciel 0.39.0 — Godot 4.6.3 stable — rendu Compatibility / OpenGL ES 3
 
 DÉMARRER
 1. Utilisez Raspberry Pi OS 64 bits avec bureau, sur votre Raspberry Pi 4.
@@ -321,3 +321,5 @@ Depuis l’accueil : Explorer le quartier et le lycée en 3D. Déplacez-vous au 
 
 PARCOURS RÉSEAU ET CYBERSÉCURITÉ — 0.38.1
 Explorer le quartier et le lycée en 3D → accueil → surveillante → couloir. Les salles Réseaux et Cybersécurité proposent six exercices successifs, sauvegardés par profil. La porte blanche tout à gauche du couloir ramène à l’accueil. Les exercices sont locaux et ne se connectent à aucun vrai réseau. Ils ne changent pas les points de l’enquête. La marche de base est environ 35 % plus rapide.
+
+Sur la place, le panneau près de la fontaine propose deux missions par jour. Une bonne réponse rapporte 15 points, une fois par mission et par profil. L’internat en chantier est visible à côté du lycée.
