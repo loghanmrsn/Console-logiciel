@@ -42,7 +42,7 @@ func _run() -> void:
 		_check(spec.kind!="sign","Grande pancarte du parvis supprimée")
 	for spec in preload("res://scripts/game/town_layout.gd").props():
 		_check(spec.kind!="campus_sign","Grande pancarte supprimée aussi en ville")
-	await _approach("school_enter")
+	await _approach("town_walk_school")
 	await _capture("lycee_sans_pancarte")
 	await _key(KEY_SPACE)
 	_check(_find("hotel_travel_go")!=null,"Porte d’accueil accessible au clavier")
@@ -147,7 +147,7 @@ func _run() -> void:
 	app.demo.hotel_story._start_school_escort()
 	await _frames(5)
 	_check(app.demo.world.room_id=="school_passage" and app.demo.overlay_kind.is_empty(),"Animations réduites : arrivée directe")
-	_check(hotel.travel("school_reception").ok and hotel.travel("school_stop").ok,"Sortie par accueil et parvis")
+	_check(hotel.travel("school_reception").ok and hotel.travel("courtyard").ok,"Sortie par accueil et parvis")
 	# Both straight hotel flights and both landing views share one renderer.
 	for view in [{"room":"building_02","checkpoint":"hall_stairs","at":Vector2(4190,3510),"image":"hotel_deux_escaliers_droits"},{"room":"hotel_stairs_1","checkpoint":"stairs_from_hall","at":Vector2(800,780),"image":"hotel_palier_droit"}]:
 		var copy: Dictionary=state.profile.duplicate(true)
