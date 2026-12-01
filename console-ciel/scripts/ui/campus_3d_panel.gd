@@ -217,6 +217,7 @@ func _interact(id: String) -> void:
 		_show_lesson(id)
 		return
 	match id:
+		"daily_board": preload("res://scripts/game/daily_board.gd").show_board(AppState,SaveService,_show_dialog,_close_dialog)
 		"to_workshop", "to_network", "to_cyber":
 			var destination=id.trim_prefix("to_")
 			_show_dialog(World.TITLES[destination], "Entrez pour explorer la salle et utiliser ses équipements.", [{"text":"Entrer", "action":func(): _travel(destination)}, {"text":"Rester dans le couloir", "action":_close_dialog}])
