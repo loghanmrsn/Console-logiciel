@@ -30,7 +30,7 @@ const ROUTES := {
  "school_cyber>school_hall": "school_hall_entry", "school_hall>school_cyber": "school_entry",
  "school_hall>school_passage": "school_passage_entry", "school_passage>school_hall": "school_hall_entry",
  "school_passage>school_workshop": "school_workshop_entry", "school_workshop>school_passage": "school_passage_entry",
- "school_stop>school_reception":"school_reception_entry", "school_reception>school_stop":"school_door",
+ "courtyard>school_reception":"school_reception_entry", "school_reception>courtyard":"school_door",
  "school_passage>school_reception":"school_reception_return", "school_cyber>school_reception":"school_reception_return",
  "school_passage>school_cyber":"school_entry",
 	"building_02>hotel_it": "it_entrance",
@@ -150,6 +150,8 @@ func travel(destination: String) -> Dictionary:
 	if not ROUTES.has(route):
 		return SaveService._fail("Empruntez la porte ou la volée d’escalier de ce passage.")
 	var hotel := state()
+	if destination == "school_reception" and source == "courtyard" and int(hotel.morning_stage) not in [6,9]:
+		return SaveService._fail("Récupérez votre sac avant d’entrer au lycée.")
 	if hotel.bed_state == "sitting":
 		return SaveService._fail("Vous êtes installé sur le lit. Choisissez de dormir ou de continuer à attendre.")
 	if destination == "hotel_it" and not hotel.reserved:
@@ -299,20 +301,21 @@ func collect_backpack() -> Dictionary:
 
 func bus_plan(destination: String = "ctf_bus_stop", returning: bool = false) -> Dictionary:
 	if destination not in ["ctf_bus_stop","school_stop","courtyard"]: return SaveService._fail("Arrêt inconnu.")
-	var ready := _ready_for(["ctf_bus_stop","school_stop"] if returning else ["courtyard"])
+	var ready := _ready_for(["ctf_bus_stop","courtyard"] if returning else ["courtyard"])
 	if not ready.ok: return ready
 	var hotel := state()
 	if not returning and int(hotel.morning_stage) not in [6,9]:
 		return SaveService._fail("Récupérez votre sac avec l’ordinateur avant de partir.")
 	var progress: Dictionary = AppState.profile.progress.duplicate(true)
 	if returning:
-		progress.hotel.morning_stage = 9 if CtfService.completed() else 6
+		if int(hotel.morning_stage) >= 6:
+			progress.hotel.morning_stage = 9 if CtfService.completed() else 6
 		progress.room_id = "courtyard"
 		progress.checkpoint_id = "from_first"
 	else:
 		if destination == "courtyard": return SaveService._fail("Vous êtes déjà en ville.")
 		progress.hotel.morning_stage = 9 if int(hotel.morning_stage) == 9 else (6 if destination == "school_stop" else 7)
-		progress.room_id = destination
+		progress.room_id = "courtyard" if destination == "school_stop" else destination
 		progress.checkpoint_id = "school_arrival" if destination == "school_stop" else "ctf_arrival"
 	progress.active_mission = ""
 	return SaveService._ok(progress)
