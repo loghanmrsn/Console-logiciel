@@ -1,0 +1,57 @@
+{
+  "version": "0.39.2",
+  "source_suites": {
+    "character_movement_tests": 18,
+    "compact_characters_tests": 72
+  },
+  "compiled_suites": [
+    {
+      "platform": "windows",
+      "name": "compact_characters_tests",
+      "assertions": 72,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "5c270e5487ee1e910e83f8311d05c4c3a0ea76c04aa7fa1ab94715bab9464dc1",
+      "log_sha256": "982863b4a61c6235e76e13d9ccb2e13839bed9dbb5bcbd3470aa5bf0ef209da2"
+    },
+    {
+      "platform": "linux",
+      "name": "compact_characters_tests",
+      "assertions": 72,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "5c270e5487ee1e910e83f8311d05c4c3a0ea76c04aa7fa1ab94715bab9464dc1",
+      "log_sha256": "982863b4a61c6235e76e13d9ccb2e13839bed9dbb5bcbd3470aa5bf0ef209da2"
+    },
+    {
+      "platform": "windows",
+      "name": "windows_art_pack",
+      "assertions": 111,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "66ea10e9720a4f28bb5839407117feb7d2381c50173e5a775231bbb185e37119",
+      "log_sha256": "e9bd476c8ed54f80544dff7a7100594ecbff1192e9d0717f9f25fe50393aa33f"
+    },
+    {
+      "platform": "linux",
+      "name": "windows_art_pack",
+      "assertions": 111,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "66ea10e9720a4f28bb5839407117feb7d2381c50173e5a775231bbb185e37119",
+      "log_sha256": "e9bd476c8ed54f80544dff7a7100594ecbff1192e9d0717f9f25fe50393aa33f"
+    }
+  ],
+  "native_linux_character_assertions": 81,
+  "native_arm64_execution": false,
+  "native_windows_execution": false,
+  "physical_controller_tested": false
+}
