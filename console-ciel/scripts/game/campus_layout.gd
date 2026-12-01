@@ -16,7 +16,7 @@ static func extent(zone: String) -> Vector2:
 static func checkpoints(zone: String) -> Dictionary:
 	if zone == "building_02":
 		return {"entrance": Vector2(3200, 4000), "new_entrance": Vector2(3200, 4000)}
-	return {"entrance": Vector2(900, 980), "from_first": Vector2(900, 980), "from_second": Vector2(900, 430)}
+	return {"school_arrival":Town.SCHOOL_BUS,"school_door":Town.SchoolFacade.entrance(Town.SCHOOL,80),"entrance": Vector2(900, 980), "from_first": Vector2(900, 980), "from_second": Vector2(900, 430)}
 
 static func rooms() -> Array[Rect2]:
 	var result: Array[Rect2] = []
@@ -56,5 +56,7 @@ static func entrances() -> Array[Dictionary]:
 static func interactions(zone: String) -> Array[Dictionary]:
 	if zone != "courtyard": return []
 	var result := entrances()
+	result.append({"id":"daily_board","label":"Panneau · missions quotidiennes","at":Town.FOUNTAIN+Vector2(245,-5),"radius":85.0})
+	result.append({"id":"school_bus","label":"Bus · centre-ville","at":Town.SCHOOL_BUS,"radius":82.0})
 	result.insert(2,{"id":"campus_bus","label":"Arrêt Centre / Ritz · destinations et billet","at":Vector2(1140,900),"radius":90.0})
 	return result
