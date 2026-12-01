@@ -136,7 +136,7 @@ func _run() -> void:
 	ride.advance(0)
 	await _capture("bus_descente_challenge")
 	await _activate("bus_ride_finish")
-	_check(app.demo.overlay_kind.is_empty() and app.demo.world.room_id=="school_stop","Descente au bon arrêt")
+	_check(app.demo.overlay_kind.is_empty() and app.demo.world.room_id=="courtyard" and app.demo.world.player.position.distance_to(Town.SCHOOL_BUS)<10,"Descente au bon arrêt")
 	_check(profiles.select_profile(profile_id).ok and state.profile.wallet.points==90,"Rechargement après billet sans nouveau débit")
 	await _approach("school_bus")
 	await _key(KEY_SPACE)
