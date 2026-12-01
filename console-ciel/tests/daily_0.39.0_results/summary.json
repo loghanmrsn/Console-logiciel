@@ -1,0 +1,106 @@
+{
+  "version": "0.39.0",
+  "source_suites": {
+    "campus_3d_tests": 53,
+    "transit_services_tests": 17,
+    "town_ui_tests": 695,
+    "daily_board_tests": 24,
+    "school_ui_tests": 88,
+    "character_movement_tests": 18,
+    "school_reception_ui_tests": 164
+  },
+  "compiled_suites": [
+    {
+      "platform": "windows",
+      "name": "school_ui_tests",
+      "assertions": 88,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "c8f91b83506a744f441327b283671512b451f05efa17487927c87444e847db21",
+      "log_sha256": "ae268862e6f1cbc42fff15aedaf946422f7df899d84265ee6bc07d5627c41e97"
+    },
+    {
+      "platform": "linux",
+      "name": "school_ui_tests",
+      "assertions": 88,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "c8f91b83506a744f441327b283671512b451f05efa17487927c87444e847db21",
+      "log_sha256": "ae268862e6f1cbc42fff15aedaf946422f7df899d84265ee6bc07d5627c41e97"
+    },
+    {
+      "platform": "windows",
+      "name": "town_ui_tests",
+      "assertions": 695,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "2c8d57377702e2f9c25be92f98d04eb43a6c4d40467a7179d81ce9186cecb6e9",
+      "log_sha256": "5d1c52635b2dc0edd6ccbaa13088cffc56654941b396a922e54178e0a395e158"
+    },
+    {
+      "platform": "linux",
+      "name": "town_ui_tests",
+      "assertions": 695,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "2c8d57377702e2f9c25be92f98d04eb43a6c4d40467a7179d81ce9186cecb6e9",
+      "log_sha256": "5d1c52635b2dc0edd6ccbaa13088cffc56654941b396a922e54178e0a395e158"
+    },
+    {
+      "platform": "windows",
+      "name": "daily_board_tests",
+      "assertions": 24,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "6c2c84222c931b5c37938be8d21fe0b985fc682fd2ccea7a1816934180362e43",
+      "log_sha256": "205039c64a53680fb3829094eef8d1ffce6bb2fea7d802901c68c7f6a3211395"
+    },
+    {
+      "platform": "linux",
+      "name": "daily_board_tests",
+      "assertions": 24,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "6c2c84222c931b5c37938be8d21fe0b985fc682fd2ccea7a1816934180362e43",
+      "log_sha256": "205039c64a53680fb3829094eef8d1ffce6bb2fea7d802901c68c7f6a3211395"
+    },
+    {
+      "platform": "windows",
+      "name": "windows_art_pack",
+      "assertions": 111,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "6f3b53340cfeb25a10d9f5ee1a1fffb9cf7470a52e51b99c99c888ef7f02da13",
+      "log_sha256": "e9bd476c8ed54f80544dff7a7100594ecbff1192e9d0717f9f25fe50393aa33f"
+    },
+    {
+      "platform": "linux",
+      "name": "windows_art_pack",
+      "assertions": 111,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "6f3b53340cfeb25a10d9f5ee1a1fffb9cf7470a52e51b99c99c888ef7f02da13",
+      "log_sha256": "e9bd476c8ed54f80544dff7a7100594ecbff1192e9d0717f9f25fe50393aa33f"
+    }
+  ],
+  "native_linux_town_assertions": 852,
+  "native_arm64_execution": false,
+  "native_windows_execution": false,
+  "physical_controller_tested": false
+}
