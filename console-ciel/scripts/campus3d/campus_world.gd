@@ -15,7 +15,7 @@ const SCENES = {
 	"network": preload("res://assets/campus3d/network.glb"),
 	"cyber": preload("res://assets/campus3d/cyber.glb")}
 const TITLES = {"square":"Parvis · quartier du lycée", "reception":"Lycée · accueil", "workshop":"Lycée · atelier CIEL", "corridor":"Lycée · couloir des ateliers", "network":"Parcours 1 · salle réseau", "cyber":"Parcours 2 · cybersécurité"}
-const PROMPTS = {"school":"Entrer à l’accueil", "post":"Consulter la boîte aux lettres", "flowers":"Découvrir les plantations", "books":"Ouvrir la boîte à livres", "fountain":"Examiner la fontaine", "exit":"Sortir", "supervisor":"Parler à la surveillante", "stairs":"Rejoindre les ateliers", "computer":"Examiner le poste informatique", "rack":"Vérifier la baie réseau", "to_workshop":"Entrer dans l’atelier CIEL", "to_network":"Entrer dans la salle réseau", "to_cyber":"Entrer dans la salle cybersécurité", "net_cable":"Baie réseau · relier le poste", "net_address":"PC-01 · configurer l’adresse IP", "net_gateway":"PC-02 · configurer la passerelle", "cyber_mail":"Messagerie · examiner le courriel", "cyber_mfa":"Compte · activer un second facteur", "cyber_incident":"Console d’analyse · traiter l’incident"}
+const PROMPTS = {"daily_board":"Lire les missions quotidiennes", "school":"Entrer à l’accueil", "post":"Consulter la boîte aux lettres", "flowers":"Découvrir les plantations", "books":"Ouvrir la boîte à livres", "fountain":"Examiner la fontaine", "exit":"Sortir", "supervisor":"Parler à la surveillante", "stairs":"Rejoindre les ateliers", "computer":"Examiner le poste informatique", "rack":"Vérifier la baie réseau", "to_workshop":"Entrer dans l’atelier CIEL", "to_network":"Entrer dans la salle réseau", "to_cyber":"Entrer dans la salle cybersécurité", "net_cable":"Baie réseau · relier le poste", "net_address":"PC-01 · configurer l’adresse IP", "net_gateway":"PC-02 · configurer la passerelle", "cyber_mail":"Messagerie · examiner le courriel", "cyber_mfa":"Compte · activer un second facteur", "cyber_incident":"Console d’analyse · traiter l’incident"}
 var zone := "square"
 var actor: CharacterBody3D
 var scenery: Node3D
@@ -34,6 +34,7 @@ var npc_time := 0.0
 var water: ShaderMaterial
 var streams: MeshInstance3D
 var water_running := true
+var _last_probe := Vector3.INF
 var _targets: Dictionary = {}
 
 func _ready() -> void:
@@ -103,6 +104,13 @@ func load_zone(id: String) -> void:
 			surface.set_shader_parameter("wood", str(mesh.name) in ["wood", "oak"])
 			mesh.material_override = surface
 	var data: Dictionary = manifest.zones[id]
+	if id=="square":
+		data=data.duplicate(true)
+		var annex: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/campus3d/square_annex.json"))
+		scenery.add_child(preload("res://assets/campus3d/square_annex.glb").instantiate())
+		data.collisions.append_array(annex.collisions)
+		data.labels.append_array(annex.labels)
+		data.anchors.merge(annex.anchors)
 	for placement in data.get("doors",[]):
 		var door=preload("res://assets/campus3d/fire_exit_door.glb").instantiate()
 		door.position=_vector(placement.position)
@@ -167,6 +175,7 @@ func load_zone(id: String) -> void:
 	location_changed.emit(TITLES[id])
 
 func teleport(at: Vector3) -> void:
+	_last_probe=Vector3.INF
 	actor.position = at
 	actor.velocity = Vector3.ZERO
 	actor.reset_physics_interpolation()
@@ -180,6 +189,8 @@ func set_locked(value: bool) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if actor == null or locked or escorting: return
+	if actor.position==_last_probe: return
+	_last_probe=actor.position
 	var candidate := ""
 	var distance := 2.0
 	for id in _targets:
