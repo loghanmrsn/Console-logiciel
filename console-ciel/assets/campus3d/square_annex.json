@@ -1,0 +1,79 @@
+{
+  "file": "square_annex.glb",
+  "sha256": "9005812eed63a33cc03e5f7960cf0dd5be6ce3d5fa08c477ca507e5aa2459389",
+  "triangles": 11988,
+  "collisions": [
+    {
+      "position": [
+        14,
+        3.0,
+        -9
+      ],
+      "size": [
+        8,
+        6,
+        4
+      ]
+    },
+    {
+      "position": [
+        14,
+        0.61,
+        -5.9
+      ],
+      "size": [
+        7.9,
+        0.1,
+        0.13
+      ]
+    },
+    {
+      "position": [
+        3.7,
+        1.4,
+        10
+      ],
+      "size": [
+        1.86,
+        1.1,
+        0.14
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "text": "MISSIONS DU JOUR",
+      "position": [
+        3.7,
+        1.77,
+        10.13
+      ],
+      "size": 0.0029
+    },
+    {
+      "text": "INTERNAT",
+      "position": [
+        14,
+        3.25,
+        -6.73
+      ],
+      "size": 0.008
+    },
+    {
+      "text": "EN TRAVAUX",
+      "position": [
+        14,
+        1.3,
+        -5.78
+      ],
+      "size": 0.005
+    }
+  ],
+  "anchors": {
+    "daily_board": [
+      3.7,
+      0,
+      11.1
+    ]
+  }
+}
