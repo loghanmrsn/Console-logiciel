@@ -4,7 +4,7 @@
   "engine": "Godot 4.6.3 Compatibility",
   "blender": "4.3.2",
   "source_sha256": "87da355c44a1bd18968947d2fc1772207d0e3ab3ec3944e3959cd349d9f27087",
-  "generator_sha256": "d518f39be4621b64afa4aa815fa14137aff213be9c50e515d90bc2606acc05f4",
+  "generator_sha256": "d469bce8dbcaebc63b8a24adf94dc4eea11be5d33962282b15e168404bd89991",
   "reference": "Two user-provided screenshots: compact human and white rabbit. Original 3D interpretation; no reference pixels or third-party meshes copied.",
   "prompt": "Compact friendly 3D characters: large rounded head, short sturdy body, expressive dark eyes, brown swept hair or white rabbit ears. Warm matte materials, original unbranded modular clothes. Scarf, backpack and round glasses. Feet at origin, natural upright walk, one fixed gameplay capsule.",
   "negative_prompt": "logos, copied textures, realistic adult facial microdetail, elongated limbs, ragdoll lean, variable collider scale",
@@ -12,7 +12,7 @@
     {
       "id": "classic",
       "file": "classic.glb",
-      "sha256": "fb92d60b88fa829f9ec05dfd439be2efc23c53295bbc0f3176e8a8f9a3f68e0b",
+      "sha256": "7f8f91c24b88ce20155a2d2a3cada861f68aa4a250c1dc3eb04ba5d4e66870e8",
       "all_variant_triangles": 117063,
       "meshes": 44,
       "bones": 13,
@@ -24,7 +24,7 @@
     {
       "id": "human",
       "file": "human.glb",
-      "sha256": "eae17db2076e60846a209a78c55f9d3a9e7315047c92602e2f71e4cb12462d66",
+      "sha256": "35da7a3e5b6270308038eea53855e1f7a51f76ad30299b2d039d3098c299859c",
       "all_variant_triangles": 118717,
       "meshes": 44,
       "bones": 13,
@@ -36,7 +36,7 @@
     {
       "id": "rabbit",
       "file": "rabbit.glb",
-      "sha256": "bb9551c93c8d4b83749354de2d689ba0f5b5429fe5dfb1aa05be26db300f22f5",
+      "sha256": "2506851bfa436d4213e5e58f493c4f5f42019f7b2a9d401facd0b893c3a92a1c",
       "all_variant_triangles": 118737,
       "meshes": 44,
       "bones": 13,
