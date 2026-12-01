@@ -26,7 +26,7 @@ const HOTEL_CHECKPOINTS := {
  "school_passage_tne":"school_passage", "school_passage_meeting":"school_passage", "school_passage_fed":"school_passage",
  "city_lab_entry": "school_network_lab", "city_workshop_return": "school_workshop",
  "school_hall_entry": "school_hall", "school_passage_entry": "school_passage", "school_workshop_entry": "school_workshop",
- "school_arrival": "school_stop", "school_door": "school_stop", "school_entry": "school_cyber",
+ "school_arrival": "courtyard", "school_door": "courtyard", "school_entry": "school_cyber",
 	"new_entrance": "building_02", "hall_it": "building_02", "hall_stairs": "building_02",
 	"it_entrance": "hotel_it", "stairs_from_hall": "hotel_stairs_1", "stairs_from_floor2": "hotel_stairs_1",
 	"floor2_stairs": "hotel_floor_2", "floor2_room206": "hotel_floor_2",
@@ -442,6 +442,10 @@ func validate_profile(value: Variant, expected_id: String = "") -> Dictionary:
 		return _fail("Le rôle super administrateur appartient au profil Dev dédié.")
 	if document.id == DEV_PROFILE_ID and document.get("role", "player") != "super_admin":
 		return _fail("Le profil Dev dédié doit conserver son rôle super administrateur.")
+	if document.has("daily_board"):
+		if not preload("res://scripts/game/daily_board.gd").valid(document.daily_board):
+			return _fail("Reçu de mission quotidienne invalide.")
+		document.daily_board.mask=int(document.daily_board.mask)
 	# Champ facultatif du schéma 1 : une image absente n'invalide jamais le profil.
 	# L'avatar du catalogue reste l'équipement possédé et sert de repli visuel.
 	if document.has("character") and not CharacterCatalog.valid(document.character):
@@ -482,6 +486,8 @@ func validate_profile(value: Variant, expected_id: String = "") -> Dictionary:
 	var progress: Dictionary = document.progress
 	if progress.has("campus3d") and not preload("res://scripts/campus3d/course_catalog.gd").valid(progress.campus3d):
 		return _fail("La progression des parcours 3D est invalide.")
+	if progress.get("room_id") == "school_stop" and progress.get("checkpoint_id") in ["school_door", "school_arrival"]:
+		progress.room_id = "courtyard"
 	var allowed_rooms := ["room_01", "room_02", "room_03", "room_04", "room_05", "maze_05", "courtyard"] + HOTEL_ROOMS
 	var allowed_checkpoints := ["entrance", "elevator", "exit", "maze_entry", "maze_terminal", "building_exit", "from_first", "from_second"] + HOTEL_CHECKPOINTS.keys() + MISSION_IDS
 	if not progress.get("started") is bool or not progress.get("room_id") is String or progress.room_id not in allowed_rooms or progress.get("checkpoint_id") not in allowed_checkpoints or not progress.get("completed_missions") is Array:
