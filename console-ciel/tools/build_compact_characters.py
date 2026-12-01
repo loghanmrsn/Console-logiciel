@@ -42,6 +42,39 @@ def reshape(v):
     return Vector((x * width, y * width, height(z)))
 
 
+def bell(z, centre, spread):
+    return math.exp(-((z - centre) / spread) ** 2)
+
+
+def sculpt(point):
+    """Shape the bind mesh and its fitted layers in the same coordinate space."""
+    x, y, z = point
+    side = 1 if x >= 0 else -1
+    # Calf volume sits higher at the back; the knee projects at the front.
+    if .10 < z < .78:
+        calf = bell(z, .30, .085)
+        knee = bell(z, .445, .065)
+        thigh = bell(z, .64, .095)
+        ankle = bell(z, .155, .037)
+        centre = side * .080
+        x = centre + (x-centre) * (1 + .26*calf - .15*knee + .12*thigh - .18*ankle)
+        x += side * (.008*calf - .005*knee)
+        y = y * (1 + .16*calf + .08*thigh) + .013*calf - .012*knee
+    elif .83 < z < 1.39:
+        # Blend across the shoulder seam so sleeves and torso meet smoothly.
+        arm = max(0, min(1, (abs(x)-.15)/.045))
+        arm = arm*arm*(3-2*arm)
+        forearm = bell(z, .99, .056)
+        elbow = bell(z, 1.083, .042)
+        shoulder = bell(z, 1.286, .060)
+        wrist = bell(z, .86, .035)
+        axis = side * (.233 - .042*shoulder)
+        x += arm * ((x-axis)*(.27*forearm - .14*elbow + .17*shoulder - .14*wrist) + side*.008*shoulder)
+        y += arm * (y*(.17*forearm + .12*shoulder) + .012*elbow - .008*forearm)
+        x *= 1 + (1-arm)*(.065*bell(z,1.28,.070) - .095*bell(z,1.035,.070))
+    return Vector((x, y, z))
+
+
 for style in ['classic', 'human', 'rabbit']:
     bpy.ops.wm.open_mainfile(filepath=str(source))
     rig = next(o for o in bpy.context.scene.objects if o.type == 'ARMATURE')
@@ -133,6 +166,14 @@ for style in ['classic', 'human', 'rabbit']:
         tube('accessory_glasses__temple', [(side*.061, -.077, 1.55), (side*.083, .025, 1.55)], .002, 'accessory')
     tube('accessory_glasses__bridge', [(-.009, -.077, 1.55), (0, -.08, 1.556), (.009, -.077, 1.55)], .002, 'accessory')
 
+    for obj in bpy.context.scene.objects:
+        if obj.type != 'MESH':
+            continue
+        world = obj.matrix_world.copy()
+        local = world.inverted_safe()
+        for vertex in obj.data.vertices:
+            vertex.co = local @ sculpt(world @ vertex.co)
+
     if style != 'classic':
         # Replace the adult face entirely instead of enlarging its fine details.
         for o in list(bpy.context.scene.objects):
@@ -166,7 +207,11 @@ for style in ['classic', 'human', 'rabbit']:
         bpy.ops.object.mode_set(mode='OBJECT')
         detail_offset = -.29
         skin = 'fur' if style == 'rabbit' else 'skin'
-        ell('body__round_head', (0, -.005, 1.165), (.211, .183, .223), skin)
+        head = ell('body__round_head', (0, -.005, 1.165), (.211, .183, .223), skin)
+        # Narrow the chin below the muzzle, keeping the eye and hat fit.
+        for vertex in head.data.vertices:
+            cheek = (vertex.co.z - (1.165 + detail_offset)) / .223
+            vertex.co.x *= 1 + .055*bell(cheek, -.13, .33) - .22*max(0, -cheek)**1.5
         if style == 'rabbit':
             for o in bpy.context.scene.objects:
                 if o.type == 'MESH' and o.name == 'body':
