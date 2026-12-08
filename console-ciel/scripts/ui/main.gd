@@ -1,5 +1,4 @@
 extends Control
-const CharacterConfigurator=preload("res://scripts/ui/character_configurator.gd")
 const DevConsole = preload("res://scripts/ui/dev_console_panel.gd")
 const GlassButton=preload('res://scripts/ui/translucent_button.gd')
 const ThemeFactory=preload('res://scripts/ui/theme_factory.gd')
@@ -387,6 +386,8 @@ func _clear(next: String) -> void:
 	_update_header()
 
 func _show_screen(next: String) -> void:
+	if PlatformService.lightweight and next in ["character","character_walk","campus3d"]:
+		next = "home"
 	if next in ['home','game','shop','settings','character','character_walk','campus3d'] and AppState.profile.is_empty(): next='profiles'
 	if is_instance_valid(modal) or _screen_building: return
 	_screen_building=true
@@ -610,7 +611,8 @@ func _profiles() -> void:
 	if AppState.profile.is_empty(): _button(content,'Quitter',_request_quit,'quit_profiles')
 
 func _profile_overview() -> void:
-	_button(content,'Mon personnage 3D et ses vêtements',func():_show_screen('character'),'profile_character')
+	if not PlatformService.lightweight:
+		_button(content,'Mon personnage 3D et ses vêtements',func():_show_screen('character'),'profile_character')
 	var panel=_panel(content)
 	panel.name='profile_overview'
 	var row=HBoxContainer.new()
@@ -925,9 +927,10 @@ func _home() -> void:
 		for index in range(1,entries.size()):
 			_add_home_game(home_game_library,entries[index],true)
 	_fit_home_library()
-	_button(content,'Mon personnage 3D',func():_show_screen('character'),'home_character')
-	_button(content,'Balade au parc des Cimes',_open_alpine_park,'home_alpine_park')
-	_button(content,'Explorer le quartier et le lycée en 3D',func():_show_screen('campus3d'),'home_campus_3d')
+	if not PlatformService.lightweight:
+		_button(content,'Mon personnage 3D',func():_show_screen('character'),'home_character')
+		_button(content,'Balade au parc des Cimes',_open_alpine_park,'home_alpine_park')
+		_button(content,'Explorer le quartier et le lycée en 3D',func():_show_screen('campus3d'),'home_campus_3d')
 
 func _add_home_game(host: Node,entry: Dictionary,compact: bool) -> Control:
 	var educational=entry.id==GameLibrary.EDUCATIONAL_ID
@@ -1129,6 +1132,9 @@ func _game() -> void:
 	_responsive()
 
 func _shop() -> void:
+	if PlatformService.lightweight:
+		_console_shop()
+		return
 	var sections=HBoxContainer.new()
 	sections.add_theme_constant_override('separation',10)
 	content.add_child(sections)
@@ -1136,7 +1142,7 @@ func _shop() -> void:
 	var console=_button(sections,'Jeux et thèmes',func():shop_section='console';_show_screen('shop'),'shop_console')
 	(dressing if shop_section=='dressing' else console).theme_type_variation='NavigationSelected'
 	if shop_section=='dressing':
-		var store=preload("res://scripts/ui/wardrobe_shop.gd").new()
+		var store=load("res://scripts/ui/wardrobe_shop.gd").new()
 		store.host=self
 		content.add_child(store)
 		store.navigation_changed.connect(_wire_navigation)
@@ -1703,7 +1709,7 @@ func _game_controls_hint() -> String:
 	return '%s : interagir · %s : sprint · %s : missions · %s : carte · %s : pause' % [InputSetup.label_for('game_interact'), InputSetup.label_for('game_sprint'), InputSetup.label_for('game_missions'), InputSetup.label_for('game_map'), InputSetup.label_for('pause')]
 
 func _character() -> void:
-	var panel=CharacterConfigurator.new()
+	var panel=load("res://scripts/ui/character_configurator.gd").new()
 	content.add_child(panel)
 	panel.close_requested.connect(_leave_character)
 	panel.navigation_changed.connect(_wire_navigation)
@@ -1718,14 +1724,14 @@ func _leave_character() -> void:
 	else:_show_screen('home')
 
 func _character_walk() -> void:
-	var panel=preload("res://scripts/ui/character_walk_panel.gd").new()
+	var panel=load("res://scripts/ui/character_walk_panel.gd").new()
 	content.add_child(panel)
 	panel.close_requested.connect(func():_show_screen("character"))
 
 var _campus_start := "square"
 
 func _campus_3d() -> void:
-	var panel = preload("res://scripts/ui/campus_3d_panel.gd").new()
+	var panel = load("res://scripts/ui/campus_3d_panel.gd").new()
 	panel.initial_zone = _campus_start
 	_campus_start = "square"
 	content.add_child(panel)
