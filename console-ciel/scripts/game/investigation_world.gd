@@ -840,7 +840,7 @@ func set_bed_pose(pose: String) -> void:
 	elif was_seated:
 		player.position = HotelLayout.checkpoints("hotel_room_206").room206_bed
 	if was_seated != _hotel_seated(): player.reset_physics_interpolation()
-	if is_instance_valid(player.sprite): player.sprite.visible = false
+	if is_instance_valid(player.sprite): player.sprite.visible = player.avatar3d == null and not _hotel_seated()
 	set_meta("hide_character_3d",_hotel_seated())
 	if is_instance_valid(player.avatar3d): player.avatar3d.visible=not _hotel_seated()
 	player.controls_enabled = _controls_enabled and not _hotel_seated()
