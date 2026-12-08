@@ -14,7 +14,8 @@ const METAL := Color("8fa5a7")
 const RAIL := Color("dbc46f")
 func _ready() -> void:
 	resized.connect(queue_redraw)
-	avatar3d=preload("res://scripts/character/character_view.gd").new()
+	if PlatformService.lightweight: return
+	avatar3d=load("res://scripts/character/character_view.gd").new()
 	avatar3d.preview_mode=false
 	avatar3d.configure(CharacterService.current().appearance)
 	add_child(avatar3d)
@@ -98,6 +99,8 @@ func _draw() -> void:
 		avatar3d.heading=PI if phase==2 else 0.0
 		avatar3d.phase=amount*1.5
 		avatar3d.refresh()
+	else:
+		draw_texture_rect(texture,Rect2(guest-Vector2(24,61),Vector2(48,61)),false)
 	if phase==2 or phase==1 and amount>.96:
 		_seat_front(seat,91)
 		for x in [-10,10]:
