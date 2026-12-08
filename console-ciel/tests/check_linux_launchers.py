@@ -46,6 +46,7 @@ class LinuxLauncherTests(unittest.TestCase):
             " 'data': os.environ.get('XDG_DATA_HOME'),\n"
             " 'config': os.environ.get('XDG_CONFIG_HOME'),\n"
             " 'state': os.environ.get('XDG_STATE_HOME'),\n"
+            " 'mesa': [os.environ.get(k) for k in ('DRI_PRIME', 'LIBGL_ALWAYS_SOFTWARE', 'GALLIUM_DRIVER')],\n"
             " 'display': os.environ.get('DISPLAY'),\n"
             " 'wayland': os.environ.get('WAYLAND_DISPLAY')\n"
             "}), encoding='utf-8')\n"
@@ -60,6 +61,7 @@ class LinuxLauncherTests(unittest.TestCase):
             PATH=f"{self.mock_bin}{os.pathsep}{os.environ['PATH']}",
             MOCK_RECORD=str(self.record),
             MOCK_MACHINE="aarch64",
+            DRI_PRIME="1",
             MOCK_BITS="64",
             DISPLAY=":test",
             XDG_DATA_HOME=str(self.root / "données personnelles"),
@@ -142,8 +144,9 @@ class LinuxLauncherTests(unittest.TestCase):
         invocation = self.invocation()
         self.assertEqual(
             invocation["args"],
-            ["--rendering-method", "gl_compatibility", "--rendering-driver", "opengl3_es", *arguments],
+            ["--display-driver", "x11", "--rendering-method", "gl_compatibility", "--rendering-driver", "opengl3", *arguments],
         )
+        self.assertEqual(invocation["mesa"], [None, "1", "llvmpipe"])
         self.assertEqual(invocation["cwd"], str(self.package))
         for key, variable in (("data", "XDG_DATA_HOME"), ("config", "XDG_CONFIG_HOME"), ("state", "XDG_STATE_HOME")):
             self.assertEqual(invocation[key], self.env[variable])
@@ -156,6 +159,7 @@ class LinuxLauncherTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.invocation()["wayland"], "wayland-test")
         self.assertIsNone(self.invocation()["display"])
+        self.assertEqual(self.invocation()["args"][-1], "opengl3_es")
 
     def test_accepts_arm64_alias(self) -> None:
         self.env["MOCK_MACHINE"] = "arm64"
@@ -252,7 +256,7 @@ class LinuxLauncherTests(unittest.TestCase):
         self.assertEqual(self.invocation()["cwd"], str(self.package))
         self.assertEqual(
             self.invocation()["args"],
-            ["--rendering-method", "gl_compatibility", "--rendering-driver", "opengl3_es"],
+            ["--display-driver", "x11", "--rendering-method", "gl_compatibility", "--rendering-driver", "opengl3"],
         )
 
 
