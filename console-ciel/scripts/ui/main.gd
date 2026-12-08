@@ -926,6 +926,7 @@ func _home() -> void:
 			_add_home_game(home_game_library,entries[index],true)
 	_fit_home_library()
 	_button(content,'Mon personnage 3D',func():_show_screen('character'),'home_character')
+	_button(content,'Balade au parc des Cimes',_open_alpine_park,'home_alpine_park')
 	_button(content,'Explorer le quartier et le lycée en 3D',func():_show_screen('campus3d'),'home_campus_3d')
 
 func _add_home_game(host: Node,entry: Dictionary,compact: bool) -> Control:
@@ -1721,7 +1722,15 @@ func _character_walk() -> void:
 	content.add_child(panel)
 	panel.close_requested.connect(func():_show_screen("character"))
 
+var _campus_start := "square"
+
 func _campus_3d() -> void:
 	var panel = preload("res://scripts/ui/campus_3d_panel.gd").new()
+	panel.initial_zone = _campus_start
+	_campus_start = "square"
 	content.add_child(panel)
 	panel.close_requested.connect(func(): _show_screen("home"))
+
+func _open_alpine_park() -> void:
+	_campus_start = "alpine_park"
+	_show_screen("campus3d")
