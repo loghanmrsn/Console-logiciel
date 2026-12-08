@@ -4,6 +4,14 @@ extends Node
 var can_shutdown: bool = false
 var shutdown_status: String = "Arrêt système non configuré"
 
+var lightweight := false
+
+func _ready() -> void:
+	lightweight = OS.has_feature("raspberry_pi") or is_pi() or "--pi-2d" in OS.get_cmdline_user_args()
+	if lightweight:
+		Engine.max_fps = 30
+		OS.low_processor_usage_mode = true
+
 func is_pi() -> bool:
 	if OS.get_name() != "Linux":
 		return false
