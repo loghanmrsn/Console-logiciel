@@ -34,4 +34,8 @@ if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
 fi
 
 cd -- "$package_directory"
+if [[ -n "${DISPLAY:-}" ]]; then
+    exec env -u DRI_PRIME LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+        "$binary" --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 "$@"
+fi
 exec "$binary" --rendering-method gl_compatibility --rendering-driver opengl3_es "$@"
