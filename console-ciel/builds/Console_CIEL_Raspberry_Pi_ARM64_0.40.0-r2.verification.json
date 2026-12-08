@@ -1,0 +1,4323 @@
+{
+  "executable": "builds/linux-arm64-raspberry-pi-0.40.0-r2/console-ciel.arm64",
+  "executable_bytes": 91187128,
+  "executable_sha256": "2c91dadc4688c11a7132e2e35348c02f1966dac072db25d024df3909265a6b55",
+  "archive": "builds/Console_CIEL_Raspberry_Pi_ARM64_0.40.0-r2.zip",
+  "zip_bytes": 52137493,
+  "zip_sha256": "a83245c91e4c9d01af8e3b1346cc69a88a82e219c9dbfd6eee5d89b6fd76f912",
+  "crc_valid": true,
+  "archive_entries": [
+    "Installer_raccourci.sh",
+    "LIRE_MOI.txt",
+    "Lancer_Console_CIEL.sh",
+    "assets/LICENSES.md",
+    "assets/console.svg",
+    "assets/licenses/CC0.txt",
+    "assets/licenses/GODOT_LICENSE_TEXTS.json",
+    "assets/licenses/GODOT_MIT.txt",
+    "assets/licenses/GODOT_THIRD_PARTY.json",
+    "assets/licenses/OFL-1.1.txt",
+    "console-ciel.arm64",
+    "images_profil/.gdignore",
+    "images_profil/LIRE_MOI.txt",
+    "pseudo_blacklist.json"
+  ],
+  "archive_files": [
+    {
+      "file": "Installer_raccourci.sh",
+      "bytes": 2707,
+      "sha256": "c05604e8dd313fd4c001bbc399ecb19085c91d7af03e02d3c64416a9b11db493"
+    },
+    {
+      "file": "LIRE_MOI.txt",
+      "bytes": 23212,
+      "sha256": "bd417ddf039c2a7705cac95938e3e40cd0560721cd90042fedb74fa211e18228"
+    },
+    {
+      "file": "Lancer_Console_CIEL.sh",
+      "bytes": 1639,
+      "sha256": "46588f118b46dd3503c1182baf2aef983e5c52b5b40d82671a56e82cdde0bb92"
+    },
+    {
+      "file": "assets/LICENSES.md",
+      "bytes": 8875,
+      "sha256": "9cf8c2369d80577935dff9126188ae7db778403cdbe2f6c508a670631bf0f8eb"
+    },
+    {
+      "file": "assets/console.svg",
+      "bytes": 575,
+      "sha256": "84b232995f73cdb9489adf9ed5360bb9879340f34a82886b4f753b32e48b4d7d"
+    },
+    {
+      "file": "assets/licenses/CC0.txt",
+      "bytes": 6407,
+      "sha256": "7243e91b49def43dc7382f37840dafa4edef6dfe982ba9e79d962cb80a0612a4"
+    },
+    {
+      "file": "assets/licenses/GODOT_LICENSE_TEXTS.json",
+      "bytes": 79548,
+      "sha256": "d48c6a837ae047c4bb50e7b35c27561ce7d215acf0df987e038d56e9d93681d0"
+    },
+    {
+      "file": "assets/licenses/GODOT_MIT.txt",
+      "bytes": 1149,
+      "sha256": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80"
+    },
+    {
+      "file": "assets/licenses/GODOT_THIRD_PARTY.json",
+      "bytes": 31441,
+      "sha256": "1a0c7909f34bd11b6b53bed1c5ed130e4d160b06caf9deea6ebf9908fef68a87"
+    },
+    {
+      "file": "assets/licenses/OFL-1.1.txt",
+      "bytes": 3910,
+      "sha256": "3092e1d96ed197a6ce12a0d79db784fe4e567ea7e933aa0506e8ebf776a11bf4"
+    },
+    {
+      "file": "console-ciel.arm64",
+      "bytes": 91187128,
+      "sha256": "2c91dadc4688c11a7132e2e35348c02f1966dac072db25d024df3909265a6b55"
+    },
+    {
+      "file": "images_profil/.gdignore",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "images_profil/LIRE_MOI.txt",
+      "bytes": 1062,
+      "sha256": "096f4ecc3d6cbc1cf093625b77eb8c6af8e469ee1521cbbc6c5c49e59652d20e"
+    },
+    {
+      "file": "pseudo_blacklist.json",
+      "bytes": 458,
+      "sha256": "9ff8efa17ad0b40cd29e08d695182cd55eac42dc94dd6a9eb0a21f450b55c9e6"
+    }
+  ],
+  "unix_executable_modes": {
+    "console-ciel.arm64": "0o755",
+    "Lancer_Console_CIEL.sh": "0o755",
+    "Installer_raccourci.sh": "0o755"
+  },
+  "architecture": "ELF64 little endian AArch64",
+  "elf_machine": 183,
+  "elf_type": "EXEC",
+  "interpreter": "/lib/ld-linux-aarch64.so.1",
+  "program_headers": 10,
+  "section_headers": 32,
+  "embedded_files": [
+    {
+      "file": ".godot/exported/133200997/export-088e461bfc6d856aee27a936aca65a48-console_theme.res",
+      "bytes": 519,
+      "md5": "c8d9d01fd4fa038298c748c644c0aba2"
+    },
+    {
+      "file": ".godot/exported/133200997/export-0eb8574bb7fd6477440fed68fa7911c4-investigation_world.scn",
+      "bytes": 711,
+      "md5": "b24961c7148b838ee32a4fa8efc8663b"
+    },
+    {
+      "file": ".godot/exported/133200997/export-19246414aa9fb561ced4b8dce477acec-default_bus_layout.res",
+      "bytes": 725,
+      "md5": "99f2de62e8a92adb40ddc75c32b4b700"
+    },
+    {
+      "file": ".godot/exported/133200997/export-3ad5c15c4f3250da0cc7c1af1770d85f-main.scn",
+      "bytes": 876,
+      "md5": "5efd1a6f9b37910f1fcb8dce77fea561"
+    },
+    {
+      "file": ".godot/exported/133200997/export-3d0be3949fcba8ed0f83d816dc760758-demo_game.scn",
+      "bytes": 880,
+      "md5": "355e49bdef2d9543539c4e45e1d88a9a"
+    },
+    {
+      "file": ".godot/exported/133200997/export-94521c7a4727707462c1341803e76bd8-test_game.scn",
+      "bytes": 880,
+      "md5": "ff6df2f96efb8a212026d14ffc664188"
+    },
+    {
+      "file": ".godot/exported/133200997/export-9bb02b5c7b6edcdb6d8b9659f486990f-startup.scn",
+      "bytes": 1259,
+      "md5": "63b5f9b9a6cb252138e28f3668e8ebc3"
+    },
+    {
+      "file": ".godot/global_script_class_cache.cfg",
+      "bytes": 340,
+      "md5": "af97f4912a069877d42063a6b060fee0"
+    },
+    {
+      "file": ".godot/imported/00484d60769cd6faa22f.png-bc3e09fba3a071aa4434e8a9642f170a.ctex",
+      "bytes": 25510,
+      "md5": "d79fede46cb7fdf858837ffb13c2685e"
+    },
+    {
+      "file": ".godot/imported/0099dac7ca5cfe1cb399.png-319f54417d56a5346d51b32fc9d09717.ctex",
+      "bytes": 27702,
+      "md5": "da86be8ce5586978de3816d7130dafc8"
+    },
+    {
+      "file": ".godot/imported/0286b5c2e61987a90cae.png-bc1fc7d33f475a070ab24674e32ff023.ctex",
+      "bytes": 1852,
+      "md5": "415b4eec8f27abfc3a8a306f1db80bc0"
+    },
+    {
+      "file": ".godot/imported/02d774ff8c91acb3780c.png-a260cd3e9890690db61acdb9b849aee1.ctex",
+      "bytes": 23090,
+      "md5": "06543a9d162907fd2b3971e3b89e7f39"
+    },
+    {
+      "file": ".godot/imported/0367c55580ecb65ff152.png-2045fd5fe3b46e5b160f8a2bad95446f.ctex",
+      "bytes": 550098,
+      "md5": "e6673637823e58380cf8324f16f3e681"
+    },
+    {
+      "file": ".godot/imported/060ecad73d28579907cf.png-a95af64da2a82d06faad4fae68e1c91a.ctex",
+      "bytes": 1102,
+      "md5": "996aa269720d9e6e9eb2668fa61cb8c5"
+    },
+    {
+      "file": ".godot/imported/081dc71c96ec05935a67.png-aee36534e9371ca0e288fbd6d2fa8306.ctex",
+      "bytes": 1930,
+      "md5": "1bd3f92d0f82866a701e0c7c398844cd"
+    },
+    {
+      "file": ".godot/imported/0be6f5060d2f2dc081ce.png-b96ce99ac6825c373bbafd2f469bf6af.ctex",
+      "bytes": 4208,
+      "md5": "1e95d96a00ddd139c2fe7c53f3e4e3b4"
+    },
+    {
+      "file": ".godot/imported/0c2b293bd764f8eb3840.png-bd1d8dca0a7df4659ba109748dc43c06.ctex",
+      "bytes": 1656,
+      "md5": "62fdd2310f1537bb2da405863c588f10"
+    },
+    {
+      "file": ".godot/imported/0dffa6441bf5cdd9c83f.png-01fee7e76171951ecfcdb600434022a7.ctex",
+      "bytes": 27376,
+      "md5": "5684928d00d6f928642a851652e1f320"
+    },
+    {
+      "file": ".godot/imported/1266b10af23cc9389e0a.png-9e59cceaa1a858a01b93ad132ba1ce4c.ctex",
+      "bytes": 1856,
+      "md5": "3f9a81e76f0608587ee16a6be41fdacb"
+    },
+    {
+      "file": ".godot/imported/13d36d71556215e50158.png-e7070d5bb0470d7a71dea933bee728b9.ctex",
+      "bytes": 1856,
+      "md5": "342d039fae2391788f5518115be10dbb"
+    },
+    {
+      "file": ".godot/imported/14caa8841a5035a5ab5d.png-5687e1ae2399882c7b5f8155c13acc73.ctex",
+      "bytes": 2530,
+      "md5": "6f7a203ac3f3a42d9c8131c3f9344509"
+    },
+    {
+      "file": ".godot/imported/1640b71f931f8ddf646d.png-63c92e27da589bbefe13035da41e21a0.ctex",
+      "bytes": 28888,
+      "md5": "9ef3fd8f1b7feb2af602ddca90db9fc9"
+    },
+    {
+      "file": ".godot/imported/19b1d0cd0c8f4a7a9b86.png-f3df99d8a28c1ff37ac909ea64d32e76.ctex",
+      "bytes": 3978,
+      "md5": "7965658a0aec34447fbf3078c4efb574"
+    },
+    {
+      "file": ".godot/imported/19ff5e392b27264f57b8.png-6f32d4d0ddb91f42a556db01ac3fa0c1.ctex",
+      "bytes": 3618,
+      "md5": "3bf464e83532b6e8081324cdf8bfdf53"
+    },
+    {
+      "file": ".godot/imported/1a1eab06264f648e3556.png-8f9b41aae2f123b7e0f7a8c33ffba62f.ctex",
+      "bytes": 30226,
+      "md5": "6459ce261ad6c9ae50d33e8219cde923"
+    },
+    {
+      "file": ".godot/imported/1a79f49b8aa472c9ef7d.png-01bc6871ab76143c21e31363a6fd362f.ctex",
+      "bytes": 1854,
+      "md5": "9c0022f373fdacf501cbcb3d4ac5ff34"
+    },
+    {
+      "file": ".godot/imported/1e284e85cd11b2ff1152.png-3f4aca5792bb75eff19a4f7fda346830.ctex",
+      "bytes": 992,
+      "md5": "65e6a899841c5e7d1bba70bd06351e89"
+    },
+    {
+      "file": ".godot/imported/234d5eb71b4decd86f12.png-3a11043bf94849e4a0093bee4ee8f815.ctex",
+      "bytes": 23926,
+      "md5": "a9d0940644abec32a0d51fb3e8e20458"
+    },
+    {
+      "file": ".godot/imported/30686e26fea42c199737.png-99c4938521b47ab03af8589ffd511b1a.ctex",
+      "bytes": 1662,
+      "md5": "05b809f019dd7b6ff969bf72c96ab349"
+    },
+    {
+      "file": ".godot/imported/36b43282ce55be4ff467.png-8ade8891b41a9737a8560f624bbfa2a5.ctex",
+      "bytes": 11462,
+      "md5": "c02f8dc30d1da2952cd6c068b5260d13"
+    },
+    {
+      "file": ".godot/imported/39ee287970945a01e539.png-fc859ae2d57a06c5108cb3849f5637f8.ctex",
+      "bytes": 1920,
+      "md5": "431df17715ac8e6b17af32dc4897c57a"
+    },
+    {
+      "file": ".godot/imported/3f3202190af4808ef153.png-c4e6c270b380b3fc4e76be5bb101480e.ctex",
+      "bytes": 3654,
+      "md5": "f12d2f0be1f5e31e6ee4363747de76b2"
+    },
+    {
+      "file": ".godot/imported/457d5bbd7f2ee7b8d7df.png-3e2ef652854aed1928de2ed06f6c635c.ctex",
+      "bytes": 2530,
+      "md5": "6f7a203ac3f3a42d9c8131c3f9344509"
+    },
+    {
+      "file": ".godot/imported/466cf3886c44c36d7617.png-75590023de629fd72596b3baa422dd25.ctex",
+      "bytes": 25654,
+      "md5": "d3db35e4a95db8d50b2e9f67bc62d2f7"
+    },
+    {
+      "file": ".godot/imported/502c3602bde229707d30.png-a3c3b1da87c04a3cd42c8aa52dc397d8.ctex",
+      "bytes": 1102,
+      "md5": "996aa269720d9e6e9eb2668fa61cb8c5"
+    },
+    {
+      "file": ".godot/imported/53372f3273de5d5f4c81.png-7ead7379d1a16159f7484bb0c8f3c87b.ctex",
+      "bytes": 2006,
+      "md5": "41067613b82bcf4d56e4360f7f30dbce"
+    },
+    {
+      "file": ".godot/imported/546de028fbdebeaa1dee.png-04418bf009d943cfefb301863adfe411.ctex",
+      "bytes": 1860,
+      "md5": "6ba202336454bee4468050f792f11c4e"
+    },
+    {
+      "file": ".godot/imported/59c46b7730b1788229af.png-9a9c7f98a123e4a5fddb220e7135a9f8.ctex",
+      "bytes": 994,
+      "md5": "c65be42c099f6c8e27583c4a8f8df175"
+    },
+    {
+      "file": ".godot/imported/5b5368d44c7abcaa157b.png-2eb77c0dde72cda2346d8fcf748f682b.ctex",
+      "bytes": 1638,
+      "md5": "da887c37f3dbe7ea79168fe325ad3ee1"
+    },
+    {
+      "file": ".godot/imported/64cfe984bc2c33a25f01.png-313bbeca7e5a5282d718afb6d1cf58cb.ctex",
+      "bytes": 15392,
+      "md5": "05204e490ae24048f2c6e3d84f3f5dde"
+    },
+    {
+      "file": ".godot/imported/654d8505bfc3ee5d1c41.png-edc4af4363c4f3844d303b630debba8f.ctex",
+      "bytes": 2008,
+      "md5": "96cd1a539e666c1ce39e772cd0a4d15c"
+    },
+    {
+      "file": ".godot/imported/66abb5a95ff01758a0d8.png-6903e31831b74b83897ccf0a54dd5839.ctex",
+      "bytes": 20568,
+      "md5": "971910e798eb3ee9f52b70ea38967458"
+    },
+    {
+      "file": ".godot/imported/6a16cb10e99f03437b69.png-76fa495695e8535a61bfb2844fa724eb.ctex",
+      "bytes": 36354,
+      "md5": "018c002ab0f7b35c8d5b309635794440"
+    },
+    {
+      "file": ".godot/imported/70a8f70e05b20a4b2a68.png-6b73dc001cd5e54ef6e07651ae0a707a.ctex",
+      "bytes": 28898,
+      "md5": "ab64fc0007479ded25b2b9245f24c030"
+    },
+    {
+      "file": ".godot/imported/713b4142b0a2d91f5b5f.png-4c0ad8d1d9b6f2938f062a23c39aeac9.ctex",
+      "bytes": 26858,
+      "md5": "8d03bbd814a40bc37aade950248360c0"
+    },
+    {
+      "file": ".godot/imported/73c1da4d35283b82e8a9.png-890e5d202658d524d3098cc7347d2a23.ctex",
+      "bytes": 992,
+      "md5": "dbb0322eca6f5b67e6f4821515f4f38c"
+    },
+    {
+      "file": ".godot/imported/73df8ceaf67f756223e2.png-4ffbb84901e208b84fa5f7feae588c44.ctex",
+      "bytes": 2352,
+      "md5": "0af039cfd194de6e000a1acfce337dfe"
+    },
+    {
+      "file": ".godot/imported/740daba7143c848c1e2a.png-fd1568ea26dc536af9325e85ee6df90d.ctex",
+      "bytes": 19496,
+      "md5": "07a8ccce75ef3df7b056ec9c441c3e31"
+    },
+    {
+      "file": ".godot/imported/76467c17241826b27ca8.png-0d3d42cc962ce26ccba8da52ac51a5d1.ctex",
+      "bytes": 26832,
+      "md5": "2e43caec1a9d06a0e13d912e0558af1d"
+    },
+    {
+      "file": ".godot/imported/777e9cf96ea8fa04aec8.png-4678519fcee821fb8cecb568adfb746e.ctex",
+      "bytes": 28660,
+      "md5": "993c00ab7b0613a14522230eac7f0820"
+    },
+    {
+      "file": ".godot/imported/7973d6cbe7f301015371.png-a8eef38b5040d3ae667943341d82cdc5.ctex",
+      "bytes": 2532,
+      "md5": "fc6a7178238954a7a2f3c6b118b20f20"
+    },
+    {
+      "file": ".godot/imported/7bc796a101bdb16d4d85.png-dd08aa929ede15af382cba2ec3948173.ctex",
+      "bytes": 2528,
+      "md5": "d38f39fa1f8bd00933f957e95d04bf59"
+    },
+    {
+      "file": ".godot/imported/7ea34fd1bbac6a3c7ee7.png-7c261b8e5be8293d5c965980bd558096.ctex",
+      "bytes": 1856,
+      "md5": "74863b9323a48f2f442caf89aaef4fd5"
+    },
+    {
+      "file": ".godot/imported/7f644af1bfc669fbc9cc.png-7eb1716b0964a9b3032910d4c1085100.ctex",
+      "bytes": 1928,
+      "md5": "5f23059ad32a6c67bf6ea869a15daae6"
+    },
+    {
+      "file": ".godot/imported/83d6cb05b4fb9a73b8eb.png-59781ea62b44b96c89b5dc9591cae4f9.ctex",
+      "bytes": 27674,
+      "md5": "a3f5f4c56d740c467cf2d67bd857f1f4"
+    },
+    {
+      "file": ".godot/imported/880b9488ddf64c7227cc.png-9ed40abd84e973ab391b5f1cb28d89be.ctex",
+      "bytes": 30650,
+      "md5": "3927e3876e55a4c3a999412ceb946b59"
+    },
+    {
+      "file": ".godot/imported/8c329508e012974dc49b.png-b116eb29a6814d0de8bc6a95cf2a2194.ctex",
+      "bytes": 3216,
+      "md5": "f884d4ae2801b4abb7feaa518ab6c1f2"
+    },
+    {
+      "file": ".godot/imported/921d485876aa0ffdc7cb.png-310783db023250dcf43a59f2fc726448.ctex",
+      "bytes": 2532,
+      "md5": "c8cad6fd666770a790afe590b8bef4f1"
+    },
+    {
+      "file": ".godot/imported/92c0772f6893069ef88c.png-fb01227e8fb884290b90ab3a8111bfcf.ctex",
+      "bytes": 24258,
+      "md5": "a594e19ac2839503bf9ce27d2faa88bf"
+    },
+    {
+      "file": ".godot/imported/93ac4f5cd2ee391dd0d1.png-49e6384a4e49fbe2673757862a32e5ce.ctex",
+      "bytes": 1056,
+      "md5": "78222f2dd6c7c897b9f627c421f90681"
+    },
+    {
+      "file": ".godot/imported/956d1c65438db92657b1.png-25725e684fbcee48e9b45d66087fb064.ctex",
+      "bytes": 3898,
+      "md5": "b18a062b1e2f98e8e0ccee9bbcf629be"
+    },
+    {
+      "file": ".godot/imported/9749711a45740c402d22.png-05df1d64c8b7f66e3903953652e30ecf.ctex",
+      "bytes": 3650,
+      "md5": "54f8ca872e86fd0c20af92869620b05a"
+    },
+    {
+      "file": ".godot/imported/984f4a36684832437eb8.png-d1a290448521962bbb06c8ffb8ebd9d9.ctex",
+      "bytes": 1852,
+      "md5": "51e1ad6906e59b88b0840ef4c5b0bc65"
+    },
+    {
+      "file": ".godot/imported/9a6fc82f79fd9e9362a1.png-321d47e2141e75b29762f3800116f695.ctex",
+      "bytes": 8676,
+      "md5": "f914b9a4d5877d71da87a16f6fe48394"
+    },
+    {
+      "file": ".godot/imported/9dfeb5aaba706219b7f2.png-ee237c54984d1dfb8ac43cf3dfc1b616.ctex",
+      "bytes": 4264,
+      "md5": "d0a4c0ca89e464a1d4be7722a0a75866"
+    },
+    {
+      "file": ".godot/imported/a4af37c528dd4b5dd38b.png-35ab86fa4f434fc9fc710ad6629d8e43.ctex",
+      "bytes": 28590,
+      "md5": "7cf002e3abe8755ae06084e5ab7eada1"
+    },
+    {
+      "file": ".godot/imported/a6a9a6b220940fbbdaa3.png-c33f06ca2f69caf0292e9db39f69a2f3.ctex",
+      "bytes": 3650,
+      "md5": "1f5228599b9c334460692c15da087725"
+    },
+    {
+      "file": ".godot/imported/a7eb6e967bc5ce229967.png-8acecf76e349438e21b1a14fa733d8c9.ctex",
+      "bytes": 2010,
+      "md5": "143184dcdd681d61c72b1cd36d1c8497"
+    },
+    {
+      "file": ".godot/imported/a80f9db7e1ca1b56c136.png-3639faad58b72a39d84d11ad1e0699c5.ctex",
+      "bytes": 27014,
+      "md5": "2faebbee736d893efc15bc915dae757a"
+    },
+    {
+      "file": ".godot/imported/a98287c2e10b2d189b78.png-fb7295ddf41904158fcbea445b374a41.ctex",
+      "bytes": 1664,
+      "md5": "daf9a0b28d9ba2b8c89dac0504ce7130"
+    },
+    {
+      "file": ".godot/imported/ac8004b73b74789e3fb6.png-19f8c92f3f8593d7b786faa4ec23d2aa.ctex",
+      "bytes": 27320,
+      "md5": "477f23e067d72c78bef03238b091fb6c"
+    },
+    {
+      "file": ".godot/imported/accessory_backpack.webp-4df8ee7b3c30e58b5d4f31872433264c.ctex",
+      "bytes": 5946,
+      "md5": "69c1b2d116808e9e8c6c53ea2815dfc0"
+    },
+    {
+      "file": ".godot/imported/accessory_glasses.webp-2851a70cf536ff4d561261e7bf44cdf1.ctex",
+      "bytes": 7512,
+      "md5": "55469e4041d468791b15b7e1612216bf"
+    },
+    {
+      "file": ".godot/imported/accessory_scarf.webp-a6905d58b72c24e69bc627bc34e6027a.ctex",
+      "bytes": 5040,
+      "md5": "8af520ef99e215db83ac13320e44911c"
+    },
+    {
+      "file": ".godot/imported/ae140b4dbd70c995de5a.png-14e76e3524748db39c39e6915925b7b0.ctex",
+      "bytes": 1850,
+      "md5": "1d34e26bb8228dec4c481827d5e932a4"
+    },
+    {
+      "file": ".godot/imported/af4c918c799233cffada.png-08d66f3e5ce72133ca0026192eaf3beb.ctex",
+      "bytes": 32790,
+      "md5": "d5aa0e9f01c3aff77718095aab09573a"
+    },
+    {
+      "file": ".godot/imported/afadac9251a044cab6c3.png-543e9a2ffc7eae3635eaaf7220ebf297.ctex",
+      "bytes": 24258,
+      "md5": "9e5c4bb452a00ac686d210b4781c7cba"
+    },
+    {
+      "file": ".godot/imported/alpine_park.glb-a10f2d4be6335e3c022c69dc23da6541.scn",
+      "bytes": 1527567,
+      "md5": "792cf8f15c21d812575d2720cc165868"
+    },
+    {
+      "file": ".godot/imported/ambient.wav-4da868391f8baff6168923c55226c2d6.sample",
+      "bytes": 143167,
+      "md5": "9d6e2fe445402df384986b1e0b3063d4"
+    },
+    {
+      "file": ".godot/imported/art_display_110x36.webp-1faebcbf74ef49f5b20fb41339f2c2e1.ctex",
+      "bytes": 43224,
+      "md5": "2dbc1c61328c41128a757246e2edc9f9"
+    },
+    {
+      "file": ".godot/imported/association_board_110x36.webp-a5853c16d9bc87b74097e6c39b4c9922.ctex",
+      "bytes": 74462,
+      "md5": "939d997b61c02406ac51d77ab481e262"
+    },
+    {
+      "file": ".godot/imported/b97b7019f4e4d4d29b23.png-ee34a6329ca52df949b7ddc257ccfdd6.ctex",
+      "bytes": 1852,
+      "md5": "51e1ad6906e59b88b0840ef4c5b0bc65"
+    },
+    {
+      "file": ".godot/imported/baf347231e70d28abeb8.png-30f2875027b9d7ffb1c6f46c1d5f554e.ctex",
+      "bytes": 1664,
+      "md5": "4a9d48d1b53bd31d19fa410ecdcdbc95"
+    },
+    {
+      "file": ".godot/imported/bank_terminal_110x36.webp-52599bb8e098b310991a2ca1e6b8d5bd.ctex",
+      "bytes": 63832,
+      "md5": "ff9dfd732b1dd944bfb71c044fbec590"
+    },
+    {
+      "file": ".godot/imported/bar_barrel_110x36.webp-afa34ffb0f7d26520a661db00977d80b.ctex",
+      "bytes": 78854,
+      "md5": "af09fd95a4a37b8cc9e72a1f24ec5d8f"
+    },
+    {
+      "file": ".godot/imported/bb9673251e2c6dbb138b.png-2c8a7a97c37966a357f35fc473cc917a.ctex",
+      "bytes": 2362,
+      "md5": "dd1501b79a50a9fd5c3c892f65f5a237"
+    },
+    {
+      "file": ".godot/imported/bb96b2a91b182047362a.png-7086ae598cc7ca7e56bbde39bd4f1495.ctex",
+      "bytes": 1850,
+      "md5": "1d34e26bb8228dec4c481827d5e932a4"
+    },
+    {
+      "file": ".godot/imported/bc87776ed0f8da4b2474.png-114426a55d87854aee0a1234b3424611.ctex",
+      "bytes": 26690,
+      "md5": "a721e7c53713ef6a18524771e44586e4"
+    },
+    {
+      "file": ".godot/imported/bccaba72d6d0448c04ef.png-6284116b7b861664ebfc52e9bf1eca81.ctex",
+      "bytes": 3606,
+      "md5": "402a0324bea6b59d93f97d529ff17a00"
+    },
+    {
+      "file": ".godot/imported/bf0c70728679a673c628.png-e6ef35171d8b9f2ca20da23e30750d2a.ctex",
+      "bytes": 1644,
+      "md5": "045a04ad730310a6fa04d757730f0093"
+    },
+    {
+      "file": ".godot/imported/bicycle_126x42.webp-99e6d43554e5c7ae00d3a65010598d52.ctex",
+      "bytes": 66772,
+      "md5": "1248970f23d1af44d3cc19c31dac92a0"
+    },
+    {
+      "file": ".godot/imported/book_box_100x40.webp-2c57eb669d810f3ccc3edeb0bb1e5f5d.ctex",
+      "bytes": 81572,
+      "md5": "9f7477f8a29f0c9d7e63006d70818375"
+    },
+    {
+      "file": ".godot/imported/bookcase_280x90.webp-be89c817c804088e914f72667647a6db.ctex",
+      "bytes": 83650,
+      "md5": "984dca8b595b526f567b881dc8dade1b"
+    },
+    {
+      "file": ".godot/imported/bread_stall_110x36.webp-0f770a156ab142b81b325e484c9f7800.ctex",
+      "bytes": 73900,
+      "md5": "b03915af1ace8e0c59de7ff756c7ef90"
+    },
+    {
+      "file": ".godot/imported/butcher_stall_110x36.webp-3a171f3291694930ce33e4493543e71e.ctex",
+      "bytes": 73050,
+      "md5": "1b49dd113e0741efb9247bca37834fe4"
+    },
+    {
+      "file": ".godot/imported/c1b21f4ccf26d2b87087.png-4aa0c8c65b51353af531cc906382b933.ctex",
+      "bytes": 2546,
+      "md5": "efdc5321efbe3d55228c0785f153d925"
+    },
+    {
+      "file": ".godot/imported/c271270eb50bab5740ee.png-d06579723c4fa0b432cad20bc4b38ce3.ctex",
+      "bytes": 24534,
+      "md5": "d3f408f7a1dbe604f0ce67695936861c"
+    },
+    {
+      "file": ".godot/imported/c324f030da362b87cd0b.png-de475e9a43f885729ff9142a100aad5f.ctex",
+      "bytes": 1664,
+      "md5": "4a9d48d1b53bd31d19fa410ecdcdbc95"
+    },
+    {
+      "file": ".godot/imported/c404b8d9406b18c941e7.png-5ee4ebf0aa3193e993cb048b41a86fee.ctex",
+      "bytes": 26356,
+      "md5": "751d0f686608152148b1fcac3ea7bcff"
+    },
+    {
+      "file": ".godot/imported/c876d769a2799cde754e.png-500d9009fcb7f95c454f17d28679d339.ctex",
+      "bytes": 996,
+      "md5": "87165dab470d9cee74c9a2d34dc25fb7"
+    },
+    {
+      "file": ".godot/imported/c8dd9756331e45c364b1.png-387334e9dd7eac14b549f5fbc60747ef.ctex",
+      "bytes": 1926,
+      "md5": "4173d941c03968161e9083fa01decde4"
+    },
+    {
+      "file": ".godot/imported/c9029e6300b33a9b2fbb.png-d84adb082e390c46a20a3b26aee95041.ctex",
+      "bytes": 8738,
+      "md5": "9becad046320410d4fb73403bb11aed3"
+    },
+    {
+      "file": ".godot/imported/cabinet.svg-510092dd526ad98cb115930545231c38.ctex",
+      "bytes": 6432,
+      "md5": "8c4fdd4443fc5fd3f75dcd078c71f48e"
+    },
+    {
+      "file": ".godot/imported/canal_display_110x36.webp-870eda36b25acd2dc3cbff18f3623326.ctex",
+      "bytes": 79822,
+      "md5": "581abbbc49e40a87b9823521d0e3ab95"
+    },
+    {
+      "file": ".godot/imported/cc6f8ad89846d954d0a7.png-e74ac7335d861ad4578b18c4840d3ada.ctex",
+      "bytes": 4786,
+      "md5": "4b1ba1570e9174b679315133d9fd6675"
+    },
+    {
+      "file": ".godot/imported/ccd73322716909db2b07.png-e159052ff58a7e7d3dc127e2c7fa3f5a.ctex",
+      "bytes": 1854,
+      "md5": "f73f91c2b7d23d51a1e37fcffc04289a"
+    },
+    {
+      "file": ".godot/imported/ccdbba137e5437b8549f.png-95c1197c545c6cdc90cea8d9811455a3.ctex",
+      "bytes": 1658,
+      "md5": "5e827fe188b213d6d999b3d03075700e"
+    },
+    {
+      "file": ".godot/imported/cd06dbad003133ca2e72.png-9109e9c7f6e9fdc8f09ca08706a0bcc2.ctex",
+      "bytes": 30036,
+      "md5": "b4b938f814066c6a63561177eaac94b7"
+    },
+    {
+      "file": ".godot/imported/cf21db3cb9643cab4db7.png-3447e765a7590edce61ad60c1b72daaf.ctex",
+      "bytes": 30762,
+      "md5": "78682217a8706901080287c0d312944c"
+    },
+    {
+      "file": ".godot/imported/chair.svg-9ac307a9c9bc284683a8b9f3b6d19c9a.ctex",
+      "bytes": 7558,
+      "md5": "0a6314d6f919fa352d746dbfa2f4e162"
+    },
+    {
+      "file": ".godot/imported/chair_70x40.webp-e9f824bf0dffe44ecff9810dad883d74.ctex",
+      "bytes": 14940,
+      "md5": "e4980b91189e62b1a9902d9ace42cb78"
+    },
+    {
+      "file": ".godot/imported/character.glb-955ae5b9d5ae1683129f01347ffe85e8.scn",
+      "bytes": 2021027,
+      "md5": "f490979a2df6e6a5dfe712f97383ee32"
+    },
+    {
+      "file": ".godot/imported/chiptune.wav-8190987e79a6a537078f50daf63c73c7.sample",
+      "bytes": 143167,
+      "md5": "dadd1fcc0db1eebe30cb9ec7e8e2aa8d"
+    },
+    {
+      "file": ".godot/imported/cinema_display_110x36.webp-62b7fcee14654d3cf017f668551a93e7.ctex",
+      "bytes": 79048,
+      "md5": "89f9e318c98cdac2eddf54e3ed1ef9a1"
+    },
+    {
+      "file": ".godot/imported/classic.glb-c35b639ed79adec622ca01e9f4e55c29.scn",
+      "bytes": 2120893,
+      "md5": "f75c6dfe3e6e13761a52f68fe69f702b"
+    },
+    {
+      "file": ".godot/imported/code_floor.svg-4f71ac9e4cdf25bb5a69db2c66d34a0e.ctex",
+      "bytes": 11084,
+      "md5": "466ac8eb909bf0b9aca0b2f317c7900b"
+    },
+    {
+      "file": ".godot/imported/code_html.svg-7f3e798422452e485ac7d92b936f6434.ctex",
+      "bytes": 5326,
+      "md5": "5ca87564ea2f75283e398433c881e102"
+    },
+    {
+      "file": ".godot/imported/code_markdown.svg-f9ce823622bb38159e8b165b3a3e31ec.ctex",
+      "bytes": 4746,
+      "md5": "157fe85ae1ccbddeb2cc1030c97f0d35"
+    },
+    {
+      "file": ".godot/imported/code_python.svg-258051ce6bfab9fa6e77d2ffb580e812.ctex",
+      "bytes": 4490,
+      "md5": "e960c2c6f762222ca1a4f38cd4f49829"
+    },
+    {
+      "file": ".godot/imported/code_walls.svg-a9576cf9ca098ae50d1ac1e82be92586.ctex",
+      "bytes": 3450,
+      "md5": "042d194aa7b81ce0c4ddc9cbb35529c2"
+    },
+    {
+      "file": ".godot/imported/coffee_cart_110x36.webp-5f4fe8a83a8c80039c063015c39a16af.ctex",
+      "bytes": 72030,
+      "md5": "cc4d9c7402fb3f796634e07eb0ed8f48"
+    },
+    {
+      "file": ".godot/imported/community_board_110x36.webp-10ff69eb42d07cec719f6f47b50264a1.ctex",
+      "bytes": 73898,
+      "md5": "ff3c1f00d0f21bd9d83028b13333ba55"
+    },
+    {
+      "file": ".godot/imported/confirm.wav-f384b89b03be0f4c54dea669aece985b.sample",
+      "bytes": 1831,
+      "md5": "b4286b521849e8e117101c906b92a534"
+    },
+    {
+      "file": ".godot/imported/console.svg-1ee0be9bbd6f0ccf4b5e99e78625c6e7.ctex",
+      "bytes": 1634,
+      "md5": "3a4f61f793a8ee1a6b6d80943c1cfb5a"
+    },
+    {
+      "file": ".godot/imported/corridor.glb-994151d88f7ab2793467b69662334215.scn",
+      "bytes": 93989,
+      "md5": "b2dd20d9906b2c810b84a2692e72a261"
+    },
+    {
+      "file": ".godot/imported/cotton.png-53c6cca608a036afeb40a6fb147fc239.ctex",
+      "bytes": 34050,
+      "md5": "123a0845f7c005ab9e9209beb1a15c01"
+    },
+    {
+      "file": ".godot/imported/cyber.glb-edad052508c149d3126815c64b14366d.scn",
+      "bytes": 483016,
+      "md5": "6729bf2784490cc685641365a9ee3d1c"
+    },
+    {
+      "file": ".godot/imported/cyber_desk_320x110.webp-d862a5e356f5dbd151301943c0d13a5a.ctex",
+      "bytes": 79928,
+      "md5": "b2d307cbe14a0cf50464f4d5b6aeb5de"
+    },
+    {
+      "file": ".godot/imported/cyber_terminal_110x36.webp-3546cd413f055db3a05fe5d265719587.ctex",
+      "bytes": 63546,
+      "md5": "65860eef4f79323ed30c19b0e1ef066e"
+    },
+    {
+      "file": ".godot/imported/d09927bcf77b70e88ccc.png-8a4bb459d3e025c9339e7bf6a48190b1.ctex",
+      "bytes": 25908,
+      "md5": "da65f1ba00e7b236aa77618daf04873a"
+    },
+    {
+      "file": ".godot/imported/d10ab5925ddcad30e843.png-9387fb79b5aa057ad346af5645119b49.ctex",
+      "bytes": 2358,
+      "md5": "291df56ed6ba97ad936e2a3fdd654241"
+    },
+    {
+      "file": ".godot/imported/d15c1bb569be595ba710.png-65f9db42bc8d5654cdc44df1a8c552d6.ctex",
+      "bytes": 1858,
+      "md5": "4e19010184abd910667b9ca43b3235d7"
+    },
+    {
+      "file": ".godot/imported/d4d78131641c554965cf.png-fa48202bd5a2cf5f2299145d06d41acb.ctex",
+      "bytes": 28206,
+      "md5": "0ee75c90e9e15087432e36a86ed3410a"
+    },
+    {
+      "file": ".godot/imported/dd96a2a54e2db8fe00a4.png-863a471fee68d4290cc5fc59da911d21.ctex",
+      "bytes": 8396,
+      "md5": "90bc96e8cefc65bf2e858887e3ff2559"
+    },
+    {
+      "file": ".godot/imported/de2dd30876a61df46678.png-0740e99e14ff2a1a7f9f850a611ef6f3.ctex",
+      "bytes": 2028,
+      "md5": "8e2fb6b99bada79000d67964f861c767"
+    },
+    {
+      "file": ".godot/imported/defd1907df2d84f3d9db.png-71396bbeae88c31c8fca567cf281278a.ctex",
+      "bytes": 1056,
+      "md5": "78222f2dd6c7c897b9f627c421f90681"
+    },
+    {
+      "file": ".godot/imported/denim.png-8902a6ab4643d0132096fe50ce9bc507.ctex",
+      "bytes": 41858,
+      "md5": "aaa75b5bea913b4dc80ec382c8c1d927"
+    },
+    {
+      "file": ".godot/imported/desk.svg-d33fac309d543be08d329a2f2201ec6e.ctex",
+      "bytes": 15114,
+      "md5": "60325197b0a369ac1dff16a5d1351421"
+    },
+    {
+      "file": ".godot/imported/df4c7ab4663aea02d994.png-ce97344acfd75ab963f87ca786c38bec.ctex",
+      "bytes": 30346,
+      "md5": "33bf8633ff0e8c369b1b52e3d35a1ce1"
+    },
+    {
+      "file": ".godot/imported/door_closed.svg-fdc1cb2207feca5d480b033826f99296.ctex",
+      "bytes": 1084,
+      "md5": "f5456ede64bbcdd83035f89bd4d88ec4"
+    },
+    {
+      "file": ".godot/imported/door_open.svg-ab58a607644d03dc638ad293a8494670.ctex",
+      "bytes": 1008,
+      "md5": "c93963a8d0a9691407f02a23bd54068c"
+    },
+    {
+      "file": ".godot/imported/down_0.svg-026867e2f547dab91dbd8a3f105a6d41.ctex",
+      "bytes": 14996,
+      "md5": "37db29b2ccc28b685c673349ab331699"
+    },
+    {
+      "file": ".godot/imported/down_1.svg-cabcf9817210a6e417f7344672f863f9.ctex",
+      "bytes": 15258,
+      "md5": "5054beb692eab6f9b5428d5cf287ca7f"
+    },
+    {
+      "file": ".godot/imported/down_2.svg-2aa74c6c3fbb2e6151c1ba3a9b1807d5.ctex",
+      "bytes": 15332,
+      "md5": "d72f21d0d009e07049524d2a13d40dde"
+    },
+    {
+      "file": ".godot/imported/e1c91955efa2db702d66.png-aed8e1e81926d650654723c51b7de632.ctex",
+      "bytes": 1932,
+      "md5": "3db6777225d758196748d2466773a80c"
+    },
+    {
+      "file": ".godot/imported/e2e1b703bad488ed346a.png-090dbe60a25f943e236b4666e8e21249.ctex",
+      "bytes": 3650,
+      "md5": "54f8ca872e86fd0c20af92869620b05a"
+    },
+    {
+      "file": ".godot/imported/e6d635afcbe5baea9750.png-ff864388139c8fd8b90de3d642974c56.ctex",
+      "bytes": 8740,
+      "md5": "a29239e8a61bb2801cd3a4320e9e82cd"
+    },
+    {
+      "file": ".godot/imported/e7eb79a218f7a2dc1597.png-53d89caa7ea9bb50d029260a29c89220.ctex",
+      "bytes": 2008,
+      "md5": "f2707bd181ea81a3044358ccebdba112"
+    },
+    {
+      "file": ".godot/imported/ea7fb097ea409667dcb8.png-93b40eaf791c7e76af0f75c3650de7c7.ctex",
+      "bytes": 28730,
+      "md5": "5ba481e6c810c9dee03c973f230aa611"
+    },
+    {
+      "file": ".godot/imported/ed95ec0d2a5a8a3cf460.png-765016dba700f9ace42f82f5728c5a2b.ctex",
+      "bytes": 25188,
+      "md5": "5e1f1d712cde8058e007f7bb26d42b51"
+    },
+    {
+      "file": ".godot/imported/eee606cc10a07e0e6ac2.png-9a845058c151c3355cbc836f4ab68d8b.ctex",
+      "bytes": 26038,
+      "md5": "8758f36ab833413eb6b0db0973406e96"
+    },
+    {
+      "file": ".godot/imported/efc7735f070718e1a2c9.png-916cea5511a3879ca6a893ee6897a6ac.ctex",
+      "bytes": 3654,
+      "md5": "8635feb8308850f1813b58140fe42943"
+    },
+    {
+      "file": ".godot/imported/electrical_off.svg-906192fc3cd8ad61083a77373d2a20c6.ctex",
+      "bytes": 6116,
+      "md5": "3d011deb9a26cde54e4c03776607278c"
+    },
+    {
+      "file": ".godot/imported/electrical_on.svg-acfdfc88dfe4ebbdee8626cc2be05d27.ctex",
+      "bytes": 6124,
+      "md5": "8e22c0d252abb6344265a722026d2c3a"
+    },
+    {
+      "file": ".godot/imported/electro.wav-bff3bf80b7ff03aa6a6e779d9297e3e6.sample",
+      "bytes": 143167,
+      "md5": "397abefb52c6035628f3773c4ae72908"
+    },
+    {
+      "file": ".godot/imported/electronics_420x150.webp-ff1d9870a71bab48fa3401a275294f46.ctex",
+      "bytes": 89700,
+      "md5": "f01028502f99c25e50bf1dd56975329d"
+    },
+    {
+      "file": ".godot/imported/elevator_locked.svg-67ebaba8f91fb228fb3306261021caf4.ctex",
+      "bytes": 4446,
+      "md5": "f441e7b0683b9b06d9d9369ffb48dd9e"
+    },
+    {
+      "file": ".godot/imported/elevator_ready.svg-f30e6f2ca7d714ff9a67db9c414365f1.ctex",
+      "bytes": 4670,
+      "md5": "cdb2e03f075a71d4aeebc6d9bdcf25c2"
+    },
+    {
+      "file": ".godot/imported/f12c2bb92d24be64c9c2.png-3cb6f4d5e3ea9a1d0387c56a03cb1b26.ctex",
+      "bytes": 994,
+      "md5": "3d6ca21cea344a82295f7750f53a62d9"
+    },
+    {
+      "file": ".godot/imported/f3e99ca619de460381e0.png-04b00aeeef98dc17426250a2097fe975.ctex",
+      "bytes": 1656,
+      "md5": "62fdd2310f1537bb2da405863c588f10"
+    },
+    {
+      "file": ".godot/imported/f455047b70bc79667148.png-9e3cdad0f03b06e3f69e720bba59d63a.ctex",
+      "bytes": 34808,
+      "md5": "af0473f35d940892951f1ca928cf64b9"
+    },
+    {
+      "file": ".godot/imported/f926d4f431890e3001f2.png-1cfd643a2bc9ce1c216f1dbc2f802c90.ctex",
+      "bytes": 1658,
+      "md5": "5e827fe188b213d6d999b3d03075700e"
+    },
+    {
+      "file": ".godot/imported/fc4af68f8e1872ee04bc.png-51023d7ec06a9bfe0104036b8a4f3179.ctex",
+      "bytes": 31602,
+      "md5": "618d37b1884161f3a47815d422932203"
+    },
+    {
+      "file": ".godot/imported/felt.png-ccd33494e49ccb86ffb71a8da7fa1ed2.ctex",
+      "bytes": 19126,
+      "md5": "23c30c81851c0f487f512cb2d57f9798"
+    },
+    {
+      "file": ".godot/imported/fire_exit_door.glb-79570a3965ca74751e8aa6e0cb24c9be.scn",
+      "bytes": 196072,
+      "md5": "51d60c3d769eb1f4e9c42724419f7741"
+    },
+    {
+      "file": ".godot/imported/fire_exit_door.png-418587122181f400b7ffe1b3c04a2610.ctex",
+      "bytes": 315828,
+      "md5": "cd7ad314a4c11684e99f0ecd6d6813c4"
+    },
+    {
+      "file": ".godot/imported/fire_exit_door_wall.png-cbdc947f35448b3746dfce8a6a363e9a.ctex",
+      "bytes": 255134,
+      "md5": "5a201d6f5c2060396925b21ce4e88473"
+    },
+    {
+      "file": ".godot/imported/flag_eu_24x20.webp-4370f5c38e2c6bce79cf85ca830c1b30.ctex",
+      "bytes": 78452,
+      "md5": "705c692d12164e80a7e872ccabaf24cc"
+    },
+    {
+      "file": ".godot/imported/flag_fr_24x20.webp-75b68134136a18d854b25e3ab4caf335.ctex",
+      "bytes": 75466,
+      "md5": "f7366699e1b0d73658253a02fed1781b"
+    },
+    {
+      "file": ".godot/imported/floor.svg-633de64ce4f34f35268bd3599ea988ae.ctex",
+      "bytes": 12864,
+      "md5": "1ac1dd9061934baa1fdb0d4106a770fe"
+    },
+    {
+      "file": ".godot/imported/flower_display_120x44.webp-e61667b9e42e139f2ef7847092f3af18.ctex",
+      "bytes": 111526,
+      "md5": "4d85aca19c67e83607f5f7434f1db505"
+    },
+    {
+      "file": ".godot/imported/fountain_190x190.webp-4d4118949bee15b7e2289dec82c8cacb.ctex",
+      "bytes": 209614,
+      "md5": "67bdc055374205fc6a66dbd7ca092f1c"
+    },
+    {
+      "file": ".godot/imported/garage_tools_110x36.webp-cc1ca85329de6711f8f7ca07f14ee78c.ctex",
+      "bytes": 47214,
+      "md5": "d6e413b48c8e9b9f2cc8b2bd9d26a64f"
+    },
+    {
+      "file": ".godot/imported/garden_planter_110x36.webp-3f75239630af07a5093fe5a3c44db04d.ctex",
+      "bytes": 70346,
+      "md5": "8e526e1094cd69b626ef18e55b5a92ea"
+    },
+    {
+      "file": ".godot/imported/hair.png-4f879140dd8d6484a391a8be68e89a82.ctex",
+      "bytes": 47532,
+      "md5": "04526c20eef5a0a320497bc69c526b28"
+    },
+    {
+      "file": ".godot/imported/hair_bun_high.webp-072041aa168a7d3be3edb1be910b0cca.ctex",
+      "bytes": 29354,
+      "md5": "4674a2151b3c839f1d81cad2da0fc6ca"
+    },
+    {
+      "file": ".godot/imported/hair_bun_low.webp-03786f391febc887281624ac0e29d119.ctex",
+      "bytes": 25564,
+      "md5": "55430a4b7925249d06ac1264c93f6c3b"
+    },
+    {
+      "file": ".godot/imported/hair_buzz.webp-dfbd01a83a54d045086c3dd1a4002d7d.ctex",
+      "bytes": 25956,
+      "md5": "33d8921d5b616069a74f59250b71ccc1"
+    },
+    {
+      "file": ".godot/imported/hair_fringe_curly.webp-3ddc8dba25011ea46f6ca8a48d972f66.ctex",
+      "bytes": 30664,
+      "md5": "19c97358b5197730fd51b2d34b189829"
+    },
+    {
+      "file": ".godot/imported/hair_fringe_straight.webp-b9bf01b8ed9563283463947f2c25d305.ctex",
+      "bytes": 26992,
+      "md5": "2860ea1c9fec488975c4a84d6f77739b"
+    },
+    {
+      "file": ".godot/imported/hair_long.webp-dff192e6d673862bff3c3702b654f371.ctex",
+      "bytes": 35218,
+      "md5": "e66fca267a1fb765b3f6c74f705be3ce"
+    },
+    {
+      "file": ".godot/imported/hair_middlepart.webp-7932dfb8a223e7465bdfd3b279da5657.ctex",
+      "bytes": 27378,
+      "md5": "a815d6ce77e72f8e725ca2a0fd418ca5"
+    },
+    {
+      "file": ".godot/imported/hair_mullet.webp-7d6b6ab480a88e8079ff64d343364ac7.ctex",
+      "bytes": 34708,
+      "md5": "c43bfb9671ba94dd0f3f1f9b39dcae11"
+    },
+    {
+      "file": ".godot/imported/hair_ponytails_long.webp-d9142abd4ce884c033ae1eaf22b53aac.ctex",
+      "bytes": 42298,
+      "md5": "f450fe525e65cf21d013fe3668bd5149"
+    },
+    {
+      "file": ".godot/imported/hair_ponytails_mid.webp-a0f90fbbf5545c398ed40996c5bcaa48.ctex",
+      "bytes": 40146,
+      "md5": "20ac466eb1577014b825616195399d85"
+    },
+    {
+      "file": ".godot/imported/hair_short.webp-ca1fad5d8971e2ad05bd5804f9642689.ctex",
+      "bytes": 26992,
+      "md5": "2860ea1c9fec488975c4a84d6f77739b"
+    },
+    {
+      "file": ".godot/imported/hair_sidepart.webp-fc3c48d698db55a7c078372624513783.ctex",
+      "bytes": 26992,
+      "md5": "2860ea1c9fec488975c4a84d6f77739b"
+    },
+    {
+      "file": ".godot/imported/hair_updo.webp-c3ace09d592b152249716be39ae0fc6f.ctex",
+      "bytes": 20938,
+      "md5": "a76d9c502b0aca286261812aca77cf12"
+    },
+    {
+      "file": ".godot/imported/headwear_cap_denim.webp-098f7d7d64cd1685e1ea7df06553b011.ctex",
+      "bytes": 15414,
+      "md5": "fe3b904ff5a2ead0206e1112d3510cf0"
+    },
+    {
+      "file": ".godot/imported/headwear_cap_flat.webp-46d312fcca228aafdb8ee5e4adbdc30e.ctex",
+      "bytes": 10154,
+      "md5": "3024fd121c18d26634426acf79f4ba6e"
+    },
+    {
+      "file": ".godot/imported/headwear_fedora.webp-a6853a2feb0ea72ca79560c1b5c7412b.ctex",
+      "bytes": 8834,
+      "md5": "61c08bf9718b302b4cc5694d0ade2198"
+    },
+    {
+      "file": ".godot/imported/headwear_straw.webp-270fd1605ba1211551b748cbbf85c525.ctex",
+      "bytes": 15016,
+      "md5": "c39dd4f7c8aad15d1a43393f7de0def4"
+    },
+    {
+      "file": ".godot/imported/health_sign_110x36.webp-801004f6fd260fb9e2a8a3656a3c9ff5.ctex",
+      "bytes": 72748,
+      "md5": "6160f744acf69a374103adc0a75adaed"
+    },
+    {
+      "file": ".godot/imported/help.svg-5cf492cbc62f170fb5666a01ad56b5d9.ctex",
+      "bytes": 1580,
+      "md5": "a1869db74c60ca514110067d20ca9c35"
+    },
+    {
+      "file": ".godot/imported/home.svg-facdd0c4aa6aec2a85ec00e74fd409a9.ctex",
+      "bytes": 1062,
+      "md5": "09e44c68353b941b3da236f5d6f77973"
+    },
+    {
+      "file": ".godot/imported/hotel_luggage_110x36.webp-e8d63b3a061c4dd903a8fae16a6dc591.ctex",
+      "bytes": 81234,
+      "md5": "3b5a87ba6fcf495ab48d3d07eee24483"
+    },
+    {
+      "file": ".godot/imported/human.glb-729bd62f25920f5d5793a8c52087ce28.scn",
+      "bytes": 2137655,
+      "md5": "b2f7d8f696238ba0178cd0aaf992f7e1"
+    },
+    {
+      "file": ".godot/imported/hydraulic_bench_420x180.webp-370976d1993e34d51288268ad0c71a21.ctex",
+      "bytes": 137772,
+      "md5": "4fd88ad8b175cd5855afce8cd73194f6"
+    },
+    {
+      "file": ".godot/imported/knit.png-28d1d575b8358192652f5c3356a31d31.ctex",
+      "bytes": 34262,
+      "md5": "3106565c0c7a1fe4d78cbf3e5f3e2022"
+    },
+    {
+      "file": ".godot/imported/laptop_bench_480x150.webp-a70a44cfd4f45250a87389eaadfba1b7.ctex",
+      "bytes": 104874,
+      "md5": "9ef40a92f38151565509875e9a5f7fe2"
+    },
+    {
+      "file": ".godot/imported/laundry_display_110x36.webp-be29f9e48045dbc947d53fcc639e908e.ctex",
+      "bytes": 51324,
+      "md5": "f4e0d1fead24dff3f218de782a9b2bd2"
+    },
+    {
+      "file": ".godot/imported/leather.png-9781853ab78b7f6b966401d8522efc74.ctex",
+      "bytes": 26934,
+      "md5": "41f44715e4173680e5eb037bb21e6813"
+    },
+    {
+      "file": ".godot/imported/left_0.svg-26674f261634b26028690fd2f35a12c3.ctex",
+      "bytes": 14146,
+      "md5": "a92029b5b8c63b165c1e16e5a763a8d3"
+    },
+    {
+      "file": ".godot/imported/left_1.svg-df093bf270a05e3ee8843284504fcba3.ctex",
+      "bytes": 14276,
+      "md5": "8bf7ed8b8d5658e7e11d1e0206dade12"
+    },
+    {
+      "file": ".godot/imported/left_2.svg-8efd0f06d390051de18ebd2fc311a826.ctex",
+      "bytes": 14286,
+      "md5": "f68fddd781ded299e57c871f1952fdaa"
+    },
+    {
+      "file": ".godot/imported/light.svg-f20e46b1f83aafc7cc35cfad20f67e6c.ctex",
+      "bytes": 1232,
+      "md5": "c48002b3f73b81a5c27b06a2d9795002"
+    },
+    {
+      "file": ".godot/imported/logo_louise_michel.jpg-6e4da2a18ca72efcf4282bfcd8b9def6.ctex",
+      "bytes": 23822,
+      "md5": "5d4eaaf84925f9107195a1afaa646c0c"
+    },
+    {
+      "file": ".godot/imported/lycee_facade.webp-175da97a907ce0f4222dd3d6291f13f6.ctex",
+      "bytes": 860702,
+      "md5": "8b0ab47b4921ad650223ddd2a5bf9b84"
+    },
+    {
+      "file": ".godot/imported/measurement_bench_210x110.webp-bf8e75bf96370b8f559f2ed40c4fb273.ctex",
+      "bytes": 46990,
+      "md5": "073c14ff8830b1c77ea80b00b82cb73e"
+    },
+    {
+      "file": ".godot/imported/media_kiosk_76x34.webp-ae0aeb2f19c51f5b869cfb5593495082.ctex",
+      "bytes": 67898,
+      "md5": "815d26f8ed97b670b01fd52f3427fa75"
+    },
+    {
+      "file": ".godot/imported/meeting_board_650x30.webp-2c1d00e8bccbc560902ca1baf62be50f.ctex",
+      "bytes": 74410,
+      "md5": "735ad66787109a0654b58a7c45400262"
+    },
+    {
+      "file": ".godot/imported/meeting_table_300x140.webp-5a484dda4129137f1d545d30ec6097e1.ctex",
+      "bytes": 57970,
+      "md5": "e9066908f1a53a8b3045aef4b7877b06"
+    },
+    {
+      "file": ".godot/imported/meeting_table_420x160.webp-380ba7de0d4c6e95f88e9cf7e7851171.ctex",
+      "bytes": 81830,
+      "md5": "d4f77c83e458feac95aee6b2c6177eb9"
+    },
+    {
+      "file": ".godot/imported/menu.wav-de54ed9cbf594325d64fc7b093374005.sample",
+      "bytes": 143167,
+      "md5": "be8d99d40295b70d1bb1cbbb9831c953"
+    },
+    {
+      "file": ".godot/imported/mezzanine_1220x80.webp-5c2a3a8fc0417fa50d69ff40d2e9e252.ctex",
+      "bytes": 178466,
+      "md5": "72e3ef732788eb32e513d6722a5a49d1"
+    },
+    {
+      "file": ".godot/imported/monitor_off.svg-8d8d86ccd171dcce723c12f5962cc093.ctex",
+      "bytes": 3890,
+      "md5": "c30861acb81a3354663b128fb84ae877"
+    },
+    {
+      "file": ".godot/imported/monitor_on.svg-b8975980d203c5f568e8fac7bc5dd952.ctex",
+      "bytes": 5272,
+      "md5": "9bd3581fb18e6085a068aed5d4538ed6"
+    },
+    {
+      "file": ".godot/imported/music_display_110x36.webp-3d62e4040b785df560490f564ba3c5fa.ctex",
+      "bytes": 44632,
+      "md5": "0afc925644b9899b7504901f65f50586"
+    },
+    {
+      "file": ".godot/imported/network.glb-9534a882641210302c82edbbc3d83934.scn",
+      "bytes": 1231129,
+      "md5": "19aa0cc648d7a217ad9f03b07ee71dcb"
+    },
+    {
+      "file": ".godot/imported/network_console_420x160.webp-6b243b57269b66ac603ad1806bdac62a.ctex",
+      "bytes": 93200,
+      "md5": "12a6e0ad0bce7c35956e393ebba33e16"
+    },
+    {
+      "file": ".godot/imported/network_floor.svg-cedeae62a2ac545710ce1065528f3da1.ctex",
+      "bytes": 10578,
+      "md5": "851ebe758baaed1a5202eda71eeb3c2a"
+    },
+    {
+      "file": ".godot/imported/network_rack.svg-dc9724de4831be0b25bf7f61bc5bf19d.ctex",
+      "bytes": 10854,
+      "md5": "ed4a4810f80f18685184f41d620adebd"
+    },
+    {
+      "file": ".godot/imported/network_terminal.svg-a88e9e655396f381fe6f6f63e2d6f32a.ctex",
+      "bytes": 5558,
+      "md5": "f92da9e5d12da737be1957f5ba138eec"
+    },
+    {
+      "file": ".godot/imported/network_walls.svg-f20817cda7bfcef9d25901d93ff23e69.ctex",
+      "bytes": 4018,
+      "md5": "161e9b232ce533121b73b6c1657f838b"
+    },
+    {
+      "file": ".godot/imported/note.svg-a5e0bb69ec2a96e01e6b28d4d3cdc608.ctex",
+      "bytes": 1298,
+      "md5": "9833cc20a9d34af8a554ab34187a6ebd"
+    },
+    {
+      "file": ".godot/imported/optician_sign_110x36.webp-7e15497161e9dbd610b99df9bef05685.ctex",
+      "bytes": 78800,
+      "md5": "a9a2360c7a854e0bfe2808227a7879b3"
+    },
+    {
+      "file": ".godot/imported/organic_stall_110x36.webp-5438e17101cdf2aef77bb2aad503b9f6.ctex",
+      "bytes": 83930,
+      "md5": "3370ef471e845344eccf471b6b32db36"
+    },
+    {
+      "file": ".godot/imported/parts_cabinet_250x80.webp-414a50462903aceebc1622ea525e3ba8.ctex",
+      "bytes": 61848,
+      "md5": "286dbcbc5152cf9fdeff7cf5eede7b87"
+    },
+    {
+      "file": ".godot/imported/parts_cabinet_360x100.webp-a918f7eb00ee1d8da129e62668d4ead0.ctex",
+      "bytes": 89762,
+      "md5": "9b8358bf1887d3761a82497995cc72e7"
+    },
+    {
+      "file": ".godot/imported/pharmacy_sign_110x36.webp-653ce240241b0ac262b3823c52d1dd1f.ctex",
+      "bytes": 73138,
+      "md5": "65649ececc53f0b29f0afd0658b21342"
+    },
+    {
+      "file": ".godot/imported/plant.svg-2b9b6f68e5719077ec605f664b85dda5.ctex",
+      "bytes": 5410,
+      "md5": "e8139d023ffc73b67fde6622c68e8a83"
+    },
+    {
+      "file": ".godot/imported/post_envelope_120x38.webp-c63e58f44a7ce7d13555dbbb3a17f6a6.ctex",
+      "bytes": 106382,
+      "md5": "70dca9974bd0cf8a1bb7d3db8b06e95e"
+    },
+    {
+      "file": ".godot/imported/printer3d_420x150.webp-bd0d8538f4992662ed55bb5d5ab7a9b8.ctex",
+      "bytes": 110124,
+      "md5": "c431dffa325c96d5bd52bd4c6a1abfa7"
+    },
+    {
+      "file": ".godot/imported/produce_stall_110x36.webp-abda281cfeb8e45fb03105d3e2b4dde2.ctex",
+      "bytes": 84708,
+      "md5": "96bdbc93ebd5396773989a46b8df8f2d"
+    },
+    {
+      "file": ".godot/imported/profiles.svg-e29c73cf341ac8be1f2aec751804c0b0.ctex",
+      "bytes": 1146,
+      "md5": "455bb70c64f5fe165ea82419ea6cd41b"
+    },
+    {
+      "file": ".godot/imported/rabbit.glb-268c60b3fc84060a30d8d374cbe971c9.scn",
+      "bytes": 2143280,
+      "md5": "abc4e8025c2e1c244e756588b2605299"
+    },
+    {
+      "file": ".godot/imported/rack_120x80.webp-607a4b5cc412c8b060556e25fcaecf81.ctex",
+      "bytes": 48406,
+      "md5": "61ff10e2e068c20c7851906f03250ea6"
+    },
+    {
+      "file": ".godot/imported/reader_off.svg-adc79cd7cd96a96d7289b0aa025124ec.ctex",
+      "bytes": 1306,
+      "md5": "656069e49ea79fa63013f2d0756f5d71"
+    },
+    {
+      "file": ".godot/imported/reader_on.svg-99bb5ff67647abcb146b351da6e88a68.ctex",
+      "bytes": 1274,
+      "md5": "ab9cbaaf910e88062b92e87dfaee08c6"
+    },
+    {
+      "file": ".godot/imported/reception.glb-a20c50631f66f207d9af6b1e23056260.scn",
+      "bytes": 336766,
+      "md5": "0b6d89fafc97b832fe19fb8ed96cdc03"
+    },
+    {
+      "file": ".godot/imported/regulation_panel_420x110.webp-add65b8a06d149dc4160617fd63e545c.ctex",
+      "bytes": 106718,
+      "md5": "e299240e8250f5d7fddfaafdbbb71476"
+    },
+    {
+      "file": ".godot/imported/residence_planter_110x36.webp-fc5388de3b8ef3b8060b59e9a67eb341.ctex",
+      "bytes": 73598,
+      "md5": "b8c1abe3961fdc9a1952428c210e903a"
+    },
+    {
+      "file": ".godot/imported/restaurant_service_110x36.webp-b9bfc6e1c7523d06a49fed9d356a2b4c.ctex",
+      "bytes": 76258,
+      "md5": "a4f5b8eaf51a6c2b51b6aaf4f2ebf8f3"
+    },
+    {
+      "file": ".godot/imported/right_0.svg-a4da3ca17031c7c6240f4fba1614c42c.ctex",
+      "bytes": 13938,
+      "md5": "9e80e9d9d031d801095e2c08effaa746"
+    },
+    {
+      "file": ".godot/imported/right_1.svg-b5d8fb4b6786d8bd7bb7bdc1a5ee4fdc.ctex",
+      "bytes": 14214,
+      "md5": "abb5a7450bc8f100114b8389a909347f"
+    },
+    {
+      "file": ".godot/imported/right_2.svg-af973d8aed5aedf217a0b34d1157492e.ctex",
+      "bytes": 14296,
+      "md5": "168d212d412deaae413384f9cd550c24"
+    },
+    {
+      "file": ".godot/imported/school_bus_shelter.glb-d4f9c2e1b551744299d449b95b542257.scn",
+      "bytes": 66279,
+      "md5": "4646825e473990b6ca59633967705fe6"
+    },
+    {
+      "file": ".godot/imported/school_bus_shelter.png-ace13756f24d5e71eaee98dfd184e9ae.ctex",
+      "bytes": 180408,
+      "md5": "a3fe0933e4a25c2d341d6cf7f8ca0da5"
+    },
+    {
+      "file": ".godot/imported/school_display_110x36.webp-5ea5c81643bac81385006ca75c91e4d0.ctex",
+      "bytes": 62896,
+      "md5": "dfb43c968194850b663bce161e78136e"
+    },
+    {
+      "file": ".godot/imported/settings.svg-4ce57bd515ee457c85a2fecc75d78029.ctex",
+      "bytes": 754,
+      "md5": "77e50f3d49edddd396f437d3ffaa437f"
+    },
+    {
+      "file": ".godot/imported/shelf.svg-a3c9b047a8b0978cdf2b5d59c4112aa0.ctex",
+      "bytes": 6514,
+      "md5": "687cd0f13aaccdb93791db0e7cd520d2"
+    },
+    {
+      "file": ".godot/imported/shoes_boots.webp-168893df8daf2a411ad83e97f26d5ccd.ctex",
+      "bytes": 13936,
+      "md5": "304cdef6ddaf92cfbf34e40f7a2bb549"
+    },
+    {
+      "file": ".godot/imported/shoes_canvas.webp-f3ebda79f27aef09381cc22547950a54.ctex",
+      "bytes": 11412,
+      "md5": "c74277f027de7479f504411eb72fff5c"
+    },
+    {
+      "file": ".godot/imported/shoes_court.webp-a7c4289aef3b30b3b0883ee4cae2d632.ctex",
+      "bytes": 11250,
+      "md5": "03d87cd4cd2ff865cfa2617d153d8e1d"
+    },
+    {
+      "file": ".godot/imported/shoes_heels.webp-ec0a70f7376f30a4be8595c73727bdc1.ctex",
+      "bytes": 5666,
+      "md5": "780badb29962aa496de3c8d75a3c9294"
+    },
+    {
+      "file": ".godot/imported/shoes_high.webp-940c4bc29efcbbe666bbfc64b38b43f6.ctex",
+      "bytes": 13316,
+      "md5": "539cd451d2b0b2f9a0642f94c2db41d5"
+    },
+    {
+      "file": ".godot/imported/shoes_loafers.webp-932a732a4f729e81d9aa15cc747cff9e.ctex",
+      "bytes": 10342,
+      "md5": "88cd87670e8154d9a97f666ffde7eaeb"
+    },
+    {
+      "file": ".godot/imported/shoes_runner.webp-fa5b854374a4f681b42b94a9a22c7315.ctex",
+      "bytes": 12236,
+      "md5": "aa0bda96d786d4efab46ceacdd539e68"
+    },
+    {
+      "file": ".godot/imported/shop.svg-87f80c72ecafd1bb405bbbbd4406017c.ctex",
+      "bytes": 1196,
+      "md5": "9beb89cd904afb74ab5e4da17dbe4d81"
+    },
+    {
+      "file": ".godot/imported/skin.png-219fb86de17a83b9e3d555c95fbb1983.ctex",
+      "bytes": 94670,
+      "md5": "422faac5efc9a70f2af0f47e48781af8"
+    },
+    {
+      "file": ".godot/imported/socks_socks.webp-162cf33fc8956c747b325533ffb0f35b.ctex",
+      "bytes": 18220,
+      "md5": "ba29ceb19b8cd6f6dab43ceb5351932b"
+    },
+    {
+      "file": ".godot/imported/square.glb-16770d36a2d0d81a494b1c896e5a4cbf.scn",
+      "bytes": 1679322,
+      "md5": "3949d18e7cbf8fe5b7a77b21fcfcd797"
+    },
+    {
+      "file": ".godot/imported/square_annex.glb-7c14ef2b0aafafece26bbdf4e764ab06.scn",
+      "bytes": 379933,
+      "md5": "0a97c93186841f7f52205796b4867193"
+    },
+    {
+      "file": ".godot/imported/stationery_display_110x36.webp-c51826fe007b9ceeab806fa71ed2a9a9.ctex",
+      "bytes": 73424,
+      "md5": "e13638c733302bb1641a47f057e51e7a"
+    },
+    {
+      "file": ".godot/imported/steel_column_48x48.webp-8e62ecb70ed81a3b7bb762e804d4e97e.ctex",
+      "bytes": 16820,
+      "md5": "4a2e90904e1f7f823f8fa76bc9709e96"
+    },
+    {
+      "file": ".godot/imported/stool_48x42.webp-87f1b379b2ce39cb8a4fe2b4779015bf.ctex",
+      "bytes": 9318,
+      "md5": "670fd2540bf4351979785e0b60c92296"
+    },
+    {
+      "file": ".godot/imported/straw.png-b422d7ff5a520c192e1e56b9d17defe5.ctex",
+      "bytes": 48402,
+      "md5": "30bb327b976041bb8deb78495acdee40"
+    },
+    {
+      "file": ".godot/imported/supervisor.png-84eba5ffa0c16a450e953549ed8bc66d.ctex",
+      "bytes": 239474,
+      "md5": "02b18c365211f183c194c81ac4e8b1c9"
+    },
+    {
+      "file": ".godot/imported/tool_cart_110x36.webp-d66bd545cefc6ac9042d4dae75a18fe0.ctex",
+      "bytes": 80066,
+      "md5": "09ca3279f8ec6ac0815c6628649ac2ce"
+    },
+    {
+      "file": ".godot/imported/tools_bench_440x150.webp-12a49ab2ae9cd51d76f9e16a15efd8a3.ctex",
+      "bytes": 95036,
+      "md5": "e4612735e14bcba9a237f23b97336e0b"
+    },
+    {
+      "file": ".godot/imported/top_cardigan.webp-7c439cb9536feb09c6ad62b0c8970d57.ctex",
+      "bytes": 44840,
+      "md5": "5ca5c1ba8d3d66529e7a721fc9a0760b"
+    },
+    {
+      "file": ".godot/imported/top_hoodie.webp-e8a179e915e49524176333f85d1cf176.ctex",
+      "bytes": 35184,
+      "md5": "51678b0469cd52e39a48ba45cfea1057"
+    },
+    {
+      "file": ".godot/imported/top_madison.webp-7542dcf58bd2d4e6d965a6c8319f0b6e.ctex",
+      "bytes": 19496,
+      "md5": "f33601f51d5f836387d9122db867d10e"
+    },
+    {
+      "file": ".godot/imported/top_sweater.webp-28543710e0db306af0af38be542a1116.ctex",
+      "bytes": 45324,
+      "md5": "23b2783ac89e275bdf11a241290969a3"
+    },
+    {
+      "file": ".godot/imported/top_tee.webp-43e55acb4a5d43ed7b721c978907d63a.ctex",
+      "bytes": 14956,
+      "md5": "ea66714481d26dc80e0786825d275112"
+    },
+    {
+      "file": ".godot/imported/tower.svg-a50135dc234cf7572b58bfdcf0c30ac4.ctex",
+      "bytes": 1584,
+      "md5": "99035abb7e0386614a5c47c4e83656b5"
+    },
+    {
+      "file": ".godot/imported/training_panel_420x90.webp-141ee5555a0f828b9d5f0c61cb80cc1f.ctex",
+      "bytes": 103254,
+      "md5": "f8b616a7e1698d4ffd56029bdb9a181d"
+    },
+    {
+      "file": ".godot/imported/trousers_baggy.webp-53e0bc8e7d96b1931c97787c66187296.ctex",
+      "bytes": 29420,
+      "md5": "733055bc7c1c5dbb3795306341455595"
+    },
+    {
+      "file": ".godot/imported/trousers_balloon.webp-051a9d3ee5300e38e6f870cafd5c93e9.ctex",
+      "bytes": 29716,
+      "md5": "302c34eee330f0d79d8eb3a4f517b712"
+    },
+    {
+      "file": ".godot/imported/trousers_regular.webp-d507a3fd4e4c20a5c061f80eee81f89c.ctex",
+      "bytes": 25714,
+      "md5": "ad1889f88af6a808b0181f2d7fbda224"
+    },
+    {
+      "file": ".godot/imported/trousers_tights.webp-ced45814a12b08dd24cbb7b4fc2895df.ctex",
+      "bytes": 15304,
+      "md5": "3868f6ffced01983c35da20137651fd0"
+    },
+    {
+      "file": ".godot/imported/up_0.svg-97ebd597f4d4862fa5cdf80b8c62b47b.ctex",
+      "bytes": 13862,
+      "md5": "441b653abc3690ad2694238c48021fe4"
+    },
+    {
+      "file": ".godot/imported/up_1.svg-75fdd531a714348561e8f2780a0d7d0b.ctex",
+      "bytes": 14142,
+      "md5": "45af4b424dddae23ca53e5a361f219a6"
+    },
+    {
+      "file": ".godot/imported/up_2.svg-eed75f235da17c253335dedcb74d15bb.ctex",
+      "bytes": 14076,
+      "md5": "bc6f2a88ae4f4d203f608ccd149234f2"
+    },
+    {
+      "file": ".godot/imported/walls.svg-3b31f73b5dedc6c7cf6ce3c3c54287ec.ctex",
+      "bytes": 5706,
+      "md5": "38efb4852c34b6b8687334c3d7874a27"
+    },
+    {
+      "file": ".godot/imported/whiteboard_520x30.webp-d5e4f542578d2e861701e288f2a1cc25.ctex",
+      "bytes": 61156,
+      "md5": "8a85bee415367f2c46c96db559de6d0c"
+    },
+    {
+      "file": ".godot/imported/whiteboard_600x30.webp-a24fe4c63c7461691aca6a05d45f1d50.ctex",
+      "bytes": 69456,
+      "md5": "33d328b2682fca2eaf865eae2f79f17c"
+    },
+    {
+      "file": ".godot/imported/wifi_station.svg-2796400d96556d37dacb941644f87ced.ctex",
+      "bytes": 7466,
+      "md5": "b8234fb3312fdb3c7a477b647cc857eb"
+    },
+    {
+      "file": ".godot/imported/workbench.svg-f4a0cdde1fadd6fa43ee4d5396515be9.ctex",
+      "bytes": 8318,
+      "md5": "e4834d2e2f1bf7f0c8ca17f92887171c"
+    },
+    {
+      "file": ".godot/imported/workshop.glb-09ff0b81ad042169ccfad0622177e5f1.scn",
+      "bytes": 575161,
+      "md5": "66ba6a370fedce8c46e17f4268426ad7"
+    },
+    {
+      "file": ".godot/uid_cache.bin",
+      "bytes": 29854,
+      "md5": "5e1daebddd62eceec11f0da47b5fbb84"
+    },
+    {
+      "file": "assets/LICENSES.md",
+      "bytes": 8875,
+      "md5": "d0de152f5737cefaa64fdc5556496f07"
+    },
+    {
+      "file": "assets/art/baked/00484d60769cd6faa22f.png.import",
+      "bytes": 209,
+      "md5": "eda004ba5c1fea79ffaf3501d5f4b296"
+    },
+    {
+      "file": "assets/art/baked/0099dac7ca5cfe1cb399.png.import",
+      "bytes": 209,
+      "md5": "0ab3228cd1daf15ad6016e5d4cdb2cdd"
+    },
+    {
+      "file": "assets/art/baked/0286b5c2e61987a90cae.png.import",
+      "bytes": 209,
+      "md5": "5750a938de9b186dfe8018cac87e9436"
+    },
+    {
+      "file": "assets/art/baked/02d774ff8c91acb3780c.png.import",
+      "bytes": 209,
+      "md5": "e19cd4e4511d71d7dc52f6dec444c28a"
+    },
+    {
+      "file": "assets/art/baked/0367c55580ecb65ff152.png.import",
+      "bytes": 208,
+      "md5": "9f22f0eaf7aa67f7a6754fd5b3349047"
+    },
+    {
+      "file": "assets/art/baked/060ecad73d28579907cf.png.import",
+      "bytes": 208,
+      "md5": "51bc7d45014b2dea5429ec83907c706d"
+    },
+    {
+      "file": "assets/art/baked/081dc71c96ec05935a67.png.import",
+      "bytes": 209,
+      "md5": "a65e376e24a6962c320d601cea7af2f8"
+    },
+    {
+      "file": "assets/art/baked/0be6f5060d2f2dc081ce.png.import",
+      "bytes": 208,
+      "md5": "d93f381d1c97d319aab33e3e599d5e49"
+    },
+    {
+      "file": "assets/art/baked/0c2b293bd764f8eb3840.png.import",
+      "bytes": 209,
+      "md5": "5acb1a101bca5a1e991e461482db24d9"
+    },
+    {
+      "file": "assets/art/baked/0dffa6441bf5cdd9c83f.png.import",
+      "bytes": 208,
+      "md5": "42ccaff2b01d92f345f7f199fe8d8a64"
+    },
+    {
+      "file": "assets/art/baked/1266b10af23cc9389e0a.png.import",
+      "bytes": 208,
+      "md5": "15404696baecbcdf28e07c2f85dbabd3"
+    },
+    {
+      "file": "assets/art/baked/13d36d71556215e50158.png.import",
+      "bytes": 209,
+      "md5": "23bc0b372e9e773e16a904bb63e57ea2"
+    },
+    {
+      "file": "assets/art/baked/14caa8841a5035a5ab5d.png.import",
+      "bytes": 208,
+      "md5": "546f90360b656ceea1028b0ea5c50474"
+    },
+    {
+      "file": "assets/art/baked/1640b71f931f8ddf646d.png.import",
+      "bytes": 209,
+      "md5": "c24eadca56892c56036b7f4e150d3ec0"
+    },
+    {
+      "file": "assets/art/baked/19b1d0cd0c8f4a7a9b86.png.import",
+      "bytes": 208,
+      "md5": "8dec543f7492d1afd1fc14438ad7e467"
+    },
+    {
+      "file": "assets/art/baked/19ff5e392b27264f57b8.png.import",
+      "bytes": 209,
+      "md5": "3c51649bda3320ad03afffe4f86893ad"
+    },
+    {
+      "file": "assets/art/baked/1a1eab06264f648e3556.png.import",
+      "bytes": 209,
+      "md5": "69f054c41088afb75721b0cf318603ef"
+    },
+    {
+      "file": "assets/art/baked/1a79f49b8aa472c9ef7d.png.import",
+      "bytes": 209,
+      "md5": "bc9e9a60e0dd238dc0d81c64c968424c"
+    },
+    {
+      "file": "assets/art/baked/1e284e85cd11b2ff1152.png.import",
+      "bytes": 209,
+      "md5": "b985b2311b274fba2a4d96f74c20d912"
+    },
+    {
+      "file": "assets/art/baked/234d5eb71b4decd86f12.png.import",
+      "bytes": 208,
+      "md5": "10cef8214990c2b369a99143bb3336a9"
+    },
+    {
+      "file": "assets/art/baked/30686e26fea42c199737.png.import",
+      "bytes": 209,
+      "md5": "e57c65a18bb5810334d4528dc3bdac36"
+    },
+    {
+      "file": "assets/art/baked/36b43282ce55be4ff467.png.import",
+      "bytes": 209,
+      "md5": "230664fa16432ad15d1a44270052cb0f"
+    },
+    {
+      "file": "assets/art/baked/39ee287970945a01e539.png.import",
+      "bytes": 209,
+      "md5": "85b55dc341f60055e9688aa77bc6719c"
+    },
+    {
+      "file": "assets/art/baked/3f3202190af4808ef153.png.import",
+      "bytes": 209,
+      "md5": "f5c0de54d7c6fa4dc39a1bc45d296a05"
+    },
+    {
+      "file": "assets/art/baked/457d5bbd7f2ee7b8d7df.png.import",
+      "bytes": 208,
+      "md5": "b2126866e0b8236a0d5e9ee1f3d71ae9"
+    },
+    {
+      "file": "assets/art/baked/466cf3886c44c36d7617.png.import",
+      "bytes": 209,
+      "md5": "667600015d7257c0273403ef43ce5198"
+    },
+    {
+      "file": "assets/art/baked/502c3602bde229707d30.png.import",
+      "bytes": 209,
+      "md5": "df9f76f2cece9ae8cd60d5b2d8a2b614"
+    },
+    {
+      "file": "assets/art/baked/53372f3273de5d5f4c81.png.import",
+      "bytes": 209,
+      "md5": "a35f5cebde0b71f0a1286d7be1025d72"
+    },
+    {
+      "file": "assets/art/baked/546de028fbdebeaa1dee.png.import",
+      "bytes": 209,
+      "md5": "4955816e0b7f3d0107a104deb45f7683"
+    },
+    {
+      "file": "assets/art/baked/59c46b7730b1788229af.png.import",
+      "bytes": 208,
+      "md5": "8ab5df75744e8b7d133b53c71c42f802"
+    },
+    {
+      "file": "assets/art/baked/5b5368d44c7abcaa157b.png.import",
+      "bytes": 209,
+      "md5": "cd534df8b8a2bf1ea9988d6cba16ad05"
+    },
+    {
+      "file": "assets/art/baked/64cfe984bc2c33a25f01.png.import",
+      "bytes": 209,
+      "md5": "191601e88f6a8205cecfb92ee1788f44"
+    },
+    {
+      "file": "assets/art/baked/654d8505bfc3ee5d1c41.png.import",
+      "bytes": 209,
+      "md5": "4de83ec57dfcc2ec9d9b6e276069db2c"
+    },
+    {
+      "file": "assets/art/baked/66abb5a95ff01758a0d8.png.import",
+      "bytes": 209,
+      "md5": "a68373371e92ca37c4c006110ca22f9b"
+    },
+    {
+      "file": "assets/art/baked/6a16cb10e99f03437b69.png.import",
+      "bytes": 209,
+      "md5": "f47ac205a8b290c30f2392828f837d88"
+    },
+    {
+      "file": "assets/art/baked/70a8f70e05b20a4b2a68.png.import",
+      "bytes": 209,
+      "md5": "cf9da7c2955e5ded07856960465688a3"
+    },
+    {
+      "file": "assets/art/baked/713b4142b0a2d91f5b5f.png.import",
+      "bytes": 209,
+      "md5": "ebb945351fe52685aa1032789bee982f"
+    },
+    {
+      "file": "assets/art/baked/73c1da4d35283b82e8a9.png.import",
+      "bytes": 209,
+      "md5": "c16c5b6ea582f26383c74c1f52596d74"
+    },
+    {
+      "file": "assets/art/baked/73df8ceaf67f756223e2.png.import",
+      "bytes": 209,
+      "md5": "20b73751f51cc282e5c6806bea71efb9"
+    },
+    {
+      "file": "assets/art/baked/740daba7143c848c1e2a.png.import",
+      "bytes": 209,
+      "md5": "e495f479e171483e600d200cefa461fe"
+    },
+    {
+      "file": "assets/art/baked/76467c17241826b27ca8.png.import",
+      "bytes": 209,
+      "md5": "83932532decac7d545bb77023f155b8b"
+    },
+    {
+      "file": "assets/art/baked/777e9cf96ea8fa04aec8.png.import",
+      "bytes": 209,
+      "md5": "857b3596ecb43bd644b35a72997c5bb7"
+    },
+    {
+      "file": "assets/art/baked/7973d6cbe7f301015371.png.import",
+      "bytes": 209,
+      "md5": "a95be397e1dcd68c8665802f2c07b074"
+    },
+    {
+      "file": "assets/art/baked/7bc796a101bdb16d4d85.png.import",
+      "bytes": 209,
+      "md5": "813d0e9e99cf02284602ba4a8de06e3f"
+    },
+    {
+      "file": "assets/art/baked/7ea34fd1bbac6a3c7ee7.png.import",
+      "bytes": 208,
+      "md5": "1eb17d4851edc720ab5d34754556ac5f"
+    },
+    {
+      "file": "assets/art/baked/7f644af1bfc669fbc9cc.png.import",
+      "bytes": 209,
+      "md5": "5ddd6e04660521b53f50d4a250c2e170"
+    },
+    {
+      "file": "assets/art/baked/83d6cb05b4fb9a73b8eb.png.import",
+      "bytes": 209,
+      "md5": "151158c455d666c2ed7386e7032ff713"
+    },
+    {
+      "file": "assets/art/baked/880b9488ddf64c7227cc.png.import",
+      "bytes": 209,
+      "md5": "20884acee760013e3fd47209ea66e2a0"
+    },
+    {
+      "file": "assets/art/baked/8c329508e012974dc49b.png.import",
+      "bytes": 209,
+      "md5": "4a159b394eccf8400ff3170f4ad91353"
+    },
+    {
+      "file": "assets/art/baked/921d485876aa0ffdc7cb.png.import",
+      "bytes": 209,
+      "md5": "2774ed76b52274f4345f90b77ee3be79"
+    },
+    {
+      "file": "assets/art/baked/92c0772f6893069ef88c.png.import",
+      "bytes": 209,
+      "md5": "dac1dbf908b834a4c2f329c66c55a75e"
+    },
+    {
+      "file": "assets/art/baked/93ac4f5cd2ee391dd0d1.png.import",
+      "bytes": 209,
+      "md5": "69dfa8e75d1244170d9f3a204a10406f"
+    },
+    {
+      "file": "assets/art/baked/956d1c65438db92657b1.png.import",
+      "bytes": 209,
+      "md5": "f1044d96ff93f2d248682bb86e6c73e9"
+    },
+    {
+      "file": "assets/art/baked/9749711a45740c402d22.png.import",
+      "bytes": 208,
+      "md5": "0320d1801f25cae23ded93289f5d2874"
+    },
+    {
+      "file": "assets/art/baked/984f4a36684832437eb8.png.import",
+      "bytes": 209,
+      "md5": "9425e8a21afafe777f9b5fe26997f9de"
+    },
+    {
+      "file": "assets/art/baked/9a6fc82f79fd9e9362a1.png.import",
+      "bytes": 208,
+      "md5": "2bf5c0cac381365a0c87abfbaeaf1c18"
+    },
+    {
+      "file": "assets/art/baked/9dfeb5aaba706219b7f2.png.import",
+      "bytes": 209,
+      "md5": "71bb13cef1139a7568db65f8e93cf0b8"
+    },
+    {
+      "file": "assets/art/baked/a4af37c528dd4b5dd38b.png.import",
+      "bytes": 209,
+      "md5": "6ab46d5877e40712f19f8043448736c2"
+    },
+    {
+      "file": "assets/art/baked/a6a9a6b220940fbbdaa3.png.import",
+      "bytes": 209,
+      "md5": "8506c510faf7ae27562810326479de00"
+    },
+    {
+      "file": "assets/art/baked/a7eb6e967bc5ce229967.png.import",
+      "bytes": 209,
+      "md5": "ba91ebafe07341a56771973725e5c3f2"
+    },
+    {
+      "file": "assets/art/baked/a80f9db7e1ca1b56c136.png.import",
+      "bytes": 209,
+      "md5": "65aab69c673d8ddbcbb091325c6da27f"
+    },
+    {
+      "file": "assets/art/baked/a98287c2e10b2d189b78.png.import",
+      "bytes": 209,
+      "md5": "5d4dac8ad67fa1d3d53897a7b1f2d005"
+    },
+    {
+      "file": "assets/art/baked/ac8004b73b74789e3fb6.png.import",
+      "bytes": 209,
+      "md5": "bc0d473d44c5bed3ef07c4d851232338"
+    },
+    {
+      "file": "assets/art/baked/ae140b4dbd70c995de5a.png.import",
+      "bytes": 209,
+      "md5": "1ffefcfbca9af84afae9fb8b0d2c6e24"
+    },
+    {
+      "file": "assets/art/baked/af4c918c799233cffada.png.import",
+      "bytes": 209,
+      "md5": "fac86ed693dba0887c89c73c443703c6"
+    },
+    {
+      "file": "assets/art/baked/afadac9251a044cab6c3.png.import",
+      "bytes": 209,
+      "md5": "682694bbd88c11cd1b77e994b595c786"
+    },
+    {
+      "file": "assets/art/baked/b97b7019f4e4d4d29b23.png.import",
+      "bytes": 209,
+      "md5": "d2b2484ce9d83e6a29bbdc81c3f62b57"
+    },
+    {
+      "file": "assets/art/baked/baf347231e70d28abeb8.png.import",
+      "bytes": 209,
+      "md5": "37f16888d7fbf63d92bfdab3cff5659f"
+    },
+    {
+      "file": "assets/art/baked/bb9673251e2c6dbb138b.png.import",
+      "bytes": 209,
+      "md5": "9bc14001ae5f5f9dedbd039f52c2fcc9"
+    },
+    {
+      "file": "assets/art/baked/bb96b2a91b182047362a.png.import",
+      "bytes": 209,
+      "md5": "b2587b6a3a2beef2f3231da202176fde"
+    },
+    {
+      "file": "assets/art/baked/bc87776ed0f8da4b2474.png.import",
+      "bytes": 209,
+      "md5": "1cf0d82710b664d9e8d51673e0fd43d3"
+    },
+    {
+      "file": "assets/art/baked/bccaba72d6d0448c04ef.png.import",
+      "bytes": 209,
+      "md5": "3f655af4f640a782c96f4d9264f0b5a0"
+    },
+    {
+      "file": "assets/art/baked/bf0c70728679a673c628.png.import",
+      "bytes": 208,
+      "md5": "f01c5d7d3b92ec7bcbfb9d35ff9cd754"
+    },
+    {
+      "file": "assets/art/baked/c1b21f4ccf26d2b87087.png.import",
+      "bytes": 209,
+      "md5": "4548c92f8f6a971b75998a7b6234c805"
+    },
+    {
+      "file": "assets/art/baked/c271270eb50bab5740ee.png.import",
+      "bytes": 209,
+      "md5": "d61c23e9169adbcf2c4a64b74b566399"
+    },
+    {
+      "file": "assets/art/baked/c324f030da362b87cd0b.png.import",
+      "bytes": 209,
+      "md5": "1811ea277b180849e85fbc0ab105e8ac"
+    },
+    {
+      "file": "assets/art/baked/c404b8d9406b18c941e7.png.import",
+      "bytes": 209,
+      "md5": "96b5a16d7379c0aa12452592a6d6e008"
+    },
+    {
+      "file": "assets/art/baked/c876d769a2799cde754e.png.import",
+      "bytes": 208,
+      "md5": "1702093e329a3fef976ac2a63e545852"
+    },
+    {
+      "file": "assets/art/baked/c8dd9756331e45c364b1.png.import",
+      "bytes": 209,
+      "md5": "2b4482b223725a110451f1ff21d6d41d"
+    },
+    {
+      "file": "assets/art/baked/c9029e6300b33a9b2fbb.png.import",
+      "bytes": 209,
+      "md5": "efec8dcc10be642be92ad1836f7d627f"
+    },
+    {
+      "file": "assets/art/baked/cc6f8ad89846d954d0a7.png.import",
+      "bytes": 209,
+      "md5": "35b00ff09558da49e7a01c96958083b5"
+    },
+    {
+      "file": "assets/art/baked/ccd73322716909db2b07.png.import",
+      "bytes": 209,
+      "md5": "2af0d6ef4034c28897a3f456453213e5"
+    },
+    {
+      "file": "assets/art/baked/ccdbba137e5437b8549f.png.import",
+      "bytes": 209,
+      "md5": "26ea36262b82fb01044cb28134f515a7"
+    },
+    {
+      "file": "assets/art/baked/cd06dbad003133ca2e72.png.import",
+      "bytes": 208,
+      "md5": "e44967d295afaa751fc39a8d57cb4346"
+    },
+    {
+      "file": "assets/art/baked/cf21db3cb9643cab4db7.png.import",
+      "bytes": 209,
+      "md5": "73767cb6e1e440960e66d6c9e91158af"
+    },
+    {
+      "file": "assets/art/baked/d09927bcf77b70e88ccc.png.import",
+      "bytes": 209,
+      "md5": "8eb72ca14102db611a3015505bc27b96"
+    },
+    {
+      "file": "assets/art/baked/d10ab5925ddcad30e843.png.import",
+      "bytes": 209,
+      "md5": "be9703542acb0edf75c600f51469a8e1"
+    },
+    {
+      "file": "assets/art/baked/d15c1bb569be595ba710.png.import",
+      "bytes": 208,
+      "md5": "70beb684e57a9bdcb4ae134f8e7ff31b"
+    },
+    {
+      "file": "assets/art/baked/d4d78131641c554965cf.png.import",
+      "bytes": 209,
+      "md5": "e845d527aa752d761f63c2b1dfced13c"
+    },
+    {
+      "file": "assets/art/baked/dd96a2a54e2db8fe00a4.png.import",
+      "bytes": 209,
+      "md5": "b128d7827b06bf7193ede3433407a0cd"
+    },
+    {
+      "file": "assets/art/baked/de2dd30876a61df46678.png.import",
+      "bytes": 209,
+      "md5": "2a0c8d1c70017d345460212a185cd5e9"
+    },
+    {
+      "file": "assets/art/baked/defd1907df2d84f3d9db.png.import",
+      "bytes": 209,
+      "md5": "fd5a9cd273ec36c1bf44c30d857a2fc9"
+    },
+    {
+      "file": "assets/art/baked/df4c7ab4663aea02d994.png.import",
+      "bytes": 209,
+      "md5": "127863e4d8225627210aedebc315affd"
+    },
+    {
+      "file": "assets/art/baked/e1c91955efa2db702d66.png.import",
+      "bytes": 208,
+      "md5": "9abbfa01369b96899b654b1ef173fc9e"
+    },
+    {
+      "file": "assets/art/baked/e2e1b703bad488ed346a.png.import",
+      "bytes": 209,
+      "md5": "6f2f88f37d305fa2ec4729552592df39"
+    },
+    {
+      "file": "assets/art/baked/e6d635afcbe5baea9750.png.import",
+      "bytes": 209,
+      "md5": "27f6fba50c884bd818b52a4c77f69288"
+    },
+    {
+      "file": "assets/art/baked/e7eb79a218f7a2dc1597.png.import",
+      "bytes": 208,
+      "md5": "75ea88a031c14173659552745482f70f"
+    },
+    {
+      "file": "assets/art/baked/ea7fb097ea409667dcb8.png.import",
+      "bytes": 209,
+      "md5": "d652c7aa5d3a888a6c28b125b743e3a6"
+    },
+    {
+      "file": "assets/art/baked/ed95ec0d2a5a8a3cf460.png.import",
+      "bytes": 209,
+      "md5": "23bf22397f312df2e8d96d66b85a415b"
+    },
+    {
+      "file": "assets/art/baked/eee606cc10a07e0e6ac2.png.import",
+      "bytes": 208,
+      "md5": "967b5888916e58f5adcb75146a60d6b7"
+    },
+    {
+      "file": "assets/art/baked/efc7735f070718e1a2c9.png.import",
+      "bytes": 209,
+      "md5": "8d8a043830b4c74eb7605c64585fbd0d"
+    },
+    {
+      "file": "assets/art/baked/f12c2bb92d24be64c9c2.png.import",
+      "bytes": 209,
+      "md5": "387f24ee84836e7644ac26a8e764fde7"
+    },
+    {
+      "file": "assets/art/baked/f3e99ca619de460381e0.png.import",
+      "bytes": 209,
+      "md5": "06603069e75b527e14b4eca3c695141f"
+    },
+    {
+      "file": "assets/art/baked/f455047b70bc79667148.png.import",
+      "bytes": 209,
+      "md5": "94fd28ab5bfbe158d158661c887250f0"
+    },
+    {
+      "file": "assets/art/baked/f926d4f431890e3001f2.png.import",
+      "bytes": 209,
+      "md5": "1572ed4138721f3565ef9ba0251fea94"
+    },
+    {
+      "file": "assets/art/baked/fc4af68f8e1872ee04bc.png.import",
+      "bytes": 209,
+      "md5": "1baa50c3cb9870915a5409a4bf0bd766"
+    },
+    {
+      "file": "assets/art/baked/manifest.json",
+      "bytes": 51228,
+      "md5": "a2c28cc32aab37e0455162f26309e954"
+    },
+    {
+      "file": "assets/art/character/down_0.svg.import",
+      "bytes": 195,
+      "md5": "6ee1b999c06e383b3041442c4b732a4d"
+    },
+    {
+      "file": "assets/art/character/down_1.svg.import",
+      "bytes": 194,
+      "md5": "de8c325823994aacf272a212ec20f401"
+    },
+    {
+      "file": "assets/art/character/down_2.svg.import",
+      "bytes": 194,
+      "md5": "63e38f35e35572c1164a8ba8cdecd256"
+    },
+    {
+      "file": "assets/art/character/left_0.svg.import",
+      "bytes": 195,
+      "md5": "ea52066ad1f94e40c7bc69fe4746514a"
+    },
+    {
+      "file": "assets/art/character/left_1.svg.import",
+      "bytes": 195,
+      "md5": "b802950964cfcc00039930c7bf71ea54"
+    },
+    {
+      "file": "assets/art/character/left_2.svg.import",
+      "bytes": 194,
+      "md5": "f000a48bc1c8a88609acb0d553423ce8"
+    },
+    {
+      "file": "assets/art/character/right_0.svg.import",
+      "bytes": 196,
+      "md5": "93029ba0f108e095249b7c424fa7f1f6"
+    },
+    {
+      "file": "assets/art/character/right_1.svg.import",
+      "bytes": 196,
+      "md5": "79fc1c9faeb7e5e8fce745330c72bd5b"
+    },
+    {
+      "file": "assets/art/character/right_2.svg.import",
+      "bytes": 196,
+      "md5": "85e38bc6a82a2f3b5009646fb1875213"
+    },
+    {
+      "file": "assets/art/character/up_0.svg.import",
+      "bytes": 192,
+      "md5": "dec4917bb786d2faeecfecc198e7dad5"
+    },
+    {
+      "file": "assets/art/character/up_1.svg.import",
+      "bytes": 193,
+      "md5": "382ff1dbbd2e0d2326e8877a1e75d99a"
+    },
+    {
+      "file": "assets/art/character/up_2.svg.import",
+      "bytes": 192,
+      "md5": "a389442b81ce93558545a761c708ec6d"
+    },
+    {
+      "file": "assets/art/icons/help.svg.import",
+      "bytes": 193,
+      "md5": "b340c618fdec1f61195b0e886eeb9f5d"
+    },
+    {
+      "file": "assets/art/icons/home.svg.import",
+      "bytes": 193,
+      "md5": "d6bf6cf73cb91f9268e4ec52b5a5d5d2"
+    },
+    {
+      "file": "assets/art/icons/profiles.svg.import",
+      "bytes": 197,
+      "md5": "b50235287da9230ed9a6e08715d871d2"
+    },
+    {
+      "file": "assets/art/icons/settings.svg.import",
+      "bytes": 196,
+      "md5": "6805b9cc4e739c58d1887382b91ce559"
+    },
+    {
+      "file": "assets/art/icons/shop.svg.import",
+      "bytes": 193,
+      "md5": "2bd010d3cd26b6d33f48e058a7b45408"
+    },
+    {
+      "file": "assets/art/school_realism/bookcase_280x90.webp.import",
+      "bytes": 205,
+      "md5": "dfc9b4f8fcb958de26256e891be8728a"
+    },
+    {
+      "file": "assets/art/school_realism/chair_70x40.webp.import",
+      "bytes": 201,
+      "md5": "3b8d476ed1a5a1434097bfb121307ab5"
+    },
+    {
+      "file": "assets/art/school_realism/cyber_desk_320x110.webp.import",
+      "bytes": 207,
+      "md5": "52cb605cbc8d11ea198aa4d077d9cf38"
+    },
+    {
+      "file": "assets/art/school_realism/electronics_420x150.webp.import",
+      "bytes": 209,
+      "md5": "0a10166c6033433f793924ef876a16ca"
+    },
+    {
+      "file": "assets/art/school_realism/hydraulic_bench_420x180.webp.import",
+      "bytes": 213,
+      "md5": "560b7134c5e128652f875343c843b009"
+    },
+    {
+      "file": "assets/art/school_realism/laptop_bench_480x150.webp.import",
+      "bytes": 209,
+      "md5": "a8639d41cd8af55989aee58464003724"
+    },
+    {
+      "file": "assets/art/school_realism/lycee_facade.webp.import",
+      "bytes": 202,
+      "md5": "12e2cbb310d3cd98092ebb3538c4154c"
+    },
+    {
+      "file": "assets/art/school_realism/manifest.json",
+      "bytes": 12134,
+      "md5": "65d8b63c47de0f8da127caed05d58b8e"
+    },
+    {
+      "file": "assets/art/school_realism/measurement_bench_210x110.webp.import",
+      "bytes": 214,
+      "md5": "0d67d8588a89f74f02d385e5822a7194"
+    },
+    {
+      "file": "assets/art/school_realism/meeting_board_650x30.webp.import",
+      "bytes": 210,
+      "md5": "8d628b6d9fa200cebeca2717e80182b1"
+    },
+    {
+      "file": "assets/art/school_realism/meeting_table_300x140.webp.import",
+      "bytes": 211,
+      "md5": "d1c7f9a8988cc7b6b40a9c86f8419c3a"
+    },
+    {
+      "file": "assets/art/school_realism/meeting_table_420x160.webp.import",
+      "bytes": 211,
+      "md5": "c30d6297fcd9b0e2d5c93b85a32be406"
+    },
+    {
+      "file": "assets/art/school_realism/mezzanine_1220x80.webp.import",
+      "bytes": 207,
+      "md5": "360411e6ed3846e7985670c74c665563"
+    },
+    {
+      "file": "assets/art/school_realism/network_console_420x160.webp.import",
+      "bytes": 213,
+      "md5": "3bed222858e5b501fe256bf1a6257cd0"
+    },
+    {
+      "file": "assets/art/school_realism/parts_cabinet_250x80.webp.import",
+      "bytes": 210,
+      "md5": "b9257993bc7cdc73ea7dd6353581f5fe"
+    },
+    {
+      "file": "assets/art/school_realism/parts_cabinet_360x100.webp.import",
+      "bytes": 211,
+      "md5": "0eabd94df753884e5183c9663d673829"
+    },
+    {
+      "file": "assets/art/school_realism/printer3d_420x150.webp.import",
+      "bytes": 206,
+      "md5": "f4cf0c721efed8eeb20d4e50f50fad6e"
+    },
+    {
+      "file": "assets/art/school_realism/rack_120x80.webp.import",
+      "bytes": 200,
+      "md5": "df333000d36d88397ee5a3047cf08343"
+    },
+    {
+      "file": "assets/art/school_realism/regulation_panel_420x110.webp.import",
+      "bytes": 214,
+      "md5": "17ef259d0dd6db3f113a6965c239a23a"
+    },
+    {
+      "file": "assets/art/school_realism/steel_column_48x48.webp.import",
+      "bytes": 207,
+      "md5": "96ff688eef121c4e99e9148943ef572c"
+    },
+    {
+      "file": "assets/art/school_realism/stool_48x42.webp.import",
+      "bytes": 201,
+      "md5": "d39482a18bc5411556e9a16b0b0cad93"
+    },
+    {
+      "file": "assets/art/school_realism/tools_bench_440x150.webp.import",
+      "bytes": 209,
+      "md5": "15e71a00d1b2af52fbba8b64bb391cfe"
+    },
+    {
+      "file": "assets/art/school_realism/training_panel_420x90.webp.import",
+      "bytes": 211,
+      "md5": "9c0ed643c9b1af94ea720bab61b5ccc3"
+    },
+    {
+      "file": "assets/art/school_realism/whiteboard_520x30.webp.import",
+      "bytes": 207,
+      "md5": "9f3662056c1e60e2d005418b1e7fab26"
+    },
+    {
+      "file": "assets/art/school_realism/whiteboard_600x30.webp.import",
+      "bytes": 207,
+      "md5": "145824ebc690fb9b8f0a95c53106779a"
+    },
+    {
+      "file": "assets/art/supervisor/manifest.json",
+      "bytes": 1215,
+      "md5": "01b5886cca291163957fa5f69d4d9539"
+    },
+    {
+      "file": "assets/art/supervisor/supervisor.png.import",
+      "bytes": 199,
+      "md5": "3f399df96f39335ceb98b47997e15562"
+    },
+    {
+      "file": "assets/art/town_details/art_display_110x36.webp.import",
+      "bytes": 208,
+      "md5": "5411309688cbe2edc8da08282451067b"
+    },
+    {
+      "file": "assets/art/town_details/association_board_110x36.webp.import",
+      "bytes": 214,
+      "md5": "de68f248c0a38bcff4fa1be77c8fe020"
+    },
+    {
+      "file": "assets/art/town_details/bank_terminal_110x36.webp.import",
+      "bytes": 210,
+      "md5": "db3582227bc3dff7c00756cc446263df"
+    },
+    {
+      "file": "assets/art/town_details/bar_barrel_110x36.webp.import",
+      "bytes": 207,
+      "md5": "d133f07bf81eb508aa10542d109de4ad"
+    },
+    {
+      "file": "assets/art/town_details/bicycle_126x42.webp.import",
+      "bytes": 204,
+      "md5": "d0e42c06d84677d18ba1c36face775de"
+    },
+    {
+      "file": "assets/art/town_details/book_box_100x40.webp.import",
+      "bytes": 204,
+      "md5": "9a8a5b47ce995f2d39281fa8244f5b8f"
+    },
+    {
+      "file": "assets/art/town_details/bread_stall_110x36.webp.import",
+      "bytes": 208,
+      "md5": "0927ce8dd588ad83437a144c1c305059"
+    },
+    {
+      "file": "assets/art/town_details/butcher_stall_110x36.webp.import",
+      "bytes": 210,
+      "md5": "6af7f7707d44ee1662f16b67b4ca2a09"
+    },
+    {
+      "file": "assets/art/town_details/canal_display_110x36.webp.import",
+      "bytes": 210,
+      "md5": "4b6e2ccb4bdde70724340faac97ab359"
+    },
+    {
+      "file": "assets/art/town_details/cinema_display_110x36.webp.import",
+      "bytes": 210,
+      "md5": "956f11b0d0152de4b9bec6aed2860bea"
+    },
+    {
+      "file": "assets/art/town_details/coffee_cart_110x36.webp.import",
+      "bytes": 208,
+      "md5": "be642f83a85f914dd274d06362a273ea"
+    },
+    {
+      "file": "assets/art/town_details/community_board_110x36.webp.import",
+      "bytes": 212,
+      "md5": "3b6f73af4651f82da80497c63263be4b"
+    },
+    {
+      "file": "assets/art/town_details/cyber_terminal_110x36.webp.import",
+      "bytes": 211,
+      "md5": "622eee4eee541acaf0c21a12716b1dff"
+    },
+    {
+      "file": "assets/art/town_details/flag_eu_24x20.webp.import",
+      "bytes": 203,
+      "md5": "4838b39ba7a456f997718a1ef50c3954"
+    },
+    {
+      "file": "assets/art/town_details/flag_fr_24x20.webp.import",
+      "bytes": 203,
+      "md5": "0510ffce878212d364fc02a9bb9c04ec"
+    },
+    {
+      "file": "assets/art/town_details/flower_display_120x44.webp.import",
+      "bytes": 211,
+      "md5": "c852119accb77e9c67ec7be4f49561a1"
+    },
+    {
+      "file": "assets/art/town_details/fountain_190x190.webp.import",
+      "bytes": 205,
+      "md5": "1c752223b6f2e32f8c95bb1b68cf4995"
+    },
+    {
+      "file": "assets/art/town_details/garage_tools_110x36.webp.import",
+      "bytes": 209,
+      "md5": "73ee61fef3be2c3e198b3168ebddee49"
+    },
+    {
+      "file": "assets/art/town_details/garden_planter_110x36.webp.import",
+      "bytes": 210,
+      "md5": "637e8532c22575219847a625b6c349a6"
+    },
+    {
+      "file": "assets/art/town_details/health_sign_110x36.webp.import",
+      "bytes": 208,
+      "md5": "5ab798bf9d23b7787b3f99f058af6305"
+    },
+    {
+      "file": "assets/art/town_details/hotel_luggage_110x36.webp.import",
+      "bytes": 210,
+      "md5": "77da211e310f2b61ceb82d494a76b072"
+    },
+    {
+      "file": "assets/art/town_details/laundry_display_110x36.webp.import",
+      "bytes": 212,
+      "md5": "b90b35e3428aea7beb1ca36c14f6955c"
+    },
+    {
+      "file": "assets/art/town_details/manifest.json",
+      "bytes": 15438,
+      "md5": "184fb8143a40b1de26cad2a11b783cc2"
+    },
+    {
+      "file": "assets/art/town_details/media_kiosk_76x34.webp.import",
+      "bytes": 207,
+      "md5": "5565279ab57675c57a67cc9d980b3430"
+    },
+    {
+      "file": "assets/art/town_details/music_display_110x36.webp.import",
+      "bytes": 210,
+      "md5": "418caed183993b8dcf5807b6d911493b"
+    },
+    {
+      "file": "assets/art/town_details/optician_sign_110x36.webp.import",
+      "bytes": 210,
+      "md5": "06b0d048df5d4106752acf1e3799922c"
+    },
+    {
+      "file": "assets/art/town_details/organic_stall_110x36.webp.import",
+      "bytes": 210,
+      "md5": "211ad6751548f0e6ed2cd9c06ad10b00"
+    },
+    {
+      "file": "assets/art/town_details/pharmacy_sign_110x36.webp.import",
+      "bytes": 210,
+      "md5": "26f6da1d0fba61f3b48ee977e7662101"
+    },
+    {
+      "file": "assets/art/town_details/post_envelope_120x38.webp.import",
+      "bytes": 209,
+      "md5": "3cd7bc61dc7e2128edf2518e2af1a68f"
+    },
+    {
+      "file": "assets/art/town_details/produce_stall_110x36.webp.import",
+      "bytes": 210,
+      "md5": "c95f7fa3fec288b2ccaee36229c6ec0f"
+    },
+    {
+      "file": "assets/art/town_details/residence_planter_110x36.webp.import",
+      "bytes": 214,
+      "md5": "475c743d72047b9b6595f68a55a32939"
+    },
+    {
+      "file": "assets/art/town_details/restaurant_service_110x36.webp.import",
+      "bytes": 215,
+      "md5": "2eab4d274c0f5dcb3472fcf4ad03f775"
+    },
+    {
+      "file": "assets/art/town_details/school_display_110x36.webp.import",
+      "bytes": 211,
+      "md5": "5ab01dc878550003d7af288efb86f20f"
+    },
+    {
+      "file": "assets/art/town_details/stationery_display_110x36.webp.import",
+      "bytes": 215,
+      "md5": "622a52c5c177c8f581649a5b36e910d0"
+    },
+    {
+      "file": "assets/art/town_details/tool_cart_110x36.webp.import",
+      "bytes": 206,
+      "md5": "fdac91488f9ef9bd6bd707104f78a31e"
+    },
+    {
+      "file": "assets/art/world/cabinet.svg.import",
+      "bytes": 195,
+      "md5": "8b238d2957de784b4318bde8013406e7"
+    },
+    {
+      "file": "assets/art/world/chair.svg.import",
+      "bytes": 194,
+      "md5": "97a9dc4481857b3c4ebca20ba4c9ce20"
+    },
+    {
+      "file": "assets/art/world/code_floor.svg.import",
+      "bytes": 199,
+      "md5": "52589c10b7c435149c048451c0402cd4"
+    },
+    {
+      "file": "assets/art/world/code_html.svg.import",
+      "bytes": 197,
+      "md5": "217a01829d49775010d30d96ad1d05c4"
+    },
+    {
+      "file": "assets/art/world/code_markdown.svg.import",
+      "bytes": 202,
+      "md5": "e4f4bd6bee626d5fd6fc5f1a264e1390"
+    },
+    {
+      "file": "assets/art/world/code_python.svg.import",
+      "bytes": 200,
+      "md5": "b22a2e6cb9c3c6ef88f35d451e1f7eaa"
+    },
+    {
+      "file": "assets/art/world/code_walls.svg.import",
+      "bytes": 199,
+      "md5": "592c3ae3a2560dd7d3658af957e71280"
+    },
+    {
+      "file": "assets/art/world/desk.svg.import",
+      "bytes": 192,
+      "md5": "0d97c6dbf289441f6bca3321d0e90d18"
+    },
+    {
+      "file": "assets/art/world/door_closed.svg.import",
+      "bytes": 200,
+      "md5": "1ea50e29537c4fd6b925c513ed782f34"
+    },
+    {
+      "file": "assets/art/world/door_open.svg.import",
+      "bytes": 198,
+      "md5": "c46ec7e384bf8a4c8bcc666c62845135"
+    },
+    {
+      "file": "assets/art/world/electrical_off.svg.import",
+      "bytes": 203,
+      "md5": "96800667574b2437e56659cd16f98af9"
+    },
+    {
+      "file": "assets/art/world/electrical_on.svg.import",
+      "bytes": 201,
+      "md5": "c2a9bc0413e6e5268e42d10fe0305b0a"
+    },
+    {
+      "file": "assets/art/world/elevator_locked.svg.import",
+      "bytes": 203,
+      "md5": "782b12b20f1c3c9a3fc344299ddfa800"
+    },
+    {
+      "file": "assets/art/world/elevator_ready.svg.import",
+      "bytes": 203,
+      "md5": "443f2b66316359e0b547fce57a8291f8"
+    },
+    {
+      "file": "assets/art/world/floor.svg.import",
+      "bytes": 194,
+      "md5": "bed66c206a6c5631e1a5f3c3447c2430"
+    },
+    {
+      "file": "assets/art/world/light.svg.import",
+      "bytes": 194,
+      "md5": "043503e6d11de7188d8d1af17cec02db"
+    },
+    {
+      "file": "assets/art/world/monitor_off.svg.import",
+      "bytes": 200,
+      "md5": "b88acfb06a600dfb09e2b7784bb61c89"
+    },
+    {
+      "file": "assets/art/world/monitor_on.svg.import",
+      "bytes": 199,
+      "md5": "3ccef08aa1164304a1154555a65c5f6d"
+    },
+    {
+      "file": "assets/art/world/network_floor.svg.import",
+      "bytes": 202,
+      "md5": "1d1f339f1f56120da3c32fb45d2c3f71"
+    },
+    {
+      "file": "assets/art/world/network_rack.svg.import",
+      "bytes": 200,
+      "md5": "0a84538231877156f3abbab90dc21fc8"
+    },
+    {
+      "file": "assets/art/world/network_terminal.svg.import",
+      "bytes": 204,
+      "md5": "b2d10b94f6df3d9673ad24377e06ae4d"
+    },
+    {
+      "file": "assets/art/world/network_walls.svg.import",
+      "bytes": 202,
+      "md5": "6c33b5cde781b6698e7b60da3bb00c22"
+    },
+    {
+      "file": "assets/art/world/note.svg.import",
+      "bytes": 193,
+      "md5": "d8ecb3cce36acba533cc1f91a5bfc4ef"
+    },
+    {
+      "file": "assets/art/world/plant.svg.import",
+      "bytes": 194,
+      "md5": "4e062ac19b9c1daeda225a0b70065775"
+    },
+    {
+      "file": "assets/art/world/reader_off.svg.import",
+      "bytes": 199,
+      "md5": "c220aca1998168236d34d09bad7c168a"
+    },
+    {
+      "file": "assets/art/world/reader_on.svg.import",
+      "bytes": 198,
+      "md5": "435af91fe8f9a432192d87aa7c5b6665"
+    },
+    {
+      "file": "assets/art/world/shelf.svg.import",
+      "bytes": 194,
+      "md5": "73c330a0e2b8854c64fb08c54c096302"
+    },
+    {
+      "file": "assets/art/world/tower.svg.import",
+      "bytes": 194,
+      "md5": "0b32f42d6c810ed07dee76fa39c1b6d8"
+    },
+    {
+      "file": "assets/art/world/walls.svg.import",
+      "bytes": 194,
+      "md5": "eb19136d254a5b38c98891eca9095e66"
+    },
+    {
+      "file": "assets/art/world/wifi_station.svg.import",
+      "bytes": 201,
+      "md5": "e7b607679c7dbdce5281a2cba232dacf"
+    },
+    {
+      "file": "assets/art/world/workbench.svg.import",
+      "bytes": 198,
+      "md5": "b7d7f23abd2cd35f96b5f643c2f94124"
+    },
+    {
+      "file": "assets/audio/ambient.wav.import",
+      "bytes": 154,
+      "md5": "04bc8de6cae33940749275746526aa01"
+    },
+    {
+      "file": "assets/audio/chiptune.wav.import",
+      "bytes": 155,
+      "md5": "df0a5a2ad454cb7f7f4891e0d66800a7"
+    },
+    {
+      "file": "assets/audio/confirm.wav.import",
+      "bytes": 154,
+      "md5": "a8e973694b7f362bea524e853420e55f"
+    },
+    {
+      "file": "assets/audio/electro.wav.import",
+      "bytes": 153,
+      "md5": "9ef49abbf10dae616573c0c95a21952e"
+    },
+    {
+      "file": "assets/audio/menu.wav.import",
+      "bytes": 151,
+      "md5": "c463a862a698bee77e252a18cc1aba53"
+    },
+    {
+      "file": "assets/campus3d/alpine_park.glb.import",
+      "bytes": 173,
+      "md5": "00c076da3a3752fc4117f0aec01f3e01"
+    },
+    {
+      "file": "assets/campus3d/corridor.glb.import",
+      "bytes": 170,
+      "md5": "0d3a1995eeeb75af89994defe299d03c"
+    },
+    {
+      "file": "assets/campus3d/cyber.glb.import",
+      "bytes": 167,
+      "md5": "71f386b6a4e43d9488ecdb483b25eb26"
+    },
+    {
+      "file": "assets/campus3d/fire_exit_door.glb.import",
+      "bytes": 175,
+      "md5": "ed993f5d0c7d3856dfb4e327cf67f08e"
+    },
+    {
+      "file": "assets/campus3d/fire_exit_door.json",
+      "bytes": 507,
+      "md5": "94ba2d06fbfdeb0f8b139bad829f0b8a"
+    },
+    {
+      "file": "assets/campus3d/fire_exit_door.png.import",
+      "bytes": 203,
+      "md5": "5d7275377b28b61a73945eb3f4047fa9"
+    },
+    {
+      "file": "assets/campus3d/fire_exit_door_wall.png.import",
+      "bytes": 208,
+      "md5": "0ffaf76f99ceca8b174d3fe5e4d332d2"
+    },
+    {
+      "file": "assets/campus3d/manifest.json",
+      "bytes": 35593,
+      "md5": "2c548fefa2544478b6a5a7f94b088f18"
+    },
+    {
+      "file": "assets/campus3d/network.glb.import",
+      "bytes": 168,
+      "md5": "96d7bfad34614963285f836b17671c7e"
+    },
+    {
+      "file": "assets/campus3d/reception.glb.import",
+      "bytes": 171,
+      "md5": "1e023d3fac11e1578eb1348eae424d2e"
+    },
+    {
+      "file": "assets/campus3d/school_bus_shelter.glb.import",
+      "bytes": 180,
+      "md5": "ec4b10aaf329de4ba8445a39919a995a"
+    },
+    {
+      "file": "assets/campus3d/school_bus_shelter.png.import",
+      "bytes": 206,
+      "md5": "7995512a390802ab2fa0ddbc7f586f14"
+    },
+    {
+      "file": "assets/campus3d/square.glb.import",
+      "bytes": 168,
+      "md5": "0932b580d391b483dede080786ba5294"
+    },
+    {
+      "file": "assets/campus3d/square_annex.glb.import",
+      "bytes": 173,
+      "md5": "e5cc7e4c8ef0b9ef1a5263bf0d17c1c1"
+    },
+    {
+      "file": "assets/campus3d/square_annex.json",
+      "bytes": 1069,
+      "md5": "d543fee36bba7480cdd210afb8b47991"
+    },
+    {
+      "file": "assets/campus3d/workshop.glb.import",
+      "bytes": 169,
+      "md5": "c2808e47a6f1a919ec67f88a0bbfe2a1"
+    },
+    {
+      "file": "assets/character3d/character.glb.import",
+      "bytes": 170,
+      "md5": "b97650807b47cb792b7734051d215f5d"
+    },
+    {
+      "file": "assets/character3d/compact/classic.glb.import",
+      "bytes": 169,
+      "md5": "bcc9fddb312c2199474db4bf09951177"
+    },
+    {
+      "file": "assets/character3d/compact/human.glb.import",
+      "bytes": 166,
+      "md5": "da8dc64a78216a75d31f8fd94b5117d5"
+    },
+    {
+      "file": "assets/character3d/compact/manifest.json",
+      "bytes": 1789,
+      "md5": "7acd19e487eb26042995ded8efadd518"
+    },
+    {
+      "file": "assets/character3d/compact/rabbit.glb.import",
+      "bytes": 168,
+      "md5": "616b16074b73d0681ad4da04933447d5"
+    },
+    {
+      "file": "assets/character3d/manifest.json",
+      "bytes": 1457,
+      "md5": "1c4cdac0905c74f9f0fb7f7cf1b3399a"
+    },
+    {
+      "file": "assets/character3d/materials/cotton.png.import",
+      "bytes": 195,
+      "md5": "a63f0cf019dfee64b5701e50bc5a3f45"
+    },
+    {
+      "file": "assets/character3d/materials/denim.png.import",
+      "bytes": 194,
+      "md5": "5267caff3e0f3c1b074c59acc619b7a9"
+    },
+    {
+      "file": "assets/character3d/materials/felt.png.import",
+      "bytes": 193,
+      "md5": "229767df0b202e7a41385cc0a92e1f34"
+    },
+    {
+      "file": "assets/character3d/materials/hair.png.import",
+      "bytes": 192,
+      "md5": "c4f5f992f5f8519928d9b6649a4c959c"
+    },
+    {
+      "file": "assets/character3d/materials/knit.png.import",
+      "bytes": 192,
+      "md5": "dc65819f1634b7906afd1b7cdffc1b27"
+    },
+    {
+      "file": "assets/character3d/materials/leather.png.import",
+      "bytes": 195,
+      "md5": "d66a4c393b5a02552d0db6832e1fabd4"
+    },
+    {
+      "file": "assets/character3d/materials/manifest.json",
+      "bytes": 2040,
+      "md5": "41825b878a9653191b12d7d15f1ed3d9"
+    },
+    {
+      "file": "assets/character3d/materials/skin.png.import",
+      "bytes": 193,
+      "md5": "4229bda34b8c53607bdc9a1f59de6b80"
+    },
+    {
+      "file": "assets/character3d/materials/straw.png.import",
+      "bytes": 194,
+      "md5": "dac4b7d0ff8b983dbc4c2dd895d0b94d"
+    },
+    {
+      "file": "assets/character3d/shop/accessory_backpack.webp.import",
+      "bytes": 207,
+      "md5": "63212fca54f7c9685ced4b3f4b26ceb1"
+    },
+    {
+      "file": "assets/character3d/shop/accessory_glasses.webp.import",
+      "bytes": 207,
+      "md5": "5d256f2201bb547a7546a58b5220964c"
+    },
+    {
+      "file": "assets/character3d/shop/accessory_scarf.webp.import",
+      "bytes": 205,
+      "md5": "542773e9675b433039841c433eff9152"
+    },
+    {
+      "file": "assets/character3d/shop/hair_bun_high.webp.import",
+      "bytes": 203,
+      "md5": "a53e9f06bfbb0bb211ae57d66b6e66f1"
+    },
+    {
+      "file": "assets/character3d/shop/hair_bun_low.webp.import",
+      "bytes": 202,
+      "md5": "9b54154ffbaaa76ef2a7f95dc3ed6fae"
+    },
+    {
+      "file": "assets/character3d/shop/hair_buzz.webp.import",
+      "bytes": 199,
+      "md5": "099ad3caebf652df5d06051177371d13"
+    },
+    {
+      "file": "assets/character3d/shop/hair_fringe_curly.webp.import",
+      "bytes": 207,
+      "md5": "ce6a773d4cddbe8a11baf220d763419c"
+    },
+    {
+      "file": "assets/character3d/shop/hair_fringe_straight.webp.import",
+      "bytes": 210,
+      "md5": "9a111fa2c0020d9fb0cb01705850113b"
+    },
+    {
+      "file": "assets/character3d/shop/hair_long.webp.import",
+      "bytes": 199,
+      "md5": "26f9c7d5a1f37dee29bf9937a1b4cf35"
+    },
+    {
+      "file": "assets/character3d/shop/hair_middlepart.webp.import",
+      "bytes": 204,
+      "md5": "47b987ca0c52f6b7e121bb70c72a72e9"
+    },
+    {
+      "file": "assets/character3d/shop/hair_mullet.webp.import",
+      "bytes": 201,
+      "md5": "377582555fdd92f68a594d76c8296035"
+    },
+    {
+      "file": "assets/character3d/shop/hair_ponytails_long.webp.import",
+      "bytes": 209,
+      "md5": "86e09babbc0b3870e854569f25c075fe"
+    },
+    {
+      "file": "assets/character3d/shop/hair_ponytails_mid.webp.import",
+      "bytes": 207,
+      "md5": "79db3f4ecf70e406a34baa78be215824"
+    },
+    {
+      "file": "assets/character3d/shop/hair_short.webp.import",
+      "bytes": 200,
+      "md5": "92a791afec049d79f850af298e256b8b"
+    },
+    {
+      "file": "assets/character3d/shop/hair_sidepart.webp.import",
+      "bytes": 203,
+      "md5": "e91e887a462d91f02749ed71250b8847"
+    },
+    {
+      "file": "assets/character3d/shop/hair_updo.webp.import",
+      "bytes": 199,
+      "md5": "cee5e1446b514e2f021955103d861966"
+    },
+    {
+      "file": "assets/character3d/shop/headwear_cap_denim.webp.import",
+      "bytes": 208,
+      "md5": "8dd44e11c65ca4947385533681e0b7f6"
+    },
+    {
+      "file": "assets/character3d/shop/headwear_cap_flat.webp.import",
+      "bytes": 207,
+      "md5": "a3896e2676eaf5885131166209668037"
+    },
+    {
+      "file": "assets/character3d/shop/headwear_fedora.webp.import",
+      "bytes": 204,
+      "md5": "6f85360c49eb38f54ae9bccbdfaf600c"
+    },
+    {
+      "file": "assets/character3d/shop/headwear_straw.webp.import",
+      "bytes": 203,
+      "md5": "962e2168ca036b081f5cf6ef0ce79d51"
+    },
+    {
+      "file": "assets/character3d/shop/manifest.json",
+      "bytes": 27981,
+      "md5": "553114175705e206b60108e2c59fea74"
+    },
+    {
+      "file": "assets/character3d/shop/shoes_boots.webp.import",
+      "bytes": 201,
+      "md5": "638e746039543c10e585650d462bc83e"
+    },
+    {
+      "file": "assets/character3d/shop/shoes_canvas.webp.import",
+      "bytes": 202,
+      "md5": "52fda0f885506768f5c31e9a9c9db3ad"
+    },
+    {
+      "file": "assets/character3d/shop/shoes_court.webp.import",
+      "bytes": 200,
+      "md5": "2871fb0658a9d12e2cf0ead6b209aef4"
+    },
+    {
+      "file": "assets/character3d/shop/shoes_heels.webp.import",
+      "bytes": 200,
+      "md5": "1cd4d7d23708da4df5b3b3b71877f08f"
+    },
+    {
+      "file": "assets/character3d/shop/shoes_high.webp.import",
+      "bytes": 200,
+      "md5": "d7302650866a822ca59aec2156d68e2f"
+    },
+    {
+      "file": "assets/character3d/shop/shoes_loafers.webp.import",
+      "bytes": 203,
+      "md5": "ad92925390f84453cafdaf882232511f"
+    },
+    {
+      "file": "assets/character3d/shop/shoes_runner.webp.import",
+      "bytes": 202,
+      "md5": "7c056526819909a66270bd365e512954"
+    },
+    {
+      "file": "assets/character3d/shop/socks_socks.webp.import",
+      "bytes": 200,
+      "md5": "69a8c6c82cd2b7e20d6a048e6029622a"
+    },
+    {
+      "file": "assets/character3d/shop/top_cardigan.webp.import",
+      "bytes": 202,
+      "md5": "66f7e2b035466f2812d9281162e64f6b"
+    },
+    {
+      "file": "assets/character3d/shop/top_hoodie.webp.import",
+      "bytes": 200,
+      "md5": "b394c6f035d1c0e869a6f25dd454e466"
+    },
+    {
+      "file": "assets/character3d/shop/top_madison.webp.import",
+      "bytes": 201,
+      "md5": "04e39eac3f500213c21ef493b2aef102"
+    },
+    {
+      "file": "assets/character3d/shop/top_sweater.webp.import",
+      "bytes": 200,
+      "md5": "4e9134e0281d144089b262121554dc91"
+    },
+    {
+      "file": "assets/character3d/shop/top_tee.webp.import",
+      "bytes": 197,
+      "md5": "35952a6f02e13afc0aec4b68ee76e490"
+    },
+    {
+      "file": "assets/character3d/shop/trousers_baggy.webp.import",
+      "bytes": 204,
+      "md5": "49d64d4191fea2a0649db95208e46e39"
+    },
+    {
+      "file": "assets/character3d/shop/trousers_balloon.webp.import",
+      "bytes": 205,
+      "md5": "b6d62d289173afc926e7ced03496ef35"
+    },
+    {
+      "file": "assets/character3d/shop/trousers_regular.webp.import",
+      "bytes": 206,
+      "md5": "d2ddef541186056271c881dc0cbaff73"
+    },
+    {
+      "file": "assets/character3d/shop/trousers_tights.webp.import",
+      "bytes": 205,
+      "md5": "ad96b1cd855cdc1140d398443735a50e"
+    },
+    {
+      "file": "assets/console.svg",
+      "bytes": 575,
+      "md5": "0d0fd6ca2dd6b3f48eff18e84157df11"
+    },
+    {
+      "file": "assets/console.svg.import",
+      "bytes": 196,
+      "md5": "ea627264bb1be467143b480911d61734"
+    },
+    {
+      "file": "assets/licenses/CC0.txt",
+      "bytes": 6407,
+      "md5": "562cf666bc397b397c4986ca06f6e9f4"
+    },
+    {
+      "file": "assets/licenses/GODOT_LICENSE_TEXTS.json",
+      "bytes": 79548,
+      "md5": "0a75df1ce1096b09dbeaa8d6e0633901"
+    },
+    {
+      "file": "assets/licenses/GODOT_MIT.txt",
+      "bytes": 1149,
+      "md5": "429628d6598a258acb0c2524e08a3036"
+    },
+    {
+      "file": "assets/licenses/GODOT_THIRD_PARTY.json",
+      "bytes": 31441,
+      "md5": "c88e24f3c7ee77b64b93057da54ce3e7"
+    },
+    {
+      "file": "assets/licenses/OFL-1.1.txt",
+      "bytes": 3910,
+      "md5": "79429d55c8a2f86bfb2f33c10a40ae3e"
+    },
+    {
+      "file": "assets/lycee/logo_louise_michel.jpg.import",
+      "bytes": 207,
+      "md5": "f9670fd43ada8e0079616eac6b56bb57"
+    },
+    {
+      "file": "data/controller_mapping.json",
+      "bytes": 1305,
+      "md5": "fb21f6af6fc0fe1149fd7cc2d48a500d"
+    },
+    {
+      "file": "data/game_rules.json",
+      "bytes": 34200,
+      "md5": "e560f0d2343a84ff0f13bbca1f87f408"
+    },
+    {
+      "file": "data/pseudo_blacklist.json",
+      "bytes": 458,
+      "md5": "ad6506c48aef4dc1b2b7b8c1c7b154ef"
+    },
+    {
+      "file": "data/shop_catalog.json",
+      "bytes": 2647,
+      "md5": "7471e3a56b5f766e0b3090551b01e8f9"
+    },
+    {
+      "file": "data/town_forecourts.json",
+      "bytes": 7133,
+      "md5": "27156afa776df073556cd7717baf5092"
+    },
+    {
+      "file": "default_bus_layout.tres.remap",
+      "bytes": 111,
+      "md5": "caa69edbcd9c267d88b28eef335d0f5e"
+    },
+    {
+      "file": "project.binary",
+      "bytes": 18734,
+      "md5": "ba305fe41373b739580ab0fc3679d3b3"
+    },
+    {
+      "file": "scenes/demo_game.tscn.remap",
+      "bytes": 102,
+      "md5": "c88ed2c49dab114429945c4f31f94820"
+    },
+    {
+      "file": "scenes/games/test_game.tscn.remap",
+      "bytes": 102,
+      "md5": "abbb3793bb85a57ab57501b591a5fdfa"
+    },
+    {
+      "file": "scenes/investigation_world.tscn.remap",
+      "bytes": 112,
+      "md5": "fb27a4bdd9ec98cba10b291e99092a2d"
+    },
+    {
+      "file": "scenes/main.tscn.remap",
+      "bytes": 97,
+      "md5": "0ab3b58be7f208f78c8c53387aea9d73"
+    },
+    {
+      "file": "scenes/startup.tscn.remap",
+      "bytes": 100,
+      "md5": "0cd261eb26fa3e108b7707a2cd3b56bd"
+    },
+    {
+      "file": "scripts/campus3d/architecture.gdshader",
+      "bytes": 638,
+      "md5": "79bcdf284c3c2305de53ed49d46ca863"
+    },
+    {
+      "file": "scripts/campus3d/campus_world.gd.remap",
+      "bytes": 56,
+      "md5": "837598a8665382ff9ecf52f33ec03762"
+    },
+    {
+      "file": "scripts/campus3d/campus_world.gdc",
+      "bytes": 12578,
+      "md5": "7e91700bb70b874b114cb84763baa84f"
+    },
+    {
+      "file": "scripts/campus3d/course_catalog.gd.remap",
+      "bytes": 58,
+      "md5": "243dab429801bd0ccbd9e23bf948dc98"
+    },
+    {
+      "file": "scripts/campus3d/course_catalog.gdc",
+      "bytes": 3951,
+      "md5": "9f9fb40e12d63849d5e4aab123a94606"
+    },
+    {
+      "file": "scripts/campus3d/water.gdshader",
+      "bytes": 636,
+      "md5": "a2fc6767949899e67e86cbd5552c5cba"
+    },
+    {
+      "file": "scripts/character/character_materials.gd.remap",
+      "bytes": 64,
+      "md5": "bbe4aa8981282a48518ff428b94577f1"
+    },
+    {
+      "file": "scripts/character/character_materials.gdc",
+      "bytes": 2024,
+      "md5": "d51361673879e555b4f686db93a06f0a"
+    },
+    {
+      "file": "scripts/character/character_model.gd.remap",
+      "bytes": 60,
+      "md5": "9626d3aa0fbf4fe6e6b765e506542abc"
+    },
+    {
+      "file": "scripts/character/character_model.gdc",
+      "bytes": 5285,
+      "md5": "b2e29e323005ab742ae4459ef3f5f5cd"
+    },
+    {
+      "file": "scripts/character/character_player_3d.gd.remap",
+      "bytes": 64,
+      "md5": "1515717856b85798ad85dcd3d3ca9e22"
+    },
+    {
+      "file": "scripts/character/character_player_3d.gdc",
+      "bytes": 2076,
+      "md5": "dbd5af0996c011adeaf6bc2b6b8c4931"
+    },
+    {
+      "file": "scripts/character/character_view.gd.remap",
+      "bytes": 59,
+      "md5": "e9824ff01b5ca6a878c7dd3d18d5115d"
+    },
+    {
+      "file": "scripts/character/character_view.gdc",
+      "bytes": 4323,
+      "md5": "77aa0f49ff49bb5b9afdab670a52daa0"
+    },
+    {
+      "file": "scripts/character/surface_material.gdshader",
+      "bytes": 2135,
+      "md5": "8a0b4e5dfb4d84dfe3e85d7569140b02"
+    },
+    {
+      "file": "scripts/game/baked_art.gd.remap",
+      "bytes": 49,
+      "md5": "3be75f3deb73bff4646307f92eee1fdc"
+    },
+    {
+      "file": "scripts/game/baked_art.gdc",
+      "bytes": 2222,
+      "md5": "3778fff55448ef80a57285e47d35fd65"
+    },
+    {
+      "file": "scripts/game/campus_layout.gd.remap",
+      "bytes": 53,
+      "md5": "90c3f48ff87048c2997b98788d2060cc"
+    },
+    {
+      "file": "scripts/game/campus_layout.gdc",
+      "bytes": 2698,
+      "md5": "733d7f8013b948cbcfff21e628da5c05"
+    },
+    {
+      "file": "scripts/game/campus_map.gd.remap",
+      "bytes": 50,
+      "md5": "ff34e0538cd65aa14dd01deeb9e7e446"
+    },
+    {
+      "file": "scripts/game/campus_map.gdc",
+      "bytes": 6346,
+      "md5": "b6c391e985e14f2a4020b456b8ea7604"
+    },
+    {
+      "file": "scripts/game/campus_visual.gd.remap",
+      "bytes": 53,
+      "md5": "e634a3069764e24bcec1bbf5e597ecf8"
+    },
+    {
+      "file": "scripts/game/campus_visual.gdc",
+      "bytes": 7660,
+      "md5": "9de82d3d144dbb39da83c6f0b23d87c5"
+    },
+    {
+      "file": "scripts/game/challenge_panel.gd.remap",
+      "bytes": 55,
+      "md5": "910b2cf726ce1bcd2510deb284923a0e"
+    },
+    {
+      "file": "scripts/game/challenge_panel.gdc",
+      "bytes": 14233,
+      "md5": "df6902a7abc1560b5d0888f2e7ee17fd"
+    },
+    {
+      "file": "scripts/game/circuit_diagram.gd.remap",
+      "bytes": 55,
+      "md5": "c54284c29fcdccc9318504d3affea889"
+    },
+    {
+      "file": "scripts/game/circuit_diagram.gdc",
+      "bytes": 4806,
+      "md5": "4f830d17d58be02228a6e825da5e6301"
+    },
+    {
+      "file": "scripts/game/city_lab_visual.gd.remap",
+      "bytes": 55,
+      "md5": "110f5997aa37d44ee1751187965af848"
+    },
+    {
+      "file": "scripts/game/city_lab_visual.gdc",
+      "bytes": 2643,
+      "md5": "3ba8c646c57e7e441ac058241468b653"
+    },
+    {
+      "file": "scripts/game/city_network_catalog.gd.remap",
+      "bytes": 60,
+      "md5": "e777d5a57099fdb1503f8a16b48e0a14"
+    },
+    {
+      "file": "scripts/game/city_network_catalog.gdc",
+      "bytes": 2836,
+      "md5": "853b2714ce7061a9d76dd2b07c04f48c"
+    },
+    {
+      "file": "scripts/game/code_lessons.gd.remap",
+      "bytes": 52,
+      "md5": "326ea8fdcc4c4df37dac73dd1382b21d"
+    },
+    {
+      "file": "scripts/game/code_lessons.gdc",
+      "bytes": 2349,
+      "md5": "18f996b91b312e7ea7bca161e8f846a4"
+    },
+    {
+      "file": "scripts/game/ctf_catalog.gd.remap",
+      "bytes": 51,
+      "md5": "1e33fb615e1d2cc13f04d5bb33649341"
+    },
+    {
+      "file": "scripts/game/ctf_catalog.gdc",
+      "bytes": 3083,
+      "md5": "27cde30448da1bd93a61c436da333d0b"
+    },
+    {
+      "file": "scripts/game/daily_board.gd.remap",
+      "bytes": 51,
+      "md5": "05b69b1217cd42ae9fd6cf96a7d50dbc"
+    },
+    {
+      "file": "scripts/game/daily_board.gdc",
+      "bytes": 4301,
+      "md5": "e401487997d40fbd43c55f6abe667e88"
+    },
+    {
+      "file": "scripts/game/demo_game.gd.remap",
+      "bytes": 49,
+      "md5": "af6e4d1f402d563a875ea52fcfd59770"
+    },
+    {
+      "file": "scripts/game/demo_game.gdc",
+      "bytes": 38012,
+      "md5": "bc58ea5143131210e8ed5cbebf4c0350"
+    },
+    {
+      "file": "scripts/game/entrance_beacons.gd.remap",
+      "bytes": 56,
+      "md5": "9dbc43509e4b5279621db21a028941d5"
+    },
+    {
+      "file": "scripts/game/entrance_beacons.gdc",
+      "bytes": 890,
+      "md5": "5d5b02fd48fc5a904e862bc5e33a236f"
+    },
+    {
+      "file": "scripts/game/exterior_painter.gd.remap",
+      "bytes": 56,
+      "md5": "5b7d3a26197f760aac55735b19576135"
+    },
+    {
+      "file": "scripts/game/exterior_painter.gdc",
+      "bytes": 3855,
+      "md5": "8135cf3146c4e12ca068d011c6ff17e3"
+    },
+    {
+      "file": "scripts/game/fountain_water.gd.remap",
+      "bytes": 54,
+      "md5": "ac29d31de77fc63bd76a7b189ad7f3aa"
+    },
+    {
+      "file": "scripts/game/fountain_water.gdc",
+      "bytes": 2534,
+      "md5": "f36c4efd8d504c27a303dc665ed3f492"
+    },
+    {
+      "file": "scripts/game/hotel_layout.gd.remap",
+      "bytes": 52,
+      "md5": "2b7df061d9f6e54687782cf49d17492f"
+    },
+    {
+      "file": "scripts/game/hotel_layout.gdc",
+      "bytes": 7970,
+      "md5": "5b6d7e46a6bcde55c731ebb784b9bdfe"
+    },
+    {
+      "file": "scripts/game/hotel_story_ui.gd.remap",
+      "bytes": 54,
+      "md5": "1bbf51a8ee5156c8957e8b93123d3e85"
+    },
+    {
+      "file": "scripts/game/hotel_story_ui.gdc",
+      "bytes": 32162,
+      "md5": "b206fcefa3493ba4875a5721aac1209a"
+    },
+    {
+      "file": "scripts/game/hotel_visual.gd.remap",
+      "bytes": 52,
+      "md5": "6306716e7a47a1722596c6dac87d7f02"
+    },
+    {
+      "file": "scripts/game/hotel_visual.gdc",
+      "bytes": 28361,
+      "md5": "cd7d039be9f62b0d1379e3e8c9273bef"
+    },
+    {
+      "file": "scripts/game/interactable.gd.remap",
+      "bytes": 52,
+      "md5": "ef39fa2055ac383bfdcd9231f69e5f92"
+    },
+    {
+      "file": "scripts/game/interactable.gdc",
+      "bytes": 884,
+      "md5": "7792e86700ccd6c7a6c58ad23cad0ffd"
+    },
+    {
+      "file": "scripts/game/investigation_world.gd.remap",
+      "bytes": 59,
+      "md5": "a785d4c5d238d8b9b3f653a43f55de31"
+    },
+    {
+      "file": "scripts/game/investigation_world.gdc",
+      "bytes": 32796,
+      "md5": "f7c71531aa347571f93e90828c99966b"
+    },
+    {
+      "file": "scripts/game/lesson_library.gd.remap",
+      "bytes": 54,
+      "md5": "a3d6a341579a13ce1d597def736c655a"
+    },
+    {
+      "file": "scripts/game/lesson_library.gdc",
+      "bytes": 7558,
+      "md5": "cb4a7abfe722aceb79626fd5209b9a78"
+    },
+    {
+      "file": "scripts/game/maze_layout.gd.remap",
+      "bytes": 51,
+      "md5": "357741a8f216a0e15f9c3ae5fc1d3860"
+    },
+    {
+      "file": "scripts/game/maze_layout.gdc",
+      "bytes": 2570,
+      "md5": "7b65988be37a8531357012e9cc64ec67"
+    },
+    {
+      "file": "scripts/game/maze_visual.gd.remap",
+      "bytes": 51,
+      "md5": "dcca51d4b4d1b3c3e355efecfb3f8e87"
+    },
+    {
+      "file": "scripts/game/maze_visual.gdc",
+      "bytes": 1906,
+      "md5": "cbaca77e1ad2b9e702c86ddbd6aa85b2"
+    },
+    {
+      "file": "scripts/game/mission_tracker.gd.remap",
+      "bytes": 55,
+      "md5": "fbefa40c9770eeab88dd5250ebd872b8"
+    },
+    {
+      "file": "scripts/game/mission_tracker.gdc",
+      "bytes": 10405,
+      "md5": "90ed9bb8d2a087792e3dcec394dc9b2e"
+    },
+    {
+      "file": "scripts/game/npc_catalog.gd.remap",
+      "bytes": 51,
+      "md5": "b4e2237d3e5f1111fcc72da8a14dcef7"
+    },
+    {
+      "file": "scripts/game/npc_catalog.gdc",
+      "bytes": 5009,
+      "md5": "4da1fc028b1ed44fa0efb3665c0ea586"
+    },
+    {
+      "file": "scripts/game/npc_speech_marker.gd.remap",
+      "bytes": 57,
+      "md5": "1ca1973461f25aa8c69f7ef241687097"
+    },
+    {
+      "file": "scripts/game/npc_speech_marker.gdc",
+      "bytes": 2177,
+      "md5": "a6f1209dee442b57f480aeaf00cbb378"
+    },
+    {
+      "file": "scripts/game/npc_visual.gd.remap",
+      "bytes": 50,
+      "md5": "5443c965ff9b4f0f28b1a87723a48c4b"
+    },
+    {
+      "file": "scripts/game/npc_visual.gdc",
+      "bytes": 7525,
+      "md5": "dca476298a55a654601267c822ced50a"
+    },
+    {
+      "file": "scripts/game/player.gd.remap",
+      "bytes": 46,
+      "md5": "09a28ce576e665a5913b5f492df43b1c"
+    },
+    {
+      "file": "scripts/game/player.gdc",
+      "bytes": 3838,
+      "md5": "c69ac9ddf2ae61dcdacd20203f2a8a73"
+    },
+    {
+      "file": "scripts/game/render_materials.gd.remap",
+      "bytes": 56,
+      "md5": "4358f22c30db7616eef17b99cc1b8d3e"
+    },
+    {
+      "file": "scripts/game/render_materials.gdc",
+      "bytes": 1549,
+      "md5": "1d128c47a82ee91fac91cc2e9a909e8b"
+    },
+    {
+      "file": "scripts/game/road_layout.gd.remap",
+      "bytes": 51,
+      "md5": "dc908874fd8130f8d83e032f3561a003"
+    },
+    {
+      "file": "scripts/game/road_layout.gdc",
+      "bytes": 1412,
+      "md5": "8b886acc2bfa0677cc9b031455892bc5"
+    },
+    {
+      "file": "scripts/game/road_traffic.gd.remap",
+      "bytes": 52,
+      "md5": "6ee9e54bfd019dac1ee27f2f491f8508"
+    },
+    {
+      "file": "scripts/game/road_traffic.gdc",
+      "bytes": 7751,
+      "md5": "c8d9e58ff3843101e448211d5ba1aaa6"
+    },
+    {
+      "file": "scripts/game/room_art.gd.remap",
+      "bytes": 48,
+      "md5": "53b06a15dadf3c33fb5aceb1d1b37d7f"
+    },
+    {
+      "file": "scripts/game/room_art.gdc",
+      "bytes": 3710,
+      "md5": "d7468517c7dad2f369d31aae238dec93"
+    },
+    {
+      "file": "scripts/game/school_architecture.gd.remap",
+      "bytes": 59,
+      "md5": "318311493aeb185d0928667754bd925c"
+    },
+    {
+      "file": "scripts/game/school_architecture.gdc",
+      "bytes": 1990,
+      "md5": "b4ac08be18781501af82b6cedccd0df9"
+    },
+    {
+      "file": "scripts/game/school_atelier_art.gd.remap",
+      "bytes": 58,
+      "md5": "0a704b037ad8e97d5c37cafe7df00ace"
+    },
+    {
+      "file": "scripts/game/school_atelier_art.gdc",
+      "bytes": 6259,
+      "md5": "ca6d040fa7dab75b1f7b3f8517c1901e"
+    },
+    {
+      "file": "scripts/game/school_atelier_scene.gd.remap",
+      "bytes": 60,
+      "md5": "45412926ba9547ef6c0ae547bcecc7ce"
+    },
+    {
+      "file": "scripts/game/school_atelier_scene.gdc",
+      "bytes": 2601,
+      "md5": "e588fe8b13307e70bdc6817869c6d401"
+    },
+    {
+      "file": "scripts/game/school_ateliers.gd.remap",
+      "bytes": 55,
+      "md5": "7a8055e02f0737b254508834d7c1fef3"
+    },
+    {
+      "file": "scripts/game/school_ateliers.gdc",
+      "bytes": 4385,
+      "md5": "e2a52fd6de143ffa035e78becc307001"
+    },
+    {
+      "file": "scripts/game/school_facade_art.gd.remap",
+      "bytes": 57,
+      "md5": "7def4328a3d6854a6e06aaac111c7912"
+    },
+    {
+      "file": "scripts/game/school_facade_art.gdc",
+      "bytes": 5836,
+      "md5": "d51a2135423a0912ed8dfaa5b43e740d"
+    },
+    {
+      "file": "scripts/game/school_layout.gd.remap",
+      "bytes": 53,
+      "md5": "b63214fe7f72ce2e425e5cb47a694360"
+    },
+    {
+      "file": "scripts/game/school_layout.gdc",
+      "bytes": 5681,
+      "md5": "f03874e156da4376ffe097b922f93560"
+    },
+    {
+      "file": "scripts/game/school_realism.gd.remap",
+      "bytes": 54,
+      "md5": "a13794529378d8ade119a07a1a4822cd"
+    },
+    {
+      "file": "scripts/game/school_realism.gdc",
+      "bytes": 1283,
+      "md5": "d184fde7c1c32a3263ea02530920d0c9"
+    },
+    {
+      "file": "scripts/game/school_reception.gd.remap",
+      "bytes": 56,
+      "md5": "4482f6ed4811ee664f385c857014044e"
+    },
+    {
+      "file": "scripts/game/school_reception.gdc",
+      "bytes": 2741,
+      "md5": "a6b4b3c545a84ef3c69933d25995e493"
+    },
+    {
+      "file": "scripts/game/school_surfaces.gd.remap",
+      "bytes": 55,
+      "md5": "6f06f16432defae99c7a172a13086981"
+    },
+    {
+      "file": "scripts/game/school_surfaces.gdc",
+      "bytes": 3119,
+      "md5": "2ea693ae358a4d52f5e72ff638c5cf42"
+    },
+    {
+      "file": "scripts/game/school_visual.gd.remap",
+      "bytes": 53,
+      "md5": "ab9febea7f6a01f88824f8e995a9724d"
+    },
+    {
+      "file": "scripts/game/school_visual.gdc",
+      "bytes": 7594,
+      "md5": "0f69d5f2ff76e14cd72fe45043bba11a"
+    },
+    {
+      "file": "scripts/game/storefront_art.gd.remap",
+      "bytes": 54,
+      "md5": "cb711cb6086e53cb85165cc31610de1a"
+    },
+    {
+      "file": "scripts/game/storefront_art.gdc",
+      "bytes": 5081,
+      "md5": "7001882ebeab1914aad47c7f4d22bbe2"
+    },
+    {
+      "file": "scripts/game/terminal_panel.gd.remap",
+      "bytes": 54,
+      "md5": "1be612a05f1f5aa1480341098efc29bb"
+    },
+    {
+      "file": "scripts/game/terminal_panel.gdc",
+      "bytes": 4381,
+      "md5": "cfaa104664d262d9e1b8738c52d8acad"
+    },
+    {
+      "file": "scripts/game/test_game.gd.remap",
+      "bytes": 49,
+      "md5": "bae73c20c8352ec4d2ba341f0410414a"
+    },
+    {
+      "file": "scripts/game/test_game.gdc",
+      "bytes": 1656,
+      "md5": "eb14a70aaf696daf31d4720eeab427d6"
+    },
+    {
+      "file": "scripts/game/town_ambient.gd.remap",
+      "bytes": 52,
+      "md5": "6e0c2160aa48734a0e8d660fc4aaae07"
+    },
+    {
+      "file": "scripts/game/town_ambient.gdc",
+      "bytes": 3727,
+      "md5": "6bd4d66b46c4e9532ad44508349f4d17"
+    },
+    {
+      "file": "scripts/game/town_details.gd.remap",
+      "bytes": 52,
+      "md5": "3bd79c032418f05e05a51c8cb9100129"
+    },
+    {
+      "file": "scripts/game/town_details.gdc",
+      "bytes": 1377,
+      "md5": "3a6e9ae66c349d035d41c4662dde855d"
+    },
+    {
+      "file": "scripts/game/town_layout.gd.remap",
+      "bytes": 51,
+      "md5": "942120cd55156b969f1106d3aca56bec"
+    },
+    {
+      "file": "scripts/game/town_layout.gdc",
+      "bytes": 6673,
+      "md5": "8c0ab5b31da38ed8f6b72adb1d85695b"
+    },
+    {
+      "file": "scripts/game/town_streets.gd.remap",
+      "bytes": 52,
+      "md5": "776205c85d83ce805320751635aec92b"
+    },
+    {
+      "file": "scripts/game/town_streets.gdc",
+      "bytes": 2224,
+      "md5": "29bc84e7492aa1381d09d771790a17b5"
+    },
+    {
+      "file": "scripts/game/town_visual.gd.remap",
+      "bytes": 51,
+      "md5": "41815126ac8e82002f4408ce62b836a8"
+    },
+    {
+      "file": "scripts/game/town_visual.gdc",
+      "bytes": 11465,
+      "md5": "7f016cf68f6ba359462360ce48f697cb"
+    },
+    {
+      "file": "scripts/game/traffic_hud.gd.remap",
+      "bytes": 51,
+      "md5": "403731afaf65e01e760f7f40abcefa20"
+    },
+    {
+      "file": "scripts/game/traffic_hud.gdc",
+      "bytes": 1778,
+      "md5": "012bccc2e1c628e6d3870f1fd5e54587"
+    },
+    {
+      "file": "scripts/game/workshop_art.gd.remap",
+      "bytes": 52,
+      "md5": "b79be4388f8bd38009259232adc91090"
+    },
+    {
+      "file": "scripts/game/workshop_art.gdc",
+      "bytes": 5887,
+      "md5": "886a1ce2f98aca07fcc8e97fdf7e6ef4"
+    },
+    {
+      "file": "scripts/input_setup.gd.remap",
+      "bytes": 46,
+      "md5": "36672df6fd411844782fa7c54dae86fe"
+    },
+    {
+      "file": "scripts/input_setup.gdc",
+      "bytes": 6787,
+      "md5": "074c8d307f7545fb3951ceecb1272eed"
+    },
+    {
+      "file": "scripts/services/app_state.gd.remap",
+      "bytes": 53,
+      "md5": "1a6f5242df9f87cf610241f00e66ed6c"
+    },
+    {
+      "file": "scripts/services/app_state.gdc",
+      "bytes": 749,
+      "md5": "9a0e04492cfc4a8bb1473376c4e08ad3"
+    },
+    {
+      "file": "scripts/services/character_catalog.gd.remap",
+      "bytes": 61,
+      "md5": "20c962b85b0f449b9f3fe3e8c3bf7bc7"
+    },
+    {
+      "file": "scripts/services/character_catalog.gdc",
+      "bytes": 6726,
+      "md5": "d55b74d8a91d05ba1171d09dc4ca8a55"
+    },
+    {
+      "file": "scripts/services/character_service.gd.remap",
+      "bytes": 61,
+      "md5": "224f01b9f843fa736f00a39148bef270"
+    },
+    {
+      "file": "scripts/services/character_service.gdc",
+      "bytes": 1437,
+      "md5": "ed450dcc2e74c771e6e1d52ab48eee6e"
+    },
+    {
+      "file": "scripts/services/city_service.gd.remap",
+      "bytes": 56,
+      "md5": "e0d71af6430fa8c3c4a4c44e3c1f1689"
+    },
+    {
+      "file": "scripts/services/city_service.gdc",
+      "bytes": 1884,
+      "md5": "7c423b9fa85eb13e4219f8bd7bf7f0ab"
+    },
+    {
+      "file": "scripts/services/controller_service.gd.remap",
+      "bytes": 62,
+      "md5": "7c71e7acfb929529e9cc8e8293cdab11"
+    },
+    {
+      "file": "scripts/services/controller_service.gdc",
+      "bytes": 2250,
+      "md5": "186c5534d61936070ab5e7ae2a59b340"
+    },
+    {
+      "file": "scripts/services/ctf_service.gd.remap",
+      "bytes": 55,
+      "md5": "f3ff495b4d809675331729b1548ea9dd"
+    },
+    {
+      "file": "scripts/services/ctf_service.gdc",
+      "bytes": 1978,
+      "md5": "d632dfba56827da51df0f55db498503e"
+    },
+    {
+      "file": "scripts/services/dev_console_service.gd.remap",
+      "bytes": 63,
+      "md5": "0c9373048bd928ac9af5f3091e09eaca"
+    },
+    {
+      "file": "scripts/services/dev_console_service.gdc",
+      "bytes": 6190,
+      "md5": "adf46890ebe5d2b2ccf7af2e55916215"
+    },
+    {
+      "file": "scripts/services/dev_profile.gd.remap",
+      "bytes": 55,
+      "md5": "947e924611b8ec0601ac7533b6107b13"
+    },
+    {
+      "file": "scripts/services/dev_profile.gdc",
+      "bytes": 2053,
+      "md5": "6928f43d01dcdf8908f5c31239c37248"
+    },
+    {
+      "file": "scripts/services/game_library.gd.remap",
+      "bytes": 56,
+      "md5": "f7c4efa9974ccb093b5063180ad5b32d"
+    },
+    {
+      "file": "scripts/services/game_library.gdc",
+      "bytes": 2272,
+      "md5": "5c7e801cbd79669523d59743d3fb641d"
+    },
+    {
+      "file": "scripts/services/hotel_service.gd.remap",
+      "bytes": 57,
+      "md5": "879a4313eea05cc78fbde7759bc51699"
+    },
+    {
+      "file": "scripts/services/hotel_service.gdc",
+      "bytes": 11606,
+      "md5": "83a8349ee8ca77057aebee155123d800"
+    },
+    {
+      "file": "scripts/services/investigation_service.gd.remap",
+      "bytes": 65,
+      "md5": "fae25b334d152ae9986cbf5920c9ccba"
+    },
+    {
+      "file": "scripts/services/investigation_service.gdc",
+      "bytes": 18077,
+      "md5": "2dfd918a71ce11b18a7392b31fcbc9fd"
+    },
+    {
+      "file": "scripts/services/local_avatar_library.gd.remap",
+      "bytes": 64,
+      "md5": "6500234365bf94449b78a6a68e1e3281"
+    },
+    {
+      "file": "scripts/services/local_avatar_library.gdc",
+      "bytes": 6346,
+      "md5": "2d453c6e974f88c7e7ad5a52dd8631fd"
+    },
+    {
+      "file": "scripts/services/penalty_service.gd.remap",
+      "bytes": 59,
+      "md5": "bdf56e3f4d823f33406c212f647d9317"
+    },
+    {
+      "file": "scripts/services/penalty_service.gdc",
+      "bytes": 2896,
+      "md5": "c036886da92426ca5b8dd66dc74801d8"
+    },
+    {
+      "file": "scripts/services/platform_service.gd.remap",
+      "bytes": 60,
+      "md5": "5a0c2e391d726a4d0089df8eebaef402"
+    },
+    {
+      "file": "scripts/services/platform_service.gdc",
+      "bytes": 993,
+      "md5": "c399b30985718829f70b4f5ed077df95"
+    },
+    {
+      "file": "scripts/services/profile_service.gd.remap",
+      "bytes": 59,
+      "md5": "72058fc65da2d3d725a0c4bc3de634c0"
+    },
+    {
+      "file": "scripts/services/profile_service.gdc",
+      "bytes": 6334,
+      "md5": "210d61863088a5d9bce090176c191c2e"
+    },
+    {
+      "file": "scripts/services/pseudo_policy.gd.remap",
+      "bytes": 57,
+      "md5": "76c8435785a7332f891131b3b392baee"
+    },
+    {
+      "file": "scripts/services/pseudo_policy.gdc",
+      "bytes": 2721,
+      "md5": "5e536979054cdc172281764a396fff5a"
+    },
+    {
+      "file": "scripts/services/reward_service.gd.remap",
+      "bytes": 58,
+      "md5": "7583e2eff1df4db2de8b2cc081ce0340"
+    },
+    {
+      "file": "scripts/services/reward_service.gdc",
+      "bytes": 2771,
+      "md5": "1e9adbe364621cea80d2e173cce974ad"
+    },
+    {
+      "file": "scripts/services/save_service.gd.remap",
+      "bytes": 56,
+      "md5": "11bd30f9c721147e1e59b37c7ad9e2f0"
+    },
+    {
+      "file": "scripts/services/save_service.gdc",
+      "bytes": 35681,
+      "md5": "2489357205e85f1a5896f20d13b1978f"
+    },
+    {
+      "file": "scripts/services/scene_router.gd.remap",
+      "bytes": 56,
+      "md5": "e59628c279412ccb3c25ffb4055e744d"
+    },
+    {
+      "file": "scripts/services/scene_router.gdc",
+      "bytes": 1160,
+      "md5": "7c856cf39aaf76547ca45f94176f0f8c"
+    },
+    {
+      "file": "scripts/services/settings_service.gd.remap",
+      "bytes": 60,
+      "md5": "901298cb775e9f278bac020065fb2dbd"
+    },
+    {
+      "file": "scripts/services/settings_service.gdc",
+      "bytes": 10212,
+      "md5": "36f252f17b0d1cd095da6537d90695e1"
+    },
+    {
+      "file": "scripts/services/shop_service.gd.remap",
+      "bytes": 56,
+      "md5": "a69c2f7ee16a921bd56122726d212d04"
+    },
+    {
+      "file": "scripts/services/shop_service.gdc",
+      "bytes": 2793,
+      "md5": "4ceebd72008dd88add478112a825dc72"
+    },
+    {
+      "file": "scripts/services/transit_service.gd.remap",
+      "bytes": 59,
+      "md5": "83848fdaef8e6a128a276e1382bb98ab"
+    },
+    {
+      "file": "scripts/services/transit_service.gdc",
+      "bytes": 1683,
+      "md5": "4bd03d6bb610e3aefd7e1a33058c2a64"
+    },
+    {
+      "file": "scripts/ui/appearance_palette.gd.remap",
+      "bytes": 56,
+      "md5": "342a2ca1406dc23a9f1ed2abaea8bbd5"
+    },
+    {
+      "file": "scripts/ui/appearance_palette.gdc",
+      "bytes": 3199,
+      "md5": "1b4d78d2f1b279b9a2d47078190a0e04"
+    },
+    {
+      "file": "scripts/ui/avatar_icon.gd.remap",
+      "bytes": 49,
+      "md5": "cee1c1ee62e49df36c2c15c637f24620"
+    },
+    {
+      "file": "scripts/ui/avatar_icon.gdc",
+      "bytes": 2677,
+      "md5": "4fbd7d76b57174c943ca6036f250e8ce"
+    },
+    {
+      "file": "scripts/ui/binding_editor.gd.remap",
+      "bytes": 52,
+      "md5": "a242f75c613633ee9ded90a63908cd31"
+    },
+    {
+      "file": "scripts/ui/binding_editor.gdc",
+      "bytes": 3362,
+      "md5": "7721baf2474ac3e562d598ecaadcf579"
+    },
+    {
+      "file": "scripts/ui/bus_cabin_visual.gd.remap",
+      "bytes": 54,
+      "md5": "c8c2cec1acf850ae49207222baee9f8a"
+    },
+    {
+      "file": "scripts/ui/bus_cabin_visual.gdc",
+      "bytes": 8047,
+      "md5": "f6f86a867f32f9150c26d5f64800935c"
+    },
+    {
+      "file": "scripts/ui/bus_ride_panel.gd.remap",
+      "bytes": 52,
+      "md5": "09d3980b1439bb953e8f3b1f38c8dd11"
+    },
+    {
+      "file": "scripts/ui/bus_ride_panel.gdc",
+      "bytes": 2375,
+      "md5": "7fdb0af7332081df6c3f1552600bee8f"
+    },
+    {
+      "file": "scripts/ui/campus_3d_panel.gd.remap",
+      "bytes": 53,
+      "md5": "981cf9395d7588ee2b972c77ca1b7a2b"
+    },
+    {
+      "file": "scripts/ui/campus_3d_panel.gdc",
+      "bytes": 11937,
+      "md5": "8e954bda4098b81460a7789b07eaad4d"
+    },
+    {
+      "file": "scripts/ui/character_configurator.gd.remap",
+      "bytes": 60,
+      "md5": "038897acacbe16df57621392885141a3"
+    },
+    {
+      "file": "scripts/ui/character_configurator.gdc",
+      "bytes": 8531,
+      "md5": "31b0e9d5d2ea01fcf3f8ccb757bcf1b6"
+    },
+    {
+      "file": "scripts/ui/character_walk_panel.gd.remap",
+      "bytes": 58,
+      "md5": "3af8e60a5d6f0f669b5f1bc1c71c3fa7"
+    },
+    {
+      "file": "scripts/ui/character_walk_panel.gdc",
+      "bytes": 2940,
+      "md5": "6cdd7ab0714bae3c0f089aa6c347a2a2"
+    },
+    {
+      "file": "scripts/ui/city_network_panel.gd.remap",
+      "bytes": 56,
+      "md5": "0ec3e304e6ef9eaae2ac7997d5f17651"
+    },
+    {
+      "file": "scripts/ui/city_network_panel.gdc",
+      "bytes": 3516,
+      "md5": "fcd041635a3b16b1f8b1ba36e583d1e8"
+    },
+    {
+      "file": "scripts/ui/coffee_wiring_panel.gd.remap",
+      "bytes": 57,
+      "md5": "f2ff9353b2d7c89de15a96b5d998c1ee"
+    },
+    {
+      "file": "scripts/ui/coffee_wiring_panel.gdc",
+      "bytes": 5529,
+      "md5": "a9c94fdad2da8412091511aea13fc66b"
+    },
+    {
+      "file": "scripts/ui/confirmation_dialog.gd.remap",
+      "bytes": 57,
+      "md5": "1d575e76a5798924f16e1fb2888e997a"
+    },
+    {
+      "file": "scripts/ui/confirmation_dialog.gdc",
+      "bytes": 6625,
+      "md5": "31970f98ca58dde160b93f7b95e68619"
+    },
+    {
+      "file": "scripts/ui/cosmetic_preview.gd.remap",
+      "bytes": 54,
+      "md5": "6cb09e8271f677947f44434d3b9bcf90"
+    },
+    {
+      "file": "scripts/ui/cosmetic_preview.gdc",
+      "bytes": 2347,
+      "md5": "6f23ba638f92155378af25cbfb4a2699"
+    },
+    {
+      "file": "scripts/ui/ctf_challenge_panel.gd.remap",
+      "bytes": 57,
+      "md5": "930c104aa70bff7dcf7c718697443e0f"
+    },
+    {
+      "file": "scripts/ui/ctf_challenge_panel.gdc",
+      "bytes": 2852,
+      "md5": "1c85909f309416c0c8d6f062a45a0e1f"
+    },
+    {
+      "file": "scripts/ui/dev_console_panel.gd.remap",
+      "bytes": 55,
+      "md5": "86ae9f0993a598c82cac46c82349ef9a"
+    },
+    {
+      "file": "scripts/ui/dev_console_panel.gdc",
+      "bytes": 2931,
+      "md5": "d3de7e2ad7212f3c69f402d2d9a8a33c"
+    },
+    {
+      "file": "scripts/ui/diagnostics_panel.gd.remap",
+      "bytes": 55,
+      "md5": "8b0af77a873a033aea48b0a86fce7d4e"
+    },
+    {
+      "file": "scripts/ui/diagnostics_panel.gdc",
+      "bytes": 3516,
+      "md5": "1a09f4f116861f07f86a99991cc13484"
+    },
+    {
+      "file": "scripts/ui/enquiry_art.gd.remap",
+      "bytes": 49,
+      "md5": "14649870b8117e9f37a14ef3d6e3fb87"
+    },
+    {
+      "file": "scripts/ui/enquiry_art.gdc",
+      "bytes": 741,
+      "md5": "e2cd35f239b2b9bc7a3d09c5440c9939"
+    },
+    {
+      "file": "scripts/ui/game_card.gd.remap",
+      "bytes": 47,
+      "md5": "85314ddc515f2c4843f9500e884b40be"
+    },
+    {
+      "file": "scripts/ui/game_card.gdc",
+      "bytes": 3188,
+      "md5": "c89aec800096f6e9920699a6f69dfe07"
+    },
+    {
+      "file": "scripts/ui/game_cover.gd.remap",
+      "bytes": 48,
+      "md5": "8d229aa960f7d7e28cd7c65a3fecafba"
+    },
+    {
+      "file": "scripts/ui/game_cover.gdc",
+      "bytes": 3823,
+      "md5": "cbffd3fc18016a2824e6bcb9ff8995d1"
+    },
+    {
+      "file": "scripts/ui/hotel_diagnostic_panel.gd.remap",
+      "bytes": 60,
+      "md5": "28e0b4caa02ea0a0519fdf0bef787821"
+    },
+    {
+      "file": "scripts/ui/hotel_diagnostic_panel.gdc",
+      "bytes": 7087,
+      "md5": "5a42956ef791ae1a4e3ca01966c075a5"
+    },
+    {
+      "file": "scripts/ui/input_monitor.gd.remap",
+      "bytes": 51,
+      "md5": "52db3ca1e8d2549b184548f4d6698400"
+    },
+    {
+      "file": "scripts/ui/input_monitor.gdc",
+      "bytes": 4550,
+      "md5": "ee8f5a0dbcaf6589e7752300efff0f63"
+    },
+    {
+      "file": "scripts/ui/joy_navigation.gd.remap",
+      "bytes": 52,
+      "md5": "ba1b2102825cc9d398a0190b2923355c"
+    },
+    {
+      "file": "scripts/ui/joy_navigation.gdc",
+      "bytes": 3267,
+      "md5": "940b7141786f9957e67c436c9f350654"
+    },
+    {
+      "file": "scripts/ui/main.gd.remap",
+      "bytes": 42,
+      "md5": "db2a9f447b04381dad04d3659b30e320"
+    },
+    {
+      "file": "scripts/ui/main.gdc",
+      "bytes": 58966,
+      "md5": "4e8c032d5b2251572dd820e4b1055f6d"
+    },
+    {
+      "file": "scripts/ui/navigation_bar.gd.remap",
+      "bytes": 52,
+      "md5": "024e4fd5e13f5bf71f113f3ac0aec786"
+    },
+    {
+      "file": "scripts/ui/navigation_bar.gdc",
+      "bytes": 6743,
+      "md5": "53627167d42acb0ce14a8d6209564715"
+    },
+    {
+      "file": "scripts/ui/notification.gd.remap",
+      "bytes": 50,
+      "md5": "43ba6d6af67067289bda1d808e8f1116"
+    },
+    {
+      "file": "scripts/ui/notification.gdc",
+      "bytes": 777,
+      "md5": "4be7b89da8fd25824d3ac0a72b85b18c"
+    },
+    {
+      "file": "scripts/ui/npc_dialogue_panel.gd.remap",
+      "bytes": 56,
+      "md5": "b9f804292a7c749e76484dc113da7371"
+    },
+    {
+      "file": "scripts/ui/npc_dialogue_panel.gdc",
+      "bytes": 9015,
+      "md5": "4efe8ef839c45928772f8bd7cbef6632"
+    },
+    {
+      "file": "scripts/ui/product_card.gd.remap",
+      "bytes": 50,
+      "md5": "ec0094be5b9a419125dcaaff48aa0d62"
+    },
+    {
+      "file": "scripts/ui/product_card.gdc",
+      "bytes": 3076,
+      "md5": "99c5a8880b72629c3ddaa13ec982a971"
+    },
+    {
+      "file": "scripts/ui/profile_card.gd.remap",
+      "bytes": 50,
+      "md5": "ee65b0dfa652c605de4e8dc91e6b9b68"
+    },
+    {
+      "file": "scripts/ui/profile_card.gdc",
+      "bytes": 3855,
+      "md5": "9ce2f15ea78092202620845e8281aab5"
+    },
+    {
+      "file": "scripts/ui/school_escort_panel.gd.remap",
+      "bytes": 57,
+      "md5": "fb4252e2fc6e86011a40670a47efc249"
+    },
+    {
+      "file": "scripts/ui/school_escort_panel.gdc",
+      "bytes": 1895,
+      "md5": "d530aa50eee730639e75e76b57c055a3"
+    },
+    {
+      "file": "scripts/ui/school_escort_visual.gd.remap",
+      "bytes": 58,
+      "md5": "144824da5f261c75a3152172314e1d1a"
+    },
+    {
+      "file": "scripts/ui/school_escort_visual.gdc",
+      "bytes": 3715,
+      "md5": "4cf178b9c22eef998f113f006b6e48ed"
+    },
+    {
+      "file": "scripts/ui/setting_row.gd.remap",
+      "bytes": 49,
+      "md5": "4936269a02aa30de45d8d99e3904555f"
+    },
+    {
+      "file": "scripts/ui/setting_row.gdc",
+      "bytes": 910,
+      "md5": "ed72cfc43422c2b320a60c3f6278274f"
+    },
+    {
+      "file": "scripts/ui/startup_panel.gd.remap",
+      "bytes": 51,
+      "md5": "bf0930900b1a6b26982e6de0bdac9b36"
+    },
+    {
+      "file": "scripts/ui/startup_panel.gdc",
+      "bytes": 202,
+      "md5": "9474ab9fcc4103f0ea8640fd28fa033b"
+    },
+    {
+      "file": "scripts/ui/theme_factory.gd.remap",
+      "bytes": 51,
+      "md5": "a20f0afd419ea9d37c45cceb37e92fd7"
+    },
+    {
+      "file": "scripts/ui/theme_factory.gdc",
+      "bytes": 7222,
+      "md5": "49efaca4e54b088eefe8e82d304e0949"
+    },
+    {
+      "file": "scripts/ui/translucent_button.gd.remap",
+      "bytes": 56,
+      "md5": "b1bb3871c41c88beb649eb3500e463e3"
+    },
+    {
+      "file": "scripts/ui/translucent_button.gdc",
+      "bytes": 1699,
+      "md5": "19ec7223a8db005b0a17dcb4e6361b33"
+    },
+    {
+      "file": "scripts/ui/virtual_keyboard.gd.remap",
+      "bytes": 54,
+      "md5": "5048de9b7e39606fc8f7a8ad46749298"
+    },
+    {
+      "file": "scripts/ui/virtual_keyboard.gdc",
+      "bytes": 8459,
+      "md5": "7136d20b9c803f891803bba1b52e842b"
+    },
+    {
+      "file": "scripts/ui/wardrobe_card.gd.remap",
+      "bytes": 51,
+      "md5": "250720589c492fd890aef3ab36689d3b"
+    },
+    {
+      "file": "scripts/ui/wardrobe_card.gdc",
+      "bytes": 2042,
+      "md5": "ff1aa411330122e68c44c097f877ab7c"
+    },
+    {
+      "file": "scripts/ui/wardrobe_shop.gd.remap",
+      "bytes": 51,
+      "md5": "42f07e35359e1dfe3b713f6f0f4059ca"
+    },
+    {
+      "file": "scripts/ui/wardrobe_shop.gdc",
+      "bytes": 10537,
+      "md5": "1c5be9336f1bb492b436a55c8fe74e7f"
+    },
+    {
+      "file": "themes/console_theme.tres.remap",
+      "bytes": 106,
+      "md5": "e2c7312798605bd47f24d1a22fb5eb46"
+    }
+  ],
+  "art_textures": 48,
+  "pack_start": 64783480,
+  "pack_bytes": 26403636,
+  "pack_format": 3,
+  "godot_version": "4.6.3",
+  "all_resource_md5_verified": true,
+  "source_commit": "e9a3550e22d62eed153de7c10103a65d9ec6e821",
+  "launcher_tests_passed": 17
+}
