@@ -1,6 +1,6 @@
 # Console Logiciel
 
-**Version 0.40.0** — Une enquête éducative et une bibliothèque de jeux, utilisables hors ligne au clavier ou à la manette.
+**Raspberry Pi 0.41.0 · Windows 0.40.0** — Une enquête éducative et une bibliothèque de jeux, utilisables hors ligne au clavier ou à la manette.
 
 ## Télécharger pour Windows
 
@@ -14,7 +14,7 @@ Godot n’a pas besoin d’être installé pour jouer.
 
 ## Télécharger pour Raspberry Pi
 
-**[Télécharger Console CIEL pour Raspberry Pi ARM64](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Raspberry_Pi_ARM64_0.40.0-r2.zip)**
+**[Télécharger Console CIEL pour Raspberry Pi ARM64](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Raspberry_Pi_ARM64_0.41.0.zip)**
 
 Cette version est prévue pour un **Raspberry Pi 4 avec Raspberry Pi OS 64 bits et bureau**.
 
@@ -34,7 +34,9 @@ Console CIEL permet d’apprendre en explorant un atelier, une salle réseau et 
 
 ![Accueil de Console CIEL : enquête à gauche, bibliothèque à droite et navigation en bas.](console-ciel/docs/screenshots/chapitre_3_0.7.0/home_three_chapters.png)
 
-**Nouveaux personnages :** dans **Mon personnage 3D**, choisissez **Petit humain** ou **Petit lapin**, puis les couleurs et les vêtements. **Essayer le lapin à écharpe** propose une tenue entièrement gratuite. La boutique ajoute une catégorie **Accessoires** : écharpe gratuite, sac à dos et lunettes rondes à débloquer avec les points du jeu. Les anciens profils gardent leur silhouette classique et leurs achats.
+Sur Raspberry Pi, la console utilise le rendu Compatibility de Godot en 2D. Le joueur, le bus et les trajets au lycée utilisent des sprites. Les parcours 3D et le dressing sont en pause. Le rendu est plafonné à 30 images/s.
+
+**Nouveaux personnages (Windows) :** dans **Mon personnage 3D**, choisissez **Petit humain** ou **Petit lapin**, puis les couleurs et les vêtements. **Essayer le lapin à écharpe** propose une tenue entièrement gratuite. La boutique ajoute une catégorie **Accessoires** : écharpe gratuite, sac à dos et lunettes rondes à débloquer avec les points du jeu. Les anciens profils gardent leur silhouette classique et leurs achats.
 
 **Parcours 3D :** depuis l’accueil, choisissez **Explorer le quartier et le lycée en 3D**. La surveillante mène au couloir : atelier CIEL, salle réseau, puis salle cybersécurité. Six exercices enregistrent votre progression par profil. La sortie à l’extrémité gauche utilise une porte blanche à deux battants modélisée dans Blender. La marche de base gagne environ 35 %, et le texte derrière les ordinateurs de l’accueil disparaît.
 
@@ -133,7 +135,7 @@ Le bouton de face haut correspond généralement à **Triangle sur PlayStation, 
 
 Les sources s’ouvrent avec **Godot 4.6.3 stable**, édition standard, à partir de `console-ciel/project.godot`.
 
-- **Projet complet avec sources et logiciel :** [Windows](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Projet_Complet_Windows_0.40.0.zip) · [Raspberry Pi](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Projet_Complet_Raspberry_Pi_0.40.0-r2.zip).
+- **Projet complet avec sources et logiciel :** [Windows](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Projet_Complet_Windows_0.40.0.zip) · [Raspberry Pi](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Projet_Complet_Raspberry_Pi_0.41.0.zip).
 - **Installation détaillée :** [Windows](console-ciel/docs/WINDOWS.md) · [Raspberry Pi](console-ciel/docs/RASPBERRY_PI.md).
 - **Fonctionnement :** [Enquête et missions](console-ciel/docs/ENQUETE.md) · [Profils et clavier](console-ciel/docs/PROFILS_ET_CLAVIER.md) · [Bibliothèque et thèmes](console-ciel/docs/BIBLIOTHEQUE_ET_THEMES.md).
 - **Suivi du projet :** [Architecture](console-ciel/docs/ARCHITECTURE.md) · [Tests et livraisons](console-ciel/docs/DELIVERY.md) · [Problèmes connus](console-ciel/docs/KNOWN_ISSUES.md).
