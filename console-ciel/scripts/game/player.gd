@@ -35,14 +35,15 @@ func _ready() -> void:
 	# Supersampled SVGs keep their original 64 × 72 world footprint.
 	sprite.scale = Vector2.ONE * (.78 * 64.0 / frames.get_frame_texture("down", 0).get_width())
 	add_child(sprite)
-	avatar3d=preload("res://scripts/character/character_view.gd").new()
-	avatar3d.preview_mode=false
-	avatar3d.name="Player3D"
-	avatar3d.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	add_child(avatar3d)
-	set_character(preload("res://scripts/services/character_catalog.gd").record(AppState.profile).appearance)
+	if not PlatformService.lightweight:
+		avatar3d=load("res://scripts/character/character_view.gd").new()
+		avatar3d.preview_mode=false
+		avatar3d.name="Player3D"
+		avatar3d.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		add_child(avatar3d)
+		set_character(preload("res://scripts/services/character_catalog.gd").record(AppState.profile).appearance)
+		sprite.hide()
 	set_visual_scale(1.0)
-	sprite.hide()
 	_update_animation(false)
 
 func set_character(appearance: Dictionary) -> void:
@@ -88,6 +89,7 @@ func _update_animation(walking: bool) -> void:
 	if avatar3d!=null:
 		avatar3d.set_motion(walking and not SettingsService.current.get("reduce_motion",false),facing)
 		avatar3d.visible=not get_parent().get_meta("hide_character_3d",false)
+		return
 	var settings := get_node_or_null("/root/SettingsService")
 	var reduced: bool = settings != null and settings.current.get("reduce_motion", false)
 	sprite.self_modulate = Color.WHITE.lerp(accent, .12)
