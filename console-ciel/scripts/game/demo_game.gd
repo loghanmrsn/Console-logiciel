@@ -108,10 +108,11 @@ func _build() -> void:
 		if event is InputEventMouseButton and event.pressed: _room.grab_focus())
 	_layout.add_child(_room)
 	_viewport = SubViewport.new()
+	_viewport.disable_3d = PlatformService.lightweight
 	_viewport.size = Vector2i(1000, 520)
 	_viewport.handle_input_locally = false
 	_viewport.gui_disable_input = true
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_room.add_child(_viewport)
 	world = WorldScene.instantiate()
 	_viewport.add_child(world)
