@@ -1,5 +1,5 @@
 ﻿CONSOLE CIEL — VERSION DE TEST WINDOWS x86_64
-Logiciel 0.39.2 — Godot 4.6.3 stable — rendu Compatibility
+Logiciel 0.40.0 — Godot 4.6.3 stable — rendu Compatibility
 
 DÉMARRER
 1. Décompressez tout le ZIP dans un dossier accessible de votre choix.
@@ -397,5 +397,7 @@ Depuis l’accueil : Explorer le quartier et le lycée en 3D. Déplacez-vous au 
 
 PARCOURS RÉSEAU ET CYBERSÉCURITÉ — 0.38.1
 Explorer le quartier et le lycée en 3D → accueil → surveillante → couloir. Les salles Réseaux et Cybersécurité proposent six exercices successifs, sauvegardés par profil. La porte blanche tout à gauche du couloir ramène à l’accueil. Les exercices sont locaux et ne se connectent à aucun vrai réseau. Ils ne changent pas les points de l’enquête. La marche de base est environ 35 % plus rapide.
+
+Depuis l’accueil, **Balade au parc des Cimes** ouvre le jardin, la serre, le refuge et le sentier du belvédère. Les sweats à capuche et cardigans ont des poches de toile avec rabats, coutures et boutons.
 
 Sur la place, le panneau près de la fontaine propose deux missions par jour. Une bonne réponse rapporte 15 points, une fois par mission et par profil. L’internat en chantier est visible à côté du lycée.
