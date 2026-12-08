@@ -1,5 +1,5 @@
 CONSOLE CIEL — LINUX ARM64 POUR RASPBERRY PI 4
-Logiciel 0.40.0 — Godot 4.6.3 stable — rendu Compatibility / OpenGL ES 3
+Logiciel 0.40.0 — Godot 4.6.3 stable — rendu Compatibility — lanceur Raspberry Pi r2
 
 DÉMARRER
 1. Utilisez Raspberry Pi OS 64 bits avec bureau, sur votre Raspberry Pi 4.
@@ -14,7 +14,9 @@ du programme. Ne le lancez pas depuis l’aperçu du ZIP ni avec sudo.
 Le lanceur rétablit, si nécessaire, le droit d’exécution du programme pour
 son propriétaire. Il conserve les arguments et les dossiers de données.
 Il vérifie ARM64, le système utilisateur 64 bits et la présence d’un bureau.
-Le rendu est Compatibility avec OpenGL ES 3, adapté au pilote V3D du Pi 4.
+Sur X11 ou XWayland, le lanceur choisit OpenGL de bureau avec Mesa llvmpipe.
+Ce rendu logiciel peut ralentir la 3D. Sur un bureau uniquement Wayland,
+il conserve le lancement natif OpenGL ES.
 
 RACCOURCI FACULTATIF
 Depuis le même dossier :
@@ -34,13 +36,7 @@ de la bibliothèque. Accessibilité propose grand texte et animations réduites.
 Vous pouvez aussi demander le plein écran au lancement :
    bash ./Lancer_Console_CIEL.sh --fullscreen
 
-Le bureau Wayland/labwc ou X11 doit déjà être ouvert. Si le pilote d’affichage
-échoue, lisez le journal et essayez, selon le bureau réellement disponible :
-   bash ./Lancer_Console_CIEL.sh --display-driver wayland
-   bash ./Lancer_Console_CIEL.sh --display-driver x11
-Ces choix ne changent pas la configuration du système. Ils nécessitent les
-pilotes correspondants installés sur Raspberry Pi OS. Le ZIP ARM64 ne remplace
-pas les bibliothèques et pilotes graphiques du système.
+Le lanceur applique ces réglages à Console CIEL pour cette session.
 
 PROFIL, AVATARS ET CLAVIER
 Créez un profil au premier lancement. Avatar, pseudo et points sont en haut
