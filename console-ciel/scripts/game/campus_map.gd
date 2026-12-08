@@ -18,7 +18,15 @@ class FloorPlan extends Control:
 	const Plan = preload("res://scripts/game/campus_layout.gd")
 	const HotelPlan = preload("res://scripts/game/hotel_layout.gd")
 	const People = preload("res://scripts/game/npc_catalog.gd")
-	var player_at := Vector2.ZERO
+	var player_at := Vector2.ZERO:
+		set(value):
+			player_at = value
+			if is_instance_valid(marker): marker.queue_redraw()
+	var marker := PlayerMarker.new()
+	func _ready() -> void:
+		add_child(marker)
+		marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var zone := "building_02"
 	func _draw() -> void:
 		var extent: Vector2 = HotelPlan.extent(zone) if HotelPlan.is_zone(zone) else Plan.extent(zone)
@@ -62,7 +70,14 @@ class FloorPlan extends Control:
 		for character in People.for_zone(zone):
 			var marker: Vector2 = origin + character.at * scale_factor
 			draw_circle(marker, 3, Color("856b8c"))
-		var point := origin+player_at.clamp(Vector2.ZERO,extent)*scale_factor
+
+class PlayerMarker extends Control:
+	func _draw() -> void:
+		var plan = get_parent()
+		var extent: Vector2 = HotelLayout.extent(plan.zone) if HotelLayout.is_zone(plan.zone) else Layout.extent(plan.zone)
+		var scale_factor := minf((size.x-12)/extent.x,(size.y-12)/extent.y)
+		var origin := (size-extent*scale_factor)*.5
+		var point: Vector2 = origin+plan.player_at.clamp(Vector2.ZERO,extent)*scale_factor
 		draw_circle(point,5,Color("ffffff"))
 		draw_circle(point,3,Color("235f83"))
 
@@ -130,6 +145,7 @@ func _process(_delta: float) -> void:
 	if zone != _last_zone:
 		_last_zone = zone
 		canvas.zone = zone
+		canvas.marker.queue_redraw()
 		legend.text = "● Vous  ○ Entrées  ▪ Bus\nCentre / Ritz : nord-ouest\nParc : centre · campus : est" if zone == "courtyard" else "● Vous   ▪ Porte / accueil\n▲ / ▼ Escaliers   ● PNJ"
 		area_label.text = HotelLayout.title(zone) if HotelLayout.is_zone(zone) else "Ville CIEL · centre au nord-ouest"
 		canvas.queue_redraw()
@@ -138,7 +154,6 @@ func _process(_delta: float) -> void:
 	if point != _last_position:
 		_last_position = point
 		canvas.player_at = point
-		canvas.queue_redraw()
 
 ## Fit the map inside the actual game area, which can be shorter than the
 ## window when a compact header, footer or notification is present.
