@@ -1,6 +1,6 @@
 # Console CIEL 0.40.0 — Raspberry Pi 4, Linux ARM64
 
-[Télécharger le logiciel Raspberry Pi](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Raspberry_Pi_ARM64_0.40.0.zip). Cible : **Raspberry Pi 4, Raspberry Pi OS 64 bits avec bureau**, architecture **aarch64**. Bookworm ou Trixie à jour sont recommandés ; le binaire requiert des symboles jusqu’à **GLIBC 2.28**.
+[Télécharger le logiciel Raspberry Pi](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Raspberry_Pi_ARM64_0.40.0-r2.zip). Cible : **Raspberry Pi 4, Raspberry Pi OS 64 bits avec bureau**, architecture **aarch64**. Bookworm ou Trixie à jour sont recommandés ; le binaire requiert des symboles jusqu’à **GLIBC 2.28**.
 
 Extraire tout le ZIP sur le Pi, ouvrir un terminal dans le dossier extrait, puis :
 
@@ -12,7 +12,7 @@ bash ./Installer_raccourci.sh
 
 Le véritable exécutable est **console-ciel.arm64**. Ses ressources sont intégrées ; Godot n’est pas nécessaire pour jouer. Garder le lanceur, **LIRE_MOI.txt**, les licences et **images_profil/** dans le même dossier. Le [guide Raspberry Pi](../docs/RASPBERRY_PI.md) décrit le lancement direct, les données, les images et les journaux.
 
-Le [projet complet Raspberry Pi](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Projet_Complet_Raspberry_Pi_0.40.0.zip) réunit les sources et ce binaire sous `console-ciel/builds/linux-arm64-raspberry-pi-0.40.0/`. Les sources s’ouvrent dans Godot standard **4.6.3.stable.official.7d41c59c4**, rendu **Compatibility**. Le [paquet Windows 0.40.0](Console_CIEL_Windows_x86_64_compact_0.40.0.zip) et son projet complet restent conservés séparément.
+Le [projet complet Raspberry Pi](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Projet_Complet_Raspberry_Pi_0.40.0-r2.zip) réunit les sources et ce binaire sous `console-ciel/builds/linux-arm64-raspberry-pi-0.40.0-r2/`. Les sources s’ouvrent dans Godot standard **4.6.3.stable.official.7d41c59c4**, rendu **Compatibility**. Le [paquet Windows 0.40.0](Console_CIEL_Windows_x86_64_compact_0.40.0.zip) et son projet complet restent conservés séparément.
 
 ## Jeu et données
 
@@ -22,11 +22,11 @@ Les sauvegardes sont généralement dans **`~/.local/share/console-ciel/`** ; Go
 
 ## Vérifications et essai sur le Pi
 
-Le [rapport ARM64](Console_CIEL_Raspberry_Pi_ARM64_0.40.0.verification.json) décrit le format ELF / AArch64, le pack embarqué, les fichiers livrés et les empreintes. Le [rapport du projet complet Raspberry Pi](Console_CIEL_Projet_Complet_Raspberry_Pi_0.40.0.verification.json) détaille son inventaire et son empreinte finale. Les contrôles de l’export sont distincts de l’exécution du pack avec Godot Linux x86_64.
+Le [rapport ARM64](Console_CIEL_Raspberry_Pi_ARM64_0.40.0-r2.verification.json) décrit le format ELF / AArch64, le pack embarqué, les fichiers livrés et les empreintes. Le [rapport du projet complet Raspberry Pi](Console_CIEL_Projet_Complet_Raspberry_Pi_0.40.0-r2.verification.json) détaille son inventaire et son empreinte finale. Les contrôles de l’export sont distincts de l’exécution du pack avec Godot Linux x86_64.
 
 Les résultats courants de la recette Windows et ARM64 sont consignés dans le [bilan de livraison](../docs/DELIVERY.md). Les résultats des anciennes versions restent distincts.
 
-Le lanceur utilise **gl_compatibility / opengl3_es**, avec les bibliothèques et pilotes du bureau Raspberry Pi OS. Le lancement natif ARM64, le rendu, le son et la manette physique restent à essayer sur le Pi 4 ; aucun FPS matériel n’est annoncé comme mesuré dans le cloud. Le lanceur n’ajoute pas de service, autostart ni arrêt système. [Bilan de livraison](../docs/DELIVERY.md).
+La révision r2 utilise X11 (ou XWayland), OpenGL de bureau et le rendu logiciel Mesa llvmpipe. Cette combinaison a permis de démarrer le jeu sur un Pi 4 sous Debian 13. Le raccourci du menu utilise aussi ce lanceur. La 3D peut être plus lente en rendu logiciel. [Bilan de livraison](../docs/DELIVERY.md).
 
 Les trois livres animés du coin ressources (chapitre 3) et le chapitre 4 restent disponibles : pare-feu, conflit IPv4 et masque /26. L’ascenseur propose Descendre d’étage, Monter d’étage et Retour au menu ; Échap reste dans la pièce. Les anciennes sauvegardes sont conservées.
 
