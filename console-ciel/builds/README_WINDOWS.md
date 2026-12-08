@@ -1,10 +1,10 @@
-# Console CIEL 0.39.2 — Windows x86_64
+# Console CIEL 0.40.0 — Windows x86_64
 
-[Télécharger Windows 0.39.2](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Windows_x86_64_compact_0.39.2.zip). Choisir **Extraire tout**, puis ouvrir **Console_CIEL.exe** à la racine du dossier extrait. Garder l’aide, les licences et **images_profil/** à côté de l’exécutable. Godot n’est pas nécessaire pour jouer.
+[Télécharger Windows 0.40.0](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Windows_x86_64_compact_0.40.0.zip). Choisir **Extraire tout**, puis ouvrir **Console_CIEL.exe** à la racine du dossier extrait. Garder l’aide, les licences et **images_profil/** à côté de l’exécutable. Godot n’est pas nécessaire pour jouer.
 
 Avec **Code → Download ZIP**, extraire aussi le ZIP Windows dans `console-ciel/builds/`. Le paquet contient le véritable EXE avec ses ressources intégrées, sans pointeur Git LFS.
 
-Le [projet complet Windows 0.39.2](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Projet_Complet_Windows_0.39.2.zip) réunit sources et logiciel. Après extraction : `console-ciel/builds/windows-x86_64-compact-0.39.2/Console_CIEL.exe`.
+Le [projet complet Windows 0.40.0](https://github.com/loghanmrsn/Console-logiciel/raw/refs/heads/main/console-ciel/builds/Console_CIEL_Projet_Complet_Windows_0.40.0.zip) réunit sources et logiciel. Après extraction : `console-ciel/builds/windows-x86_64-compact-0.40.0/Console_CIEL.exe`.
 
 ## Chapitre 3 — atelier du code
 
@@ -14,7 +14,7 @@ Les treize missions de l’enquête rapportent **50 points à leur première ré
 
 ## Rapports et essai sur votre PC
 
-Le [rapport Windows 0.39.2](Console_CIEL_Windows_x86_64_compact_0.39.2.verification.json) et le [rapport du projet complet Windows](Console_CIEL_Projet_Complet_Windows_0.39.2.verification.json) décrivent le contenu et les empreintes. [Bilan des vérifications](../docs/DELIVERY.md).
+Le [rapport Windows 0.40.0](Console_CIEL_Windows_x86_64_compact_0.40.0.verification.json) et le [rapport du projet complet Windows](Console_CIEL_Projet_Complet_Windows_0.40.0.verification.json) décrivent le contenu et les empreintes. [Bilan des vérifications](../docs/DELIVERY.md).
 
 Les tests des ressources compilées utilisent Godot **Linux** et des données isolées ; ils ne constituent pas un lancement natif de l’EXE Windows. Le double-clic, le son et une manette USB physique restent à essayer sur votre PC. [Guide Windows](../docs/WINDOWS.md). Les anciennes livraisons sont conservées séparément sur GitHub.
 
