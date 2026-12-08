@@ -45,3 +45,5 @@ Les géométries de `assets/campus3d/{corridor,network,cyber,fire_exit_door}.glb
 0.38.1 : `fire_exit_door_wall.png` est un nouveau rendu orthographique du même modèle original CC0-1.0, produit par `tools/build_wall_door_render.py`.
 
 Le panneau de missions et l’internat de la place sont des modèles originaux créés avec Blender. Leur source est dans `tools/build_square_annex.py`.
+
+Parc des Cimes et vêtements de randonnée : géométrie originale du projet. Les empiècements utilisent une matière originale lue dans Blender avec [MakeClothes](https://github.com/makehumancommunity/community-plugins-makeclothes/tree/2041055fe454476d0a6d707b921fadd6837dd54f). Pour reconstruire les personnages, ajouter `--makeclothes /chemin/du/checkout` à la commande du générateur.
