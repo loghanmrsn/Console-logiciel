@@ -17,8 +17,14 @@ from mathutils import Matrix, Vector
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--project', required=True)
+parser.add_argument('--makeclothes', help='Checkout of makehumancommunity/community-plugins-makeclothes at 2041055fe454476d0a6d707b921fadd6837dd54f')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
 project = Path(args.project).resolve()
+if args.makeclothes:
+    sys.path.insert(0, str(Path(args.makeclothes).resolve()))
+from makeclothes.material import MHMat
+canvas = MHMat()
+canvas.parseFile(str(Path(__file__).with_name('trail_canvas.mhmat')))
 source = project / 'art_sources/character_modular.blend'
 out = project / 'assets/character3d/compact'
 out.mkdir(parents=True, exist_ok=True)
@@ -165,6 +171,27 @@ for style in ['classic', 'human', 'rabbit']:
         tube('accessory_glasses__rim', [(side*.034 + math.cos(i*math.tau/24)*.026, -.077, 1.548 + math.sin(i*math.tau/24)*.022) for i in range(25)], .0025, 'accessory')
         tube('accessory_glasses__temple', [(side*.061, -.077, 1.55), (side*.083, .025, 1.55)], .002, 'accessory')
     tube('accessory_glasses__bridge', [(-.009, -.077, 1.55), (0, -.08, 1.556), (.009, -.077, 1.55)], .002, 'accessory')
+
+    # The MakeClothes PBR fabric is baked into the export. Pocket flaps,
+    # stitching and toggles stay attached to the appropriate garment.
+    fabric = bpy.data.materials.new('trail_canvas')
+    fabric.use_nodes = True
+    shader = fabric.node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Base Color'].default_value = (*canvas.settings['diffuseColor'], 1)
+    shader.inputs['Roughness'].default_value = canvas.settings['roughnessFactor']
+    mats['trail_canvas'] = fabric
+    for side in (-1, 1):
+        x = side*.076
+        for top in ('top_hoodie','top_cardigan'):
+            box(top+'__trail_pocket', (x,-.100,1.055), (.082,.026,.076), 'trail_canvas')
+            box(top+'__pocket_flap', (x,-.116,1.083), (.087,.014,.028), 'trail_canvas')
+            ell(top+'__snap', (x,-.128,1.080), (.006,.003,.006), 'metal','spine')
+            tube(top+'__stitch', [(x-.034,-.116,1.065),(x-.034,-.116,1.028),
+                 (x+.034,-.116,1.028),(x+.034,-.116,1.065)], .0013,'white','spine')
+        box('trousers_baggy__cargo', (side*.159,.003,.66), (.030,.096,.116),
+            'trail_canvas','thigh_'+str(side))
+        box('trousers_baggy__flap', (side*.177,.003,.705), (.014,.103,.035),
+            'trail_canvas','thigh_'+str(side))
 
     for obj in bpy.context.scene.objects:
         if obj.type != 'MESH':
