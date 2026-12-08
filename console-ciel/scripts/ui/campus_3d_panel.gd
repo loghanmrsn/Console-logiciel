@@ -4,6 +4,7 @@ const Course = preload("res://scripts/campus3d/course_catalog.gd")
 const World = preload("res://scripts/campus3d/campus_world.gd")
 const ActionButton = preload("res://scripts/ui/translucent_button.gd")
 const Inputs = preload("res://scripts/input_setup.gd")
+var initial_zone := "square"
 var world: Node3D
 var viewport: SubViewport
 var place: Label
@@ -38,6 +39,7 @@ func _ready() -> void:
 		var factor := minf(1.0, 960.0 / maxf(display.size.x, 1.0))
 		viewport.size = Vector2i(maxi(1, int(display.size.x * factor)), maxi(1, int(display.size.y * factor))))
 	world = World.new()
+	world.initial_zone = initial_zone
 	world.location_changed.connect(_location_changed)
 	world.prompt_changed.connect(_prompt_changed)
 	world.interaction_requested.connect(_interact)
@@ -93,6 +95,9 @@ func _location_changed(title: String) -> void:
 	place.text = title
 
 func _prompt_changed(text: String) -> void:
+	if text.is_empty() and world.zone == "alpine_park":
+		prompt.text = "Serre à gauche · Refuge à droite · Belvédère en haut du sentier"
+		return
 	prompt.text = (text + " · " + Inputs.label_for("game_interact")) if not text.is_empty() else Course.objective(AppState.profile)+" · Approchez-vous des équipements pour interagir."
 
 func _gui_input(event: InputEvent) -> void:
@@ -123,6 +128,9 @@ func handle_back() -> void:
 		{"text":"Retour à l’accueil de la console", "action":func(): close_requested.emit()}])
 
 func _close_dialog() -> void:
+	if world.zone == "alpine_park":
+		world.arm.rotation.x = deg_to_rad(-18)
+		world.arm.spring_length = 6.8
 	if is_instance_valid(veil):
 		remove_child(veil); veil.queue_free()
 	veil = null; dialog = null
@@ -217,6 +225,16 @@ func _interact(id: String) -> void:
 		_show_lesson(id)
 		return
 	match id:
+		"park_gate": _travel("alpine_park")
+		"park_return":
+			_travel("square")
+			world.teleport(Vector3(-3,.05,4))
+		"water_bed": world.water_flowers()
+		"refuge_bell": world.ring_bell()
+		"overlook":
+			world.arm.rotation.x = deg_to_rad(-6)
+			world.arm.spring_length = 8.5
+			_show_dialog("Belvédère des Cimes", "La crête enneigée domine la forêt de pins.", [{"text":"Reprendre le sentier","action":_close_dialog}])
 		"daily_board": preload("res://scripts/game/daily_board.gd").show_board(AppState,SaveService,_show_dialog,_close_dialog)
 		"to_workshop", "to_network", "to_cyber":
 			var destination=id.trim_prefix("to_")
