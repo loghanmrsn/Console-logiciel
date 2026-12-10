@@ -1,27 +1,18 @@
 extends Control
-const DevConsole = preload("res://scripts/ui/dev_console_panel.gd")
 const GlassButton=preload('res://scripts/ui/translucent_button.gd')
 const ThemeFactory=preload('res://scripts/ui/theme_factory.gd')
-const ProfileCard=preload('res://scripts/ui/profile_card.gd')
-const ProductCard=preload('res://scripts/ui/product_card.gd')
 const Avatar=preload('res://scripts/ui/avatar_icon.gd')
-const Keyboard=preload('res://scripts/ui/virtual_keyboard.gd')
 const LocalAvatars=preload('res://scripts/services/local_avatar_library.gd')
 const Modal=preload('res://scripts/ui/confirmation_dialog.gd')
 const Toast=preload('res://scripts/ui/notification.gd')
 const SettingRow=preload('res://scripts/ui/setting_row.gd')
 const Navigation=preload('res://scripts/ui/navigation_bar.gd')
-const EnquiryArt=preload('res://scripts/ui/enquiry_art.gd')
 const GameCard=preload('res://scripts/ui/game_card.gd')
 const GameLibrary=preload('res://scripts/services/game_library.gd')
 const AppearancePalette=preload('res://scripts/ui/appearance_palette.gd')
 const InputSetup=preload('res://scripts/input_setup.gd')
-const InputMonitor=preload('res://scripts/ui/input_monitor.gd')
-const Demo=preload('res://scripts/game/demo_game.gd')
-const HotelLayout=preload('res://scripts/game/hotel_layout.gd')
 const JoyNavigation=preload('res://scripts/ui/joy_navigation.gd')
 const Startup=preload('res://scenes/startup.tscn')
-const Diagnostics=preload('res://scripts/ui/diagnostics_panel.gd')
 
 var background: ColorRect
 var ambient_glows: Array[TextureRect]=[]
@@ -161,7 +152,7 @@ func _build_shell() -> void:
 	background.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for _index in range(2):
+	for _index in range(0 if PlatformService.lightweight else 2):
 		var glow=TextureRect.new()
 		glow.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		glow.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -364,6 +355,11 @@ func _clear(next: String) -> void:
 	screen=next
 	content.add_theme_constant_override('separation',16)
 	SceneRouter.current_screen=next
+	# Only a round trip through the pause menu retains the live game session.
+	var keep_session := next == "game" or (_is_settings_screen(next) and settings_origin == "game") or (next in ["help", "controls"] and parent_screen == "game")
+	if is_instance_valid(demo) and not keep_session:
+		demo.queue_free()
+		demo = null
 	for child in content.get_children():
 		if child==demo: child.hide()
 		content.remove_child(child)
@@ -386,7 +382,7 @@ func _clear(next: String) -> void:
 	_update_header()
 
 func _show_screen(next: String) -> void:
-	if PlatformService.lightweight and next in ["character","character_walk","campus3d"]:
+	if not PlatformService.visuals_3d and next in ["character","character_walk","campus3d"]:
 		next = "home"
 	if next in ['home','game','shop','settings','character','character_walk','campus3d'] and AppState.profile.is_empty(): next='profiles'
 	if is_instance_valid(modal) or _screen_building: return
@@ -412,7 +408,7 @@ func _show_screen(next: String) -> void:
 	_responsive()
 	_focus_initial.call_deferred()
 	_wire_navigation()
-	if not SettingsService.current.get('reduce_motion',false):
+	if not PlatformService.lightweight and not SettingsService.current.get('reduce_motion',false):
 		content.modulate.a=0.5
 		_content_tween=create_tween()
 		_content_tween.tween_property(content,'modulate:a',1.0,.16)
@@ -596,8 +592,9 @@ func _profiles() -> void:
 		_profile_overview()
 		if ProfileService.is_super_admin(): _button(content, 'Ouvrir le terminal Dev', func(): _show_screen('dev_terminal'), 'open_dev_terminal')
 	var grid=_grid(content,310,3)
+	var profile_card: Script = load("res://scripts/ui/profile_card.gd")
 	for profile in ProfileService.profiles:
-		var card=ProfileCard.new()
+		var card = profile_card.new()
 		card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		grid.add_child(card)
 		card.configure(profile,ShopService.item(profile.equipped.avatar),profile.id==last_profile_id)
@@ -611,7 +608,7 @@ func _profiles() -> void:
 	if AppState.profile.is_empty(): _button(content,'Quitter',_request_quit,'quit_profiles')
 
 func _profile_overview() -> void:
-	if not PlatformService.lightweight:
+	if PlatformService.visuals_3d:
 		_button(content,'Mon personnage 3D et ses vêtements',func():_show_screen('character'),'profile_character')
 	var panel=_panel(content)
 	panel.name='profile_overview'
@@ -733,7 +730,7 @@ func _open_editor(id: String) -> void:
 	panel.add_child(image_actions)
 	_button(image_actions,'Ouvrir le dossier',_open_profile_images,'open_profile_images').custom_minimum_size.y=38
 	_button(image_actions,'Actualiser les images',_reload_profile_images,'refresh_profile_images').custom_minimum_size.y=38
-	editor_keyboard=Keyboard.new()
+	editor_keyboard=load('res://scripts/ui/virtual_keyboard.gd').new()
 	editor_keyboard.name='profile_keyboard'
 	panel.add_child(editor_keyboard)
 	editor_keyboard.configure(name_edit)
@@ -927,7 +924,7 @@ func _home() -> void:
 		for index in range(1,entries.size()):
 			_add_home_game(home_game_library,entries[index],true)
 	_fit_home_library()
-	if not PlatformService.lightweight:
+	if PlatformService.visuals_3d:
 		_button(content,'Mon personnage 3D',func():_show_screen('character'),'home_character')
 		_button(content,'Balade au parc des Cimes',_open_alpine_park,'home_alpine_park')
 		_button(content,'Explorer le quartier et le lycée en 3D',func():_show_screen('campus3d'),'home_campus_3d')
@@ -1111,11 +1108,8 @@ func _game() -> void:
 	header_back.hide()
 	footer.text=_game_controls_hint()
 	if not is_instance_valid(demo):
-		demo=Demo.new()
-		demo.menu_requested.connect(func():
-			_show_screen('home')
-			demo.queue_free()
-			demo=null)
+		demo=load('res://scripts/game/demo_game.gd').new()
+		demo.menu_requested.connect(func(): _show_screen('home'))
 		demo.settings_requested.connect(func():
 			settings_origin='game'
 			draft_settings=SettingsService.committed.duplicate(true)
@@ -1132,7 +1126,7 @@ func _game() -> void:
 	_responsive()
 
 func _shop() -> void:
-	if PlatformService.lightweight:
+	if not PlatformService.visuals_3d:
 		_console_shop()
 		return
 	var sections=HBoxContainer.new()
@@ -1173,11 +1167,12 @@ func _console_shop() -> void:
 	var cosmetics=_grid(content,260,3)
 	cosmetics.name='shop_cosmetics'
 	var count=0
+	var product_card: Script = load("res://scripts/ui/product_card.gd")
 	for item in ShopService.catalog:
 		if shop_filter>0 and item.type!=['','avatar','theme','frame','game'][shop_filter]:continue
 		var owned=item.id in AppState.profile.owned_items
 		if shop_inventory and not owned:continue
-		var card=ProductCard.new()
+		var card = product_card.new()
 		card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		(games if item.type=='game' else cosmetics).add_child(card)
 		card.configure(item,owned,AppState.profile.equipped.get(item.type,'')==item.id,AppState.profile.wallet.points>=item.price)
@@ -1459,7 +1454,7 @@ func _help() -> void:
 
 func _controls() -> void:
 	_title('Test des commandes','Boutons et axes réellement reçus par Godot. Débranchez/rebranchez pour vérifier la récupération de la navigation.')
-	var monitor=InputMonitor.new()
+	var monitor=load('res://scripts/ui/input_monitor.gd').new()
 	monitor.custom_minimum_size.y=250
 	content.add_child(monitor)
 	_button(content,'Retour',_back,'controls_back')
@@ -1537,7 +1532,7 @@ func _show_fatal(title: String,message: String) -> void:
 func _diagnostics() -> void:
 	if not OS.has_feature('debug'): return
 	_title('Diagnostic de développement','Mesures locales réelles · F3 pour ouvrir · aucune donnée matérielle inventée.')
-	content.add_child(Diagnostics.new())
+	content.add_child(load('res://scripts/ui/diagnostics_panel.gd').new())
 	_button(content,'Retour',func(): _show_screen(diagnostics_origin),'diagnostics_back')
 
 func _open_diagnostics() -> void:
@@ -1687,7 +1682,7 @@ func _dev_terminal() -> void:
 		_title("Terminal indisponible", "Sélectionnez le profil Dev · Super administrateur.")
 		_button(content, "Retour aux profils", func(): _show_screen("profiles"), "dev_console_denied")
 		return
-	var console := DevConsole.new()
+	var console = load("res://scripts/ui/dev_console_panel.gd").new()
 	content.add_child(console)
 	console.close_requested.connect(func(): _show_screen("profiles"))
 	console.navigation_changed.connect(func(): _responsive(); _wire_navigation())
