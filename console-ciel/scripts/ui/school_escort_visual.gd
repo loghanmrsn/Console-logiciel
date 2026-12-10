@@ -24,7 +24,7 @@ func _ready() -> void:
 	player.animation="right"
 	player.scale=Vector2.ONE*(66.0/player_frames.get_frame_texture("right",0).get_width())
 	stage.add_child(player)
-	if not PlatformService.lightweight:
+	if PlatformService.visuals_3d:
 		player.hide()
 		avatar3d=load("res://scripts/character/character_view.gd").new()
 		avatar3d.preview_mode=false
