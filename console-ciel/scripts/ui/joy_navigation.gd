@@ -1,5 +1,4 @@
 extends Node
-const DemoScene=preload('res://scripts/game/demo_game.gd')
 ## Répétition de navigation manette. Le clavier conserve les événements natifs.
 ## Les axes/boutons physiques sont définis uniquement par InputSetup.
 
@@ -116,7 +115,7 @@ func _game_controls_active(owner: Control) -> bool:
 		return false
 	var ancestor: Node = owner
 	while ancestor != null:
-		if ancestor is DemoScene:
+		if ancestor.is_in_group("investigation_session"):
 			return not ancestor.paused
 		ancestor = ancestor.get_parent()
 	return false
