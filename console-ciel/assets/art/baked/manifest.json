@@ -11,15 +11,15 @@
 		"school_atelier_scene": "811b6e13d8d6a8aa7af78a4c3c9cbe83c8db09d771c4aac5e6ed18e77658490f",
 		"school_ateliers": "d4222ba6ab6ed6d1b30a460ef991d22be9a4f5944ff7f648a4620c164c0efd0d",
 		"school_facade_art": "5236f1ff4533a898274f32836826d11121e10a7652f8857635fc48c0e7994bd1",
-		"school_layout": "1f5acea5307ac0b3a467c4f534b14f0eac3aae6162f772bafe3caf659c157aa6",
-		"school_realism": "4c0d6a475b5b010f5422ffc8cb8cbcadc50380de60903de237683ca0e4dea48c",
-		"school_reception": "a550f392f04dcbcd534d3a43615fb5498a2dbe5160603950d8820cac026d0ff3",
+		"school_layout": "a3abcf98151e36771ffe65e3096bc725133be5158b7bb326b50d75d03217601d",
+		"school_realism": "855db3fcca4e4d95dc059b2d8510d24a9416bbaf75c674d0414834f07f948419",
+		"school_reception": "678de70c805bc4f8598b6b36eab98948cedac9f4e0d6c1f1fd392a30c281026c",
 		"school_surfaces": "46e53d1bf8917bb0424ccb42fad09a463aa15d69af4c0c9755116623634297ff",
-		"school_visual": "a8cb3728f359902c64d3e5b2a0eed228d0cb5060b5327e10979afd30b4a66f33",
+		"school_visual": "3ea95f9bb14da9ed96834c811b39df47e031b3ce43e374bbab538f741e9e78c7",
 		"storefront_art": "2eaf5c7bb750204bc320b892b97e13efc356b714ba325364dd4e5739e64d436d",
-		"town_details": "51d69031b48df08a5b05e381d769100c3b309cdeb5110bef1b18caf8534cf311",
-		"town_layout": "e7aab6d474ca2c7f3c760900968b01704c33bb2161e86ff5acde64c8b268a489",
-		"town_visual": "ceb882030a8ddae18d96fd9e698d4f49ecd6eebf9dd45782d01e0bf5bb8edb79",
+		"town_details": "5d3e641f3438703cf4a77fefb605402204d0f0c418cee8075fc23651bd1dca7c",
+		"town_layout": "b3c2f21960fe1482fffffb65840edf7fd5dcd7bb05a25293127d67218ec23b50",
+		"town_visual": "6a57006511f66a89ef1976cc7b8c8136d4801a160799a0d316b593665b78b23f",
 		"workshop_art": "e1a98ca75d4ad48dd871101702c99ba9759f4039420c216d0d1c803d22620511"
 	},
 	"generator_sha256": "9dc579fbbadb99a6affb590f8c56c2c00b10489d5ca674ebea6a8d752fd34138",
@@ -460,6 +460,16 @@
 			],
 			"scale": 0.85
 		},
+		"2a2d14e55f260594c781": {
+			"file": "2a2d14e55f260594c781.png",
+			"rect": [
+				3096.2353515625,
+				1901.47058105469,
+				168.235290527344,
+				122.352935791016
+			],
+			"scale": 0.85
+		},
 		"2e8cf8fb8beef000ac6b": {
 			"alpha": "straight",
 			"file": "../town_details/school_display_110x36.webp",
@@ -786,6 +796,16 @@
 			"sha256": "66232ad582f0cd33c96033ad4085f47268b8e3a817b2646ace7bf7fc2c212352",
 			"source_png_sha256": "94d47fbf6db1da9ec1a4084a8973daf40eb12bc682d912d9ff6a92760bf83f6a"
 		},
+		"6343d40612574f534be6": {
+			"file": "6343d40612574f534be6.png",
+			"rect": [
+				8270.05859375,
+				1063.64709472656,
+				224.705871582031,
+				168.235290527344
+			],
+			"scale": 0.85
+		},
 		"64cfe984bc2c33a25f01": {
 			"file": "64cfe984bc2c33a25f01.png",
 			"rect": [
@@ -823,6 +843,16 @@
 				3058.529296875,
 				583.529418945312,
 				322.352935791016
+			],
+			"scale": 0.85
+		},
+		"6ba667667c98a4199d08": {
+			"file": "6ba667667c98a4199d08.png",
+			"rect": [
+				6276.2353515625,
+				488.529418945312,
+				583.529418945312,
+				382.352935791016
 			],
 			"scale": 0.85
 		},
