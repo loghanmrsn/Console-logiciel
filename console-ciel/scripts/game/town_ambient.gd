@@ -10,6 +10,7 @@ var cars: Array[Dictionary] = []
 var _safe := Vector2(2100,1580)
 var _cooldown := 1.0
 var _light_phase := -1
+var _car_route := Layout.car_route()
 var _frames: SpriteFrames
 func _ready() -> void:
 	y_sort_enabled = true
@@ -31,11 +32,10 @@ func _ready() -> void:
 		sprite.play("right")
 		add_child(sprite)
 		people.append({"body":sprite,"route":route,"target":(index%4+1)%4,"speed":48.0+index%4*8})
-	var path := Layout.car_route()
 	for index in range(3):
 		var car := Road.Car.new()
 		car.color = [Color("658d9f"),Color("b09068"),Color("8e6c7d")][index]
-		car.position = path[index*2]
+		car.position = _car_route[index*2]
 		car.body_entered.connect(_hit)
 		add_child(car)
 		cars.append({"body":car,"target":index*2+1})
@@ -59,14 +59,14 @@ func _physics_process(delta: float) -> void:
 		else: body.play(facing)
 		if body.position.distance_to(at)<1: p.target=(p.target+1)%p.route.size()
 	_cooldown=maxf(0,_cooldown-delta)
-	if is_instance_valid(player) and not Layout.on_road(player.position): _safe=player.position
-	var route := Layout.car_route()
+	var on_road := is_instance_valid(player) and Layout.on_road(player.position)
+	if is_instance_valid(player) and not on_road: _safe=player.position
 	for car in cars:
 		var body: Area2D = car.body
-		var target: Vector2 = route[car.target]
+		var target: Vector2 = _car_route[car.target]
 		var direction := target-body.position
 		# Yield to nearby walkers rather than cutting through a crossing.
-		var yield_to_player := is_instance_valid(player) and player.position.distance_to(body.position)<180 and Layout.on_road(player.position)
+		var yield_to_player := on_road and player.position.distance_squared_to(body.position) < 180.0 * 180.0
 		if not yield_to_player:
 			var next := body.position.move_toward(target,70*delta)
 			if is_instance_valid(traffic) and traffic.phase != Road.Phase.RED:
@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 				if absf(body.position.y-2705)<4 and body.position.x>=2880: next.x=maxf(next.x,2880)
 			body.position=next
 		body.rotation=direction.angle()
-		if body.position.distance_to(target)<1: car.target=(car.target+1)%route.size()
+		if body.position.distance_to(target)<1: car.target=(car.target+1)%_car_route.size()
 func _hit(body: Node2D) -> void:
 	if not enabled or body != player or _cooldown>0 or not SceneRouter.gameplay_allowed(): return
 	player.position=_safe
