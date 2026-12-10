@@ -34,6 +34,17 @@ if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
 fi
 
 cd -- "$package_directory"
+# An explicit trial lets Mesa choose the native driver in this desktop session.
+case "${CIEL_GPU:-compatible}" in
+    systeme)
+        display_driver=x11
+        if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then display_driver=wayland; fi
+        exec env -u LIBGL_ALWAYS_SOFTWARE -u GALLIUM_DRIVER -u DRI_PRIME \
+            "$binary" --display-driver "$display_driver" --rendering-method gl_compatibility --rendering-driver opengl3_es "$@"
+        ;;
+    compatible) ;;
+    *) fail "CIEL_GPU accepte compatible ou systeme." ;;
+esac
 if [[ -n "${DISPLAY:-}" ]]; then
     exec env -u DRI_PRIME LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
         "$binary" --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 "$@"
