@@ -3,7 +3,7 @@ extends RefCounted
 const DIRECTORY := "res://assets/art/baked/"
 static var _manifest: Dictionary = {}
 static var _loaded := false
-static var _textures: Dictionary = {}
+const Textures = preload("res://scripts/game/scenery_textures.gd")
 static var _material: CanvasItemMaterial
 
 static func key(kind: String, rect: Rect2, variant: String = "") -> String:
@@ -32,10 +32,8 @@ static func _draw(canvas: CanvasItem, id: String, offset: Vector2 = Vector2.ZERO
 			if value is Dictionary: _manifest=value.get("sprites",{})
 	if not _manifest.has(id): return false
 	var record: Dictionary=_manifest[id]
-	if not _textures.has(id):
-		var texture: Texture2D=load(DIRECTORY+str(record.file))
-		if texture==null: return false
-		_textures[id]=texture
+	var texture := Textures.for_canvas(canvas, DIRECTORY + str(record.file))
+	if texture == null: return false
 	if _material==null:
 		_material=CanvasItemMaterial.new()
 		_material.blend_mode=CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
@@ -44,5 +42,5 @@ static func _draw(canvas: CanvasItem, id: String, offset: Vector2 = Vector2.ZERO
 	if canvas.texture_filter != CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
 		canvas.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var box: Array=record.rect
-	canvas.draw_texture_rect(_textures[id],Rect2(offset+Vector2(box[0],box[1]),Vector2(box[2],box[3])),false)
+	canvas.draw_texture_rect(texture,Rect2(offset+Vector2(box[0],box[1]),Vector2(box[2],box[3])),false)
 	return true
