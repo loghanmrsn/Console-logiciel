@@ -35,7 +35,7 @@ func _ready() -> void:
 	# Supersampled SVGs keep their original 64 × 72 world footprint.
 	sprite.scale = Vector2.ONE * (.78 * 64.0 / frames.get_frame_texture("down", 0).get_width())
 	add_child(sprite)
-	if not PlatformService.lightweight:
+	if PlatformService.visuals_3d:
 		avatar3d=load("res://scripts/character/character_view.gd").new()
 		avatar3d.preview_mode=false
 		avatar3d.name="Player3D"
