@@ -1,10 +1,8 @@
 class_name DemoGame
 extends Control
 ## Enquête intégrée au menu existant. Les réponses et récompenses restent dans les services.
-const DevConsole = preload("res://scripts/ui/dev_console_panel.gd")
 const GlassButton = preload('res://scripts/ui/translucent_button.gd')
 const WorldScene = preload('res://scenes/investigation_world.tscn')
-const Challenge = preload('res://scripts/game/challenge_panel.gd')
 const CampusMap = preload("res://scripts/game/campus_map.gd")
 var campus_map: PanelContainer
 const TrafficHud = preload("res://scripts/game/traffic_hud.gd")
@@ -13,9 +11,7 @@ var _zone_hint: Label
 var _map_held := false
 const MissionTracker = preload('res://scripts/game/mission_tracker.gd')
 
-const LessonLibrary = preload("res://scripts/game/lesson_library.gd")
 var lesson_library: VBoxContainer
-const MazeTerminal = preload("res://scripts/game/terminal_panel.gd")
 var terminal_panel: VBoxContainer
 const HotelStory = preload("res://scripts/game/hotel_story_ui.gd")
 const NpcCatalog = preload("res://scripts/game/npc_catalog.gd")
@@ -38,7 +34,7 @@ var challenge: VBoxContainer
 var overlay_kind := ''
 var modal_content: VBoxContainer
 var _layout: VBoxContainer
-var _room: SubViewportContainer
+var _room: RoomViewport
 var _viewport: SubViewport
 var _hint: Label
 var _objectives: VBoxContainer
@@ -73,10 +69,18 @@ var _controller_deferred_conclusion := false
 var _missions_held := false
 
 class RoomViewport extends SubViewportContainer:
+	func fit_render_target(view: SubViewport) -> void:
+		var logical_size := Vector2i(size)
+		var shrink := 2 if PlatformService.lightweight and logical_size.x >= 900 and logical_size.y >= 420 else 1
+		stretch_shrink = shrink
+		view.size_2d_override_stretch = shrink > 1
+		view.size_2d_override = logical_size if shrink > 1 else Vector2i.ZERO
+
 	func _draw() -> void:
 		if has_focus(): draw_style_box(get_theme_stylebox('focus','Button'),Rect2(Vector2.ZERO,size))
 
 func _ready() -> void:
+	add_to_group("investigation_session")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build()
 	AppState.objectives_changed.connect(_progress_changed)
@@ -108,13 +112,17 @@ func _build() -> void:
 		if event is InputEventMouseButton and event.pressed: _room.grab_focus())
 	_layout.add_child(_room)
 	_viewport = SubViewport.new()
-	_viewport.disable_3d = PlatformService.lightweight
+	_viewport.disable_3d = not PlatformService.visuals_3d
 	_viewport.size = Vector2i(1000, 520)
 	_viewport.handle_input_locally = false
 	_viewport.gui_disable_input = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_room.add_child(_viewport)
+	_room.resized.connect(_room.fit_render_target.bind(_viewport))
+	_room.fit_render_target(_viewport)
 	world = WorldScene.instantiate()
+	if not AppState.profile.is_empty():
+		world.restore_progress(AppState.profile.progress)
 	_viewport.add_child(world)
 	world.interaction_requested.connect(_interaction_requested)
 	world.target_changed.connect(func(_id, label):
@@ -483,7 +491,7 @@ func _interaction_requested(id: String) -> void:
 		_show_dialog('Sauvegarde impossible', result.error + '\nL’état précédent est conservé. Fermez puis examinez de nouveau cet équipement pour réessayer.', _close_overlay)
 		return
 	_open_overlay('challenge')
-	challenge = Challenge.new()
+	challenge = load('res://scripts/game/challenge_panel.gd').new()
 	modal_content.add_child(challenge)
 	challenge.configure(id)
 	challenge.close_requested.connect(_close_overlay)
@@ -510,7 +518,7 @@ func _mission_completed(result: Dictionary) -> void:
 
 func _show_library() -> void:
 	_open_overlay('library')
-	lesson_library = LessonLibrary.new()
+	lesson_library = load("res://scripts/game/lesson_library.gd").new()
 	modal_content.add_child(lesson_library)
 	lesson_library.close_requested.connect(_close_overlay)
 	lesson_library.navigation_changed.connect(func():
@@ -803,7 +811,7 @@ func _replay() -> void:
 	# Completed missions can be revalidated by the existing service without any
 	# write or new reward. Only this panel's response controls are recreated.
 	_open_overlay('challenge')
-	challenge = Challenge.new()
+	challenge = load('res://scripts/game/challenge_panel.gd').new()
 	modal_content.add_child(challenge)
 	challenge.configure(id)
 	challenge.close_requested.connect(_close_overlay)
@@ -1037,7 +1045,7 @@ func _show_terminal(replay := false) -> void:
 		_show_dialog('Terminal indisponible',str(ready.error),_close_overlay)
 		return
 	_open_overlay('terminal')
-	terminal_panel = MazeTerminal.new()
+	terminal_panel = load("res://scripts/game/terminal_panel.gd").new()
 	terminal_panel.replay = replay
 	modal_content.add_child(terminal_panel)
 	terminal_panel.close_requested.connect(_close_overlay)
@@ -1080,7 +1088,7 @@ func _switch_zone(destination: String, door_id: String) -> void:
 func _show_dev_terminal() -> void:
 	if not ProfileService.is_super_admin(): return
 	_open_overlay("dev_terminal")
-	var panel := DevConsole.new()
+	var panel = load("res://scripts/ui/dev_console_panel.gd").new()
 	modal_content.add_child(panel)
 	panel.close_requested.connect(_close_overlay)
 	panel.navigation_changed.connect(func(): _fit_modal.call_deferred(); _wire_modal.call_deferred())
