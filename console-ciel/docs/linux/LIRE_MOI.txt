@@ -1,5 +1,5 @@
 CONSOLE CIEL — LINUX ARM64 POUR RASPBERRY PI 4
-Logiciel 0.41.0 — Godot 4.6.3 stable — rendu Compatibility — lanceur Raspberry Pi r2
+Logiciel 0.42.0 — Godot 4.6.3 stable — rendu Compatibility — lanceur Raspberry Pi r3
 
 Sur Raspberry Pi, la console utilise le rendu Compatibility de Godot en 2D. Le joueur, le bus et les trajets au lycée utilisent des sprites. Les parcours 3D et le dressing sont en pause. Le rendu est plafonné à 30 images/s.
 
@@ -19,6 +19,11 @@ Il vérifie ARM64, le système utilisateur 64 bits et la présence d’un bureau
 Sur X11 ou XWayland, le lanceur choisit OpenGL de bureau avec Mesa llvmpipe.
 Ce rendu logiciel peut ralentir la 3D. Sur un bureau uniquement Wayland,
 il conserve le lancement natif OpenGL ES.
+
+ESSAYER LE PILOTE GRAPHIQUE DU SYSTÈME
+Depuis le bureau, dans le dossier du jeu, lancez
+   CIEL_GPU=systeme bash ./Lancer_Console_CIEL.sh
+La première ligne OpenGL de Godot indique le pilote utilisé. Pour retrouver le mode compatible, relancez simplement le script sans CIEL_GPU.
 
 RACCOURCI FACULTATIF
 Depuis le même dossier :
