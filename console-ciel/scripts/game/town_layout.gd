@@ -112,7 +112,11 @@ static func pedestrian_routes() -> Array[PackedVector2Array]:
 	return [PackedVector2Array([Vector2(2170,1580),Vector2(3750,1580),Vector2(3750,2550),Vector2(2170,2550)]),PackedVector2Array([Vector2(2130,680),Vector2(3750,680),Vector2(3750,1235),Vector2(2130,1235)]),PackedVector2Array([Vector2(4200,1600),Vector2(5800,1600),Vector2(5800,2540),Vector2(4200,2540)])]
 static func car_route() -> PackedVector2Array:
 	return PackedVector2Array([Vector2(2220,1360),Vector2(3850,1360),Vector2(3950,1500),Vector2(3950,2600),Vector2(3810,2705),Vector2(2210,2705),Vector2(1950,2590),Vector2(1950,1560)])
+static var _road_bounds: Array[Rect2] = []
 static func on_road(at: Vector2) -> bool:
-	for road in roads():
-		if road.grow(15).has_point(at): return true
+	if _road_bounds.is_empty():
+		for road in roads():
+			_road_bounds.append(road.grow(15))
+	for bounds in _road_bounds:
+		if bounds.has_point(at): return true
 	return false
