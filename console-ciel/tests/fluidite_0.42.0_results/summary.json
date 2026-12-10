@@ -1,0 +1,97 @@
+{
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "scenario": "Courtyard checkpoint from_first, 1280x720 window, 24 warm-up frames, 160 sampled frames, exact same two-unit displacement per frame. Linux x86_64 Godot, Xorg, Mesa llvmpipe with LP_NUM_THREADS=2, alternating embedded packs. Frame cap and low-processor mode disabled for measurement. See tests/pi_frame_times.gd.",
+  "baseline_0.41.0": [
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 73343,
+      "p95_us": 113432,
+      "world": "(1224, 559)",
+      "zoom": "(0.68, 0.68)"
+    },
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 72585,
+      "p95_us": 108445,
+      "world": "(1224, 559)",
+      "zoom": "(0.68, 0.68)"
+    },
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 73694,
+      "p95_us": 108754,
+      "world": "(1224, 559)",
+      "zoom": "(0.68, 0.68)"
+    }
+  ],
+  "release_0.42.0": [
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 45602,
+      "p95_us": 61620,
+      "world": "(612, 279)",
+      "zoom": "(0.68, 0.68)"
+    },
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 40702,
+      "p95_us": 53409,
+      "world": "(612, 279)",
+      "zoom": "(0.68, 0.68)"
+    },
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 44741,
+      "p95_us": 62656,
+      "world": "(612, 279)",
+      "zoom": "(0.68, 0.68)"
+    }
+  ],
+  "compiled_suites": [
+    {
+      "platform": "linux",
+      "name": "school_reception_ui_tests",
+      "assertions": 164,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "785b713e8289f12def12cb13d13f4c39b15e66c7cf687916792d9fd7819fddee",
+      "log_sha256": "200650ef170f009ce91df8ae80cb907102d5cdc5b0652b1e2735db0bdeb2c76d"
+    },
+    {
+      "platform": "linux",
+      "name": "town_ui_tests",
+      "assertions": 695,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "2c8d57377702e2f9c25be92f98d04eb43a6c4d40467a7179d81ce9186cecb6e9",
+      "log_sha256": "5d1c52635b2dc0edd6ccbaa13088cffc56654941b396a922e54178e0a395e158"
+    },
+    {
+      "platform": "linux",
+      "name": "pi_2d_tests",
+      "assertions": 17,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "17b4c00b8b10503989a5fec72f649c4357f09b93efe3c604feae844d0144ac68",
+      "log_sha256": "e92cce0e45a7becf950b9681eb11c9e08be2a757e42418c67933dda1c0e3ea06"
+    }
+  ],
+  "source_suites": {
+    "baked_art_tests": 721,
+    "pi_2d_tests": 17,
+    "profile_header_tests": 1912,
+    "school_reception_ui_tests": 164,
+    "town_ui_tests": 695,
+    "traffic_ui_tests": 129
+  },
+  "pause_and_profile_audit_assertions": 34,
+  "graphical_ui_assertions": 21,
+  "launcher_mode_checks": 4,
+  "pi_hardware_measured": false
+}
