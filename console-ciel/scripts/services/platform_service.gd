@@ -4,6 +4,10 @@ extends Node
 var can_shutdown: bool = false
 var shutdown_status: String = "Arrêt système non configuré"
 
+# Keep the optional 3D sources available for a future release.
+const ENABLE_3D := false
+var visuals_3d: bool:
+	get: return ENABLE_3D and not lightweight
 var lightweight := false
 
 func _ready() -> void:
