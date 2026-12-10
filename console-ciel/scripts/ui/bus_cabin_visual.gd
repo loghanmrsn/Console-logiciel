@@ -14,7 +14,7 @@ const METAL := Color("8fa5a7")
 const RAIL := Color("dbc46f")
 func _ready() -> void:
 	resized.connect(queue_redraw)
-	if PlatformService.lightweight: return
+	if not PlatformService.visuals_3d: return
 	avatar3d=load("res://scripts/character/character_view.gd").new()
 	avatar3d.preview_mode=false
 	avatar3d.configure(CharacterService.current().appearance)
