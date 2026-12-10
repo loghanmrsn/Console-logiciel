@@ -13,7 +13,6 @@ const MazeVisual = preload("res://scripts/game/maze_visual.gd")
 const CampusLayout = preload("res://scripts/game/campus_layout.gd")
 const CampusVisual = preload("res://scripts/game/campus_visual.gd")
 const HotelLayout = preload("res://scripts/game/hotel_layout.gd")
-const HotelVisual = preload("res://scripts/game/hotel_visual.gd")
 const RoadTraffic = preload("res://scripts/game/road_traffic.gd")
 const NpcCatalog = preload("res://scripts/game/npc_catalog.gd")
 const NpcVisual = preload("res://scripts/game/npc_visual.gd")
@@ -623,10 +622,9 @@ func _interaction_position(target: Node2D) -> Vector2:
 	return target.global_position
 
 func _can_reach(target: Node2D, margin := 0.0) -> bool:
-	if not _is_target_available(target):
-		return false
 	var at := _interaction_position(target)
-	if player.global_position.distance_to(at) > target.interaction_radius + margin:
+	var radius: float = target.interaction_radius + margin
+	if player.global_position.distance_squared_to(at) > radius * radius or not _is_target_available(target):
 		return false
 	# In particular, an unopened door prevents interacting with the computer
 	# through the partition. Other furniture also blocks the line of sight.
@@ -786,7 +784,13 @@ func world_extent() -> Vector2:
 	return MazeLayout.extent() if maze_active else WORLD_SIZE
 
 func _build_hotel() -> void:
-	hotel_visual = preload("res://scripts/game/city_lab_visual.gd").new() if campus_zone == "school_network_lab" else preload("res://scripts/game/school_visual.gd").new() if campus_zone.begins_with("school_") else HotelVisual.new()
+	var scenery_path := "res://scripts/game/hotel_visual.gd"
+	if campus_zone == "school_network_lab":
+		scenery_path = "res://scripts/game/city_lab_visual.gd"
+	elif campus_zone.begins_with("school_"):
+		scenery_path = "res://scripts/game/school_visual.gd"
+	var scenery: Script = load(scenery_path)
+	hotel_visual = scenery.new()
 	hotel_visual.name = "HotelScenery"
 	hotel_visual.zone = campus_zone
 	_room_root.add_child(hotel_visual)
@@ -803,7 +807,7 @@ func _build_hotel() -> void:
 			circle.radius = rect.size.x * .5
 			body.get_child(0).shape = circle
 			body.get_child(0).position = Vector2(0, -rect.size.y * .5)
-		var visual = preload("res://scripts/game/city_lab_visual.gd").new() if campus_zone == "school_network_lab" else preload("res://scripts/game/school_visual.gd").new() if campus_zone.begins_with("school_") else HotelVisual.new()
+		var visual = scenery.new()
 		visual.zone = campus_zone
 		visual.furniture_only = spec
 		visual.furniture_anchor = body.position
@@ -853,20 +857,32 @@ func set_bed_pose(pose: String) -> void:
 	_update_camera_position()
 
 func _build_campus() -> void:
-	campus_visual = CampusVisual.new()
-	campus_visual.zone = campus_zone
+	var cached_ground := PlatformService.lightweight and campus_zone == "courtyard"
+	if cached_ground:
+		var ground := Sprite2D.new()
+		ground.texture = load("res://assets/art/town_ground/courtyard.png")
+		ground.centered = false
+		ground.scale = CampusLayout.extent(campus_zone) / ground.texture.get_size()
+		campus_visual = ground
+	else:
+		campus_visual = CampusVisual.new()
+		campus_visual.zone = campus_zone
 	_room_root.add_child(campus_visual)
 	_room_root.move_child(campus_visual, 0)
 	var index := 0
-	var town_specs: Array = preload("res://scripts/game/town_layout.gd").solid_specs() if campus_zone == "courtyard" else []
+	var town_specs := {}
+	var street_specs := {}
 	if campus_zone == "courtyard":
-		var backdrop := preload("res://scripts/game/town_visual.gd").new()
-		campus_visual.add_child(backdrop)
+		for spec in preload("res://scripts/game/town_layout.gd").solid_specs():
+			if not town_specs.has(spec.rect):
+				town_specs[spec.rect] = spec
+		for spec in RoadTraffic.Layout.furniture_specs():
+			street_specs[spec.rect] = spec
+		if not cached_ground:
+			campus_visual.add_child(preload("res://scripts/game/town_visual.gd").new())
 	for rect in CampusLayout.walls(campus_zone):
-		var town_spec: Dictionary = {}
-		for spec in town_specs:
-			if spec.rect == rect: town_spec = spec; break
-		var street_prop := not town_spec.is_empty() or campus_zone == "courtyard" and rect in RoadTraffic.Layout.furniture()
+		var town_spec: Dictionary = town_specs.get(rect, {})
+		var street_prop := not town_spec.is_empty() or street_specs.has(rect)
 		var body := _add_obstacle(rect,"CampusWall%d" % index, not street_prop)
 		if not town_spec.is_empty():
 			var visual := preload("res://scripts/game/town_visual.gd").new()
@@ -881,8 +897,8 @@ func _build_campus() -> void:
 				circle.radius=rect.size.x*.5
 				body.get_child(0).shape=circle
 		elif street_prop:
-			for spec in RoadTraffic.Layout.furniture_specs():
-				if spec.rect != rect or spec.kind == "signal": continue
+			var spec: Dictionary = street_specs[rect]
+			if spec.kind != "signal":
 				var visual := CampusVisual.new()
 				visual.furniture_only = spec
 				visual.furniture_anchor = body.position
