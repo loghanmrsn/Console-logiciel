@@ -31,6 +31,7 @@ func _run() -> void:
 	_check(root.get_node("PlatformService").lightweight, "Mode Pi 2D actif")
 	_check(Engine.max_fps == 30, "Plafond de rendu à 30 images/s")
 	_check(_find("home_character") == null and _find("home_campus_3d") == null and _find("home_alpine_park") == null, "Accueil 2D")
+	_check(not ResourceLoader.has_cached("res://scenes/investigation_world.tscn"), "Le menu ouvre le profil sans charger le monde")
 	var before: Dictionary = state.profile.duplicate(true)
 	app._show_screen("shop")
 	await _frames(4)
@@ -42,6 +43,11 @@ func _run() -> void:
 	var player = app.demo.world.player
 	_check(player.avatar3d == null and player.sprite.visible, "Personnage 2D visible")
 	_check(app.demo._viewport.disable_3d, "Vue du jeu rendue en 2D")
+	var viewport: SubViewport = app.demo._viewport
+	var panel_size := Vector2i(app.demo._room.size)
+	var shrink: int = app.demo._room.stretch_shrink
+	_check(shrink == (2 if panel_size.x >= 900 and panel_size.y >= 420 else 1), "Budget de rendu adapté à la taille")
+	_check(viewport.size == panel_size / shrink and Vector2i(viewport.get_visible_rect().size) == panel_size, "Même cadrage avec une surface de rendu réduite")
 	var start: Vector2 = player.position
 	await create_timer(.3).timeout
 	Input.action_press("game_walk_right" if player.reserve_map_arrow else "game_right")
@@ -51,4 +57,11 @@ func _run() -> void:
 	_check(app.find_children("*","Node3D",true,false).is_empty(),"Aucun nœud 3D en jeu")
 	_check(state.profile == before, "Profil et portefeuille conservés")
 	await _capture("ville_pi_2d_challenge")
+	var previous_game: WeakRef = weakref(app.demo)
+	app.demo._return_to_menu()
+	await _frames(5)
+	app._show_screen("profiles")
+	await _frames(3)
+	_check(previous_game.get_ref() == null and app.demo == null, "Libération de la partie au retour sur le profil")
+	_check(not ResourceLoader.has_cached("res://assets/art/town_ground/courtyard.png"), "Le profil libère la texture de la ville")
 	await _finish()
