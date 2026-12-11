@@ -119,6 +119,7 @@ func _build() -> void:
 	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_room.add_child(_viewport)
 	_room.resized.connect(_room.fit_render_target.bind(_viewport))
+	_viewport.size_changed.connect(_refresh_paused_background)
 	_room.fit_render_target(_viewport)
 	world = WorldScene.instantiate()
 	if not AppState.profile.is_empty():
@@ -363,7 +364,16 @@ func _release_focus_modes() -> void:
 		if is_instance_valid(entry[0]): entry[0].focus_mode = entry[1]
 	_disabled_controls.clear()
 
+func _refresh_paused_background() -> void:
+	if PlatformService.lightweight and overlay_kind in ["pause", "controller_pause"]:
+		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
 func _sync_controls() -> void:
+	if is_instance_valid(_viewport) and PlatformService.lightweight:
+		if overlay_kind in ["pause", "controller_pause"]:
+			_refresh_paused_background()
+		else:
+			_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	var enabled := is_visible_in_tree() and not paused and overlay_kind.is_empty()
 	if not enabled:
 		_missions_held = false
@@ -889,7 +899,7 @@ func _fit_modal() -> void:
 
 func _disable_focus(node: Node) -> void:
 	# Disable underlying header/buttons too, while leaving the modal's own tree alone.
-	if node == _layer: return
+	if node == _layer or node == _viewport: return
 	if node is Control and node.focus_mode != Control.FOCUS_NONE:
 		_disabled_controls.append([node, node.focus_mode])
 		node.focus_mode = Control.FOCUS_NONE
