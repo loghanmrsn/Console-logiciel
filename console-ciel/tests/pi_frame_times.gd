@@ -38,12 +38,28 @@ func _run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	for i in range(24):
 		await process_frame
+	await _sample("BENCH", player, start)
+	app.demo.request_pause()
+	await _frames(12)
+	await _sample("PAUSE")
+	app.demo._return_to_menu()
+	app._show_screen("profiles")
+	await _frames(12)
+	await _sample("PROFILES")
+	await _finish()
+
+func _sample(label: String, walker: Node2D = null, start := Vector2.ZERO) -> void:
 	var samples: Array[int] = []
 	for i in range(160):
-		player.position = start + Vector2(i * 2.0, 0)
+		if walker != null:
+			walker.position = start + Vector2(i * 2.0, 0)
 		var tick := Time.get_ticks_usec()
 		await process_frame
 		samples.append(Time.get_ticks_usec() - tick)
 	samples.sort()
-	print("BENCH ", JSON.stringify({"median_us":samples[80],"p95_us":samples[151],"world":str(app.demo._viewport.size),"control":str(app.demo._room.size),"zoom":str(app.demo.world.camera.zoom)}))
-	await _finish()
+	var result := {"median_us": samples[80], "p95_us": samples[151]}
+	if is_instance_valid(app.demo):
+		result.world = str(app.demo._viewport.size)
+		result.control = str(app.demo._room.size)
+		result.zoom = str(app.demo.world.camera.zoom)
+	print(label, " ", JSON.stringify(result))
