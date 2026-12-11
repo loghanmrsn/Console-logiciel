@@ -8,10 +8,13 @@ var remembered_focus: Dictionary = {}
 var _release_locked := false
 var _locked_until_msec: int = 0
 
+func _ready() -> void:
+	set_process(_release_locked)
+
 func _process(_delta: float) -> void:
 	# Le relâchement doit être observé même pendant un défi ou un menu de pause.
 	# Sinon le prochain appui peut être pris pour celui qui ouvrait la scène.
-	if _release_locked: gameplay_allowed()
+	gameplay_allowed()
 
 func remember(screen: String, control: Control) -> void:
 	if is_instance_valid(control):
@@ -29,6 +32,7 @@ func go(screen: String) -> void:
 ## Prevent the same press from entering a scene and interacting immediately.
 func lock_until_release() -> void:
 	_release_locked = true
+	set_process(true)
 	_locked_until_msec = Time.get_ticks_msec() + 200
 
 func gameplay_allowed() -> bool:
@@ -40,4 +44,5 @@ func gameplay_allowed() -> bool:
 		if InputMap.has_action(action) and Input.is_action_pressed(action):
 			return false
 	_release_locked = false
+	set_process(false)
 	return true
