@@ -348,6 +348,7 @@ func _adapt_grid(grid: GridContainer,minimum: int,maximum: int) -> void:
 	grid.columns=maxi(1,mini(maximum,int((available+14)/(target+14))))
 
 func _clear(next: String) -> void:
+	set_process(false)
 	SceneRouter.lock_until_release()
 	if _content_tween!=null and _content_tween.is_valid(): _content_tween.kill()
 	content.modulate.a=1.0
@@ -1229,6 +1230,8 @@ func _settings() -> void:
 		3:
 			_slider(panel,'Zone morte du joystick','deadzone',.1,.6,.01,'')
 			axes_label=_label(panel,'',0,true)
+			_axes_elapsed = 0.1
+			set_process(true)
 			var editor=preload('res://scripts/ui/binding_editor.gd').new()
 			panel.add_child(editor)
 			editor.configure(draft_settings.get('bindings',{}))
@@ -1661,18 +1664,17 @@ func _process(delta: float) -> void:
 	_axes_elapsed+=delta
 	if _axes_elapsed<0.1: return
 	_axes_elapsed=0.0
-	if screen=='settings' and settings_category==3 and is_instance_valid(axes_label):
-		var d=ControllerService.active_device
-		if d<0: axes_label.text='Aucune manette active · navigation clavier disponible'
-		else:
-			var x_axis=JOY_AXIS_LEFT_X
-			var y_axis=JOY_AXIS_LEFT_Y
-			for event in InputMap.action_get_events('game_right'):
-				if event is InputEventJoypadMotion: x_axis=event.axis
-			for event in InputMap.action_get_events('game_down'):
-				if event is InputEventJoypadMotion: y_axis=event.axis
-			var pos=Vector2(Input.get_joy_axis(d,x_axis),Input.get_joy_axis(d,y_axis))
-			axes_label.text='%s · %s\nAxes %d/%d : %.3f / %.3f · zone morte %.2f' % [ControllerService.controller_name(), 'Au repos' if pos.length()<=float(draft_settings.deadzone) else 'Joystick hors zone morte',x_axis,y_axis,pos.x,pos.y,draft_settings.deadzone]
+	var d=ControllerService.active_device
+	if d<0: axes_label.text='Aucune manette active · navigation clavier disponible'
+	else:
+		var x_axis=JOY_AXIS_LEFT_X
+		var y_axis=JOY_AXIS_LEFT_Y
+		for event in InputMap.action_get_events('game_right'):
+			if event is InputEventJoypadMotion: x_axis=event.axis
+		for event in InputMap.action_get_events('game_down'):
+			if event is InputEventJoypadMotion: y_axis=event.axis
+		var pos=Vector2(Input.get_joy_axis(d,x_axis),Input.get_joy_axis(d,y_axis))
+		axes_label.text='%s · %s\nAxes %d/%d : %.3f / %.3f · zone morte %.2f' % [ControllerService.controller_name(), 'Au repos' if pos.length()<=float(draft_settings.deadzone) else 'Joystick hors zone morte',x_axis,y_axis,pos.x,pos.y,draft_settings.deadzone]
 
 func _exit_tree() -> void:
 	if is_instance_valid(demo) and demo.get_parent()==null: demo.free()
