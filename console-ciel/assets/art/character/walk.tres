@@ -1,0 +1,37 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/character/down_0.svg" id="down_0"]
+[ext_resource type="Texture2D" path="res://assets/art/character/down_1.svg" id="down_1"]
+[ext_resource type="Texture2D" path="res://assets/art/character/down_2.svg" id="down_2"]
+[ext_resource type="Texture2D" path="res://assets/art/character/up_0.svg" id="up_0"]
+[ext_resource type="Texture2D" path="res://assets/art/character/up_1.svg" id="up_1"]
+[ext_resource type="Texture2D" path="res://assets/art/character/up_2.svg" id="up_2"]
+[ext_resource type="Texture2D" path="res://assets/art/character/left_0.svg" id="left_0"]
+[ext_resource type="Texture2D" path="res://assets/art/character/left_1.svg" id="left_1"]
+[ext_resource type="Texture2D" path="res://assets/art/character/left_2.svg" id="left_2"]
+[ext_resource type="Texture2D" path="res://assets/art/character/right_0.svg" id="right_0"]
+[ext_resource type="Texture2D" path="res://assets/art/character/right_1.svg" id="right_1"]
+[ext_resource type="Texture2D" path="res://assets/art/character/right_2.svg" id="right_2"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("down_0")}, {"duration": 1.0, "texture": ExtResource("down_1")}, {"duration": 1.0, "texture": ExtResource("down_0")}, {"duration": 1.0, "texture": ExtResource("down_2")}],
+"loop": true,
+"name": &"down",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("up_0")}, {"duration": 1.0, "texture": ExtResource("up_1")}, {"duration": 1.0, "texture": ExtResource("up_0")}, {"duration": 1.0, "texture": ExtResource("up_2")}],
+"loop": true,
+"name": &"up",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("left_0")}, {"duration": 1.0, "texture": ExtResource("left_1")}, {"duration": 1.0, "texture": ExtResource("left_0")}, {"duration": 1.0, "texture": ExtResource("left_2")}],
+"loop": true,
+"name": &"left",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("right_0")}, {"duration": 1.0, "texture": ExtResource("right_1")}, {"duration": 1.0, "texture": ExtResource("right_0")}, {"duration": 1.0, "texture": ExtResource("right_2")}],
+"loop": true,
+"name": &"right",
+"speed": 10.0
+}]
