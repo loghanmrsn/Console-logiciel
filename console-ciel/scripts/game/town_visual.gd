@@ -19,6 +19,12 @@ func _ready() -> void:
 	set_process(not furniture_only.is_empty() and furniture_only.kind == "fountain")
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or SettingsService.current.reduce_motion: return
+	# The fountain origin is at the bottom of its footprint. Include the
+	# complete jets and stone rim above the base when testing the camera.
+	var footprint: Rect2 = furniture_only.rect
+	var bounds := Rect2(footprint.position - furniture_anchor, footprint.size).grow(90.0)
+	if not get_viewport_rect().intersects(get_global_transform_with_canvas() * bounds):
+		return
 	water_time += delta
 	queue_redraw()
 func _draw() -> void:
