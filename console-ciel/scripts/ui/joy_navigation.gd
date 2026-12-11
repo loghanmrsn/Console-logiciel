@@ -17,6 +17,7 @@ var _held_direction := ""
 var _repeat_remaining := INITIAL_REPEAT_DELAY
 
 func _ready() -> void:
+	set_process(false)
 	var controllers := get_node_or_null("/root/ControllerService")
 	if controllers != null:
 		controllers.active_controller_changed.connect(_active_controller_changed)
@@ -57,8 +58,6 @@ func _input(event: InputEvent) -> void:
 	_update_direction(owner)
 
 func _process(delta: float) -> void:
-	if not _joy_mode:
-		return
 	var owner := get_viewport().gui_get_focus_owner()
 	if not is_instance_valid(owner) or _game_controls_active(owner) or _native_popup_active(owner):
 		_reset_hold()
@@ -73,6 +72,7 @@ func _process(delta: float) -> void:
 
 func _reset_hold() -> void:
 	_held_direction = ""
+	set_process(false)
 	_repeat_remaining = INITIAL_REPEAT_DELAY
 
 func _update_direction(owner: Control) -> bool:
@@ -80,6 +80,7 @@ func _update_direction(owner: Control) -> bool:
 	if direction == _held_direction:
 		return false
 	_held_direction = direction
+	set_process(not direction.is_empty())
 	_repeat_remaining = INITIAL_REPEAT_DELAY
 	if not direction.is_empty() and is_instance_valid(owner):
 		_move(owner, direction)
