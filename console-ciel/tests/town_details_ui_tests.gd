@@ -62,10 +62,11 @@ func _finish() -> void:
 func _water_pixels() -> Image:
 	if not captures: return null
 	await RenderingServer.frame_post_draw
-	var transform: Transform2D=app.demo.world.get_canvas_transform()
+	var viewport: SubViewport = app.demo._viewport
+	var transform: Transform2D = viewport.get_final_transform() * app.demo.world.get_canvas_transform()
 	var upper: Vector2=transform*(Town.FOUNTAIN-Vector2(112,175))
 	var lower: Vector2=transform*(Town.FOUNTAIN+Vector2(112,102))
-	var image: Image=app.demo._viewport.get_texture().get_image()
+	var image := viewport.get_texture().get_image()
 	var area := Rect2i(Vector2i(upper),Vector2i(lower-upper))
 	_check(Rect2i(Vector2i.ZERO,image.get_size()).encloses(area),"La fontaine est entièrement visible")
 	return image.get_region(area)
