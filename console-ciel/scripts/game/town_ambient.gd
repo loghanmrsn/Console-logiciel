@@ -11,20 +11,14 @@ var _safe := Vector2(2100,1580)
 var _cooldown := 1.0
 var _light_phase := -1
 var _car_route := Layout.car_route()
-var _frames: SpriteFrames
 func _ready() -> void:
 	y_sort_enabled = true
-	_frames = SpriteFrames.new()
-	_frames.remove_animation("default")
-	for facing in ["up","down","left","right"]:
-		_frames.add_animation(facing)
-		_frames.set_animation_speed(facing,7)
-		for pose in [0,1,0,2]: _frames.add_frame(facing,load("res://assets/art/character/%s_%d.svg" % [facing,pose]))
 	var routes := Layout.pedestrian_routes()
 	for index in range(12):
 		var route: PackedVector2Array = routes[index%routes.size()]
 		var sprite := AnimatedSprite2D.new()
-		sprite.sprite_frames = _frames
+		sprite.sprite_frames = preload("res://assets/art/character/walk.tres")
+		sprite.speed_scale = 0.7
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		sprite.scale = Vector2.ONE*.32
 		sprite.modulate = [Color("e2d2c4"),Color("b6cbd9"),Color("c6d4b6"),Color("d5bdd0")][index%4]
@@ -55,8 +49,9 @@ func _physics_process(delta: float) -> void:
 		body.position = body.position.move_toward(at,p.speed*delta)
 		var facing := ("right" if toward.x>0 else "left") if absf(toward.x)>absf(toward.y) else ("down" if toward.y>0 else "up")
 		if SettingsService.current.reduce_motion:
-			body.stop()
-		else: body.play(facing)
+			if body.is_playing(): body.stop()
+		elif body.animation != facing or not body.is_playing():
+			body.play(facing)
 		if body.position.distance_to(at)<1: p.target=(p.target+1)%p.route.size()
 	_cooldown=maxf(0,_cooldown-delta)
 	var on_road := is_instance_valid(player) and Layout.on_road(player.position)
