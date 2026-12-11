@@ -1,0 +1,180 @@
+{
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "scenario": "Courtyard checkpoint from_first, 1280x720 window, 24 warm-up frames, 160 sampled frames, exact same two-unit displacement per frame. Linux x86_64 Godot, Xorg, Mesa llvmpipe with LP_NUM_THREADS=2, alternating embedded packs. Frame cap and low-processor mode disabled for measurement. See tests/pi_frame_times.gd.",
+  "baseline_0.42.0": [
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 33280,
+      "p95_us": 39316,
+      "world": "(612, 279)",
+      "zoom": "(0.68, 0.68)"
+    },
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 40145,
+      "p95_us": 46514,
+      "world": "(612, 279)",
+      "zoom": "(0.68, 0.68)"
+    },
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 47111,
+      "p95_us": 59029,
+      "world": "(612, 279)",
+      "zoom": "(0.68, 0.68)"
+    }
+  ],
+  "release_0.43.0": [
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 30862,
+      "p95_us": 36621,
+      "world": "(612, 279)",
+      "zoom": "(0.68, 0.68)"
+    },
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 42603,
+      "p95_us": 47548,
+      "world": "(612, 279)",
+      "zoom": "(0.68, 0.68)"
+    },
+    {
+      "control": "(1224.0, 559.0)",
+      "median_us": 30230,
+      "p95_us": 50171,
+      "world": "(612, 279)",
+      "zoom": "(0.68, 0.68)"
+    }
+  ],
+  "compiled_suites": [
+    {
+      "platform": "linux",
+      "name": "school_reception_ui_tests",
+      "assertions": 164,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "785b713e8289f12def12cb13d13f4c39b15e66c7cf687916792d9fd7819fddee",
+      "log_sha256": "200650ef170f009ce91df8ae80cb907102d5cdc5b0652b1e2735db0bdeb2c76d"
+    },
+    {
+      "platform": "linux",
+      "name": "town_ui_tests",
+      "assertions": 695,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "2c8d57377702e2f9c25be92f98d04eb43a6c4d40467a7179d81ce9186cecb6e9",
+      "log_sha256": "5d1c52635b2dc0edd6ccbaa13088cffc56654941b396a922e54178e0a395e158"
+    },
+    {
+      "platform": "linux",
+      "name": "pi_2d_tests",
+      "assertions": 20,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "b5249736726714badab5c4c3da25ce00831724a1e2901f97a7de6f63ad04eeef",
+      "log_sha256": "cea70ae57c590b21c054d7485571bdc334c44b3897f12217f33f82d6dbadac60"
+    }
+  ],
+  "source_suites": {
+    "baked_art_tests": 721,
+    "controller_tests": 22,
+    "pi_2d_tests": 20,
+    "profile_header_tests": 1912,
+    "school_reception_ui_tests": 164,
+    "town_details_ui_tests": 856,
+    "town_ui_tests": 695,
+    "traffic_ui_tests": 129
+  },
+  "pause_and_profile_audit_assertions": 34,
+  "graphical_ui_assertions": 25,
+  "pi_hardware_measured": false,
+  "fountain_graphical_assertions": 962,
+  "additional_scenarios": {
+    "PAUSE": {
+      "0.42.0": [
+        {
+          "control": "(1224.0, 559.0)",
+          "median_us": 39037,
+          "p95_us": 47452,
+          "world": "(612, 279)",
+          "zoom": "(0.68, 0.68)"
+        },
+        {
+          "control": "(1224.0, 559.0)",
+          "median_us": 38114,
+          "p95_us": 45374,
+          "world": "(612, 279)",
+          "zoom": "(0.68, 0.68)"
+        },
+        {
+          "control": "(1224.0, 559.0)",
+          "median_us": 39673,
+          "p95_us": 57002,
+          "world": "(612, 279)",
+          "zoom": "(0.68, 0.68)"
+        }
+      ],
+      "0.43.0": [
+        {
+          "control": "(1224.0, 559.0)",
+          "median_us": 34470,
+          "p95_us": 49172,
+          "world": "(612, 279)",
+          "zoom": "(0.68, 0.68)"
+        },
+        {
+          "control": "(1224.0, 559.0)",
+          "median_us": 41943,
+          "p95_us": 49607,
+          "world": "(612, 279)",
+          "zoom": "(0.68, 0.68)"
+        },
+        {
+          "control": "(1224.0, 559.0)",
+          "median_us": 34432,
+          "p95_us": 45935,
+          "world": "(612, 279)",
+          "zoom": "(0.68, 0.68)"
+        }
+      ]
+    },
+    "PROFILES": {
+      "0.42.0": [
+        {
+          "median_us": 24118,
+          "p95_us": 35165
+        },
+        {
+          "median_us": 24597,
+          "p95_us": 29429
+        },
+        {
+          "median_us": 24794,
+          "p95_us": 30803
+        }
+      ],
+      "0.43.0": [
+        {
+          "median_us": 23612,
+          "p95_us": 28630
+        },
+        {
+          "median_us": 23910,
+          "p95_us": 32731
+        },
+        {
+          "median_us": 24872,
+          "p95_us": 31598
+        }
+      ]
+    }
+  },
+  "additional_scenario_protocol": "After the walk, open pause and then profiles. Wait 12 frames on each screen, then sample 160 idle frames, uncapped."
+}
