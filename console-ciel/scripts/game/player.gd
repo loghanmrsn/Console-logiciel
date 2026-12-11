@@ -24,16 +24,7 @@ func _ready() -> void:
 	sprite.name = "CharacterAnimation"
 	sprite.position = Vector2(0, -23)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var frames := SpriteFrames.new()
-	frames.remove_animation("default")
-	for direction in ["down", "up", "left", "right"]:
-		frames.add_animation(direction)
-		frames.set_animation_speed(direction, 10)
-		for pose in [0, 1, 0, 2]:
-			frames.add_frame(direction, load("res://assets/art/character/" + direction + "_" + str(pose) + ".svg"))
-	sprite.sprite_frames = frames
-	# Supersampled SVGs keep their original 64 × 72 world footprint.
-	sprite.scale = Vector2.ONE * (.78 * 64.0 / frames.get_frame_texture("down", 0).get_width())
+	sprite.sprite_frames = preload("res://assets/art/character/walk.tres")
 	add_child(sprite)
 	if PlatformService.visuals_3d:
 		avatar3d=load("res://scripts/character/character_view.gd").new()
