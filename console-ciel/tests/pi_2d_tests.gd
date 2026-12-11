@@ -57,6 +57,17 @@ func _run() -> void:
 	_check(app.find_children("*","Node3D",true,false).is_empty(),"Aucun nœud 3D en jeu")
 	_check(state.profile == before, "Profil et portefeuille conservés")
 	await _capture("ville_pi_2d_challenge")
+	var fountain: Node2D = app.demo.world.town_fountain
+	var before_water: float = fountain.water_time
+	await _frames(4)
+	_check(is_equal_approx(fountain.water_time, before_water), "Jets au repos hors du champ de la caméra")
+	app.demo.request_pause()
+	await _frames(4)
+	if DisplayServer.get_name() != "headless":
+		_check(RenderingServer.viewport_get_update_mode(viewport.get_viewport_rid()) == RenderingServer.VIEWPORT_UPDATE_DISABLED, "Image du monde conservée en pause")
+	app.demo.resume()
+	await _frames(3)
+	_check(viewport.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE, "Rendu du monde rétabli à la reprise")
 	var previous_game: WeakRef = weakref(app.demo)
 	app.demo._return_to_menu()
 	await _frames(5)
@@ -64,4 +75,5 @@ func _run() -> void:
 	await _frames(3)
 	_check(previous_game.get_ref() == null and app.demo == null, "Libération de la partie au retour sur le profil")
 	_check(not ResourceLoader.has_cached("res://assets/art/town_ground/courtyard.png"), "Le profil libère la texture de la ville")
+	_check(not app.is_processing(), "Suivi analogique arrêté sur la page de profil")
 	await _finish()
