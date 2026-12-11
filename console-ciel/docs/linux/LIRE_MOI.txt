@@ -1,5 +1,5 @@
 CONSOLE CIEL — LINUX ARM64 POUR RASPBERRY PI 4
-Logiciel 0.42.0 — Godot 4.6.3 stable — rendu Compatibility — lanceur Raspberry Pi r3
+Logiciel 0.43.0 — Godot 4.6.3 stable — rendu Compatibility — lanceur Raspberry Pi r3
 
 Sur Raspberry Pi, la console utilise le rendu Compatibility de Godot en 2D. Le joueur, le bus et les trajets au lycée utilisent des sprites. Les parcours 3D et le dressing sont en pause. Le rendu est plafonné à 30 images/s.
 
