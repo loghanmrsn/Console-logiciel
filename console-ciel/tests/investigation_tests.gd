@@ -105,9 +105,9 @@ func _test_lighting() -> void:
 	var snapshot: Dictionary = state.profile.duplicate(true)
 	_reload(alice_id, "Reprise après l'éclairage")
 	_check(state.profile == snapshot, "Éclairage, indice, checkpoint et récompense restaurés exactement")
-	_ok(shop.purchase("avatar_orbit"), "Les points d'une mission sont immédiatement utilisables dans la boutique")
-	_check(state.profile.wallet.points == 30 and state.profile.owned_items.has("avatar_orbit") and state.profile.progress.run_reward_points == 50, "Achat débite le solde sans réécrire le gain de la partie")
-	_ok(shop.equip("avatar_orbit"), "Cosmétique équipé pendant l'enquête")
+	_ok(shop.purchase("frame_round"), "Les points d'une mission sont immédiatement utilisables dans la boutique")
+	_check(state.profile.wallet.points == 30 and state.profile.owned_items.has("frame_round") and state.profile.progress.run_reward_points == 50, "Achat débite le solde sans réécrire le gain de la partie")
+	_ok(shop.equip("frame_round"), "Cosmétique équipé pendant l'enquête")
 
 func _test_lock() -> void:
 	print("\nDiagnostic alimentation / commande / liaison")
@@ -189,10 +189,10 @@ func _test_isolation_replay_shop() -> void:
 	_check(bob_reward.ok and bob_reward.data.reward == 50 and state.profile.wallet.points == 50, "Le profil B gagne sa propre première récompense")
 	_check(saves.read_profile(alice_id).data == alice_completed, "La mission du profil B ne modifie pas le profil A")
 	_ok(profiles.select_profile(alice_id), "Retour au profil A")
-	_check(state.profile == alice_completed and state.profile.equipped.avatar == "avatar_orbit", "Équipement et progression du profil A conservés")
+	_check(state.profile == alice_completed and state.profile.equipped.frame == "frame_round", "Équipement et progression du profil A conservés")
 	_ok(profiles.start_game(), "Rejouer remet à zéro la progression seulement")
 	_check(state.profile.progress.completed_missions.is_empty() and state.profile.progress.clues.is_empty() and state.profile.progress.run_reward_points == 0, "Nouvelle partie efface objectifs, indices et compteur de partie")
-	_check(state.profile.wallet.points == 130 and state.profile.rewarded_missions.size() == 3 and state.profile.owned_items.has("avatar_orbit") and state.profile.equipped.avatar == "avatar_orbit", "Solde, achats et récompenses déjà attribuées survivent au rejeu")
+	_check(state.profile.wallet.points == 130 and state.profile.rewarded_missions.size() == 3 and state.profile.owned_items.has("frame_round") and state.profile.equipped.frame == "frame_round", "Solde, achats et récompenses déjà attribuées survivent au rejeu")
 	for mission_id in ["lighting", "lock", "computer"]:
 		_prepare(mission_id)
 		var replay: Dictionary = _submit(mission_id)
@@ -209,8 +209,8 @@ func _test_migration() -> void:
 	var id: String = created.data.id
 	var legacy: Dictionary = created.data.duplicate(true)
 	legacy.wallet.points = 130
-	legacy.owned_items.append("avatar_orbit")
-	legacy.equipped.avatar = "avatar_orbit"
+	legacy.owned_items.append("frame_round")
+	legacy.equipped.frame = "frame_round"
 	legacy.rewarded_missions = ["lighting", "lock", "computer"]
 	legacy.progress = {"started": true, "room_id": "room_01", "checkpoint_id": "computer", "completed_missions": ["lighting", "lock", "computer"]}
 	state.clear_profile()
