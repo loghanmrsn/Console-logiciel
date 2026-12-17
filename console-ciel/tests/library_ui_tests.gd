@@ -90,12 +90,12 @@ func _test_no_points() -> void:
 	app._show_screen("shop")
 	await _frames(8)
 	var filter := _find("shop_filter") as OptionButton
-	_check(filter != null and filter.item_count == 5 and filter.get_item_text(4) == "Jeux", "La catégorie Jeux complète les catégories cosmétiques existantes")
+	_check(filter != null and filter.item_count == 4 and filter.get_item_text(3) == "Jeux", "La catégorie Jeux complète les catégories cosmétiques existantes")
 	if filter != null:
-		await _choose("shop_filter", 4)
+		await _choose("shop_filter", 3)
 		for id in GAMES:
 			_check(_find("product_" + id) != null, "Jeu affiché dans la catégorie dédiée : " + id)
-		_check(_find("product_avatar_orbit") == null, "Le filtre Jeux masque les cosmétiques")
+		_check(_find("product_frame_round") == null, "Le filtre Jeux masque les cosmétiques")
 		_check_shop_badges()
 		await _capture("shop_games_without_points")
 		if await _activate("product_" + GAMES[0]):
@@ -141,7 +141,7 @@ func _test_purchases() -> void:
 		_check(investigation.observe("network", observation.id).ok, "Observation réseau réelle : " + observation.id)
 	_check(investigation.submit_diagnostic("network", network.solution.diagnosis, network.solution.repair).ok, "Le diagnostic réseau atteint exactement 200 points gagnés")
 	_check(state.profile.wallet.points == 200 and state.profile.rewarded_missions.size() == 4, "Trois missions au rez-de-chaussée et le réseau financent un seul jeu")
-	app.shop_filter = 4
+	app.shop_filter = 3
 	app._show_screen("shop")
 	await _frames(8)
 	for index in range(GAMES.size()):
