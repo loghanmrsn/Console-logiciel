@@ -1,0 +1,256 @@
+//! Linux SDL 2 and libpng 1.6 subset. No Cargo registry or build scripts required.
+//! All native handles stay on the main thread. SDL owns textures via the renderer.
+use crate::world::{Action, V};
+use std::ffi::{c_char, c_int, c_void, CStr};
+use std::ptr::{null, null_mut};
+type Handle = *mut c_void;
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Rect {
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+}
+impl Rect {
+    pub fn new(x: i32, y: i32, w: i32, h: i32) -> Self {
+        Self { x, y, w, h }
+    }
+    pub fn moved(self, x: i32, y: i32) -> Self {
+        Self { x, y, ..self }
+    }
+    pub fn overlaps(self, b: Self) -> bool {
+        self.x < b.x + b.w && self.y < b.y + b.h && self.x + self.w > b.x && self.y + self.h > b.y
+    }
+}
+#[repr(C)]
+#[derive(Default)]
+struct KeyEvent {
+    kind: u32,
+    timestamp: u32,
+    window: u32,
+    state: u8,
+    repeat: u8,
+    padding: u16,
+    scancode: i32,
+    key: i32,
+}
+#[repr(C)]
+union Event {
+    // SDL_Event is a 56-byte union with pointer alignment on Linux 64-bit.
+    storage: [u64; 7],
+    kind: u32,
+}
+#[link(name = "libSDL2-2.0.so.0", kind = "dylib", modifiers = "+verbatim")]
+extern "C" {
+    fn SDL_Init(flags: u32) -> i32;
+    fn SDL_Quit();
+    fn SDL_GetError() -> *const c_char;
+    fn SDL_CreateWindow(title: *const c_char, x: i32, y: i32, w: i32, h: i32, flags: u32)
+        -> Handle;
+    fn SDL_DestroyWindow(window: Handle);
+    fn SDL_CreateRenderer(window: Handle, index: i32, flags: u32) -> Handle;
+    fn SDL_DestroyRenderer(renderer: Handle);
+    fn SDL_RenderSetLogicalSize(renderer: Handle, w: i32, h: i32) -> i32;
+    fn SDL_CreateTexture(renderer: Handle, format: u32, access: i32, w: i32, h: i32) -> Handle;
+    fn SDL_UpdateTexture(texture: Handle, area: *const Rect, pixels: *const u8, pitch: i32) -> i32;
+    fn SDL_SetTextureBlendMode(texture: Handle, blend: i32) -> i32;
+    fn SDL_SetTextureScaleMode(texture: Handle, mode: i32) -> i32;
+    fn SDL_SetRenderDrawColor(renderer: Handle, r: u8, g: u8, b: u8, a: u8) -> i32;
+    fn SDL_RenderClear(renderer: Handle) -> i32;
+    fn SDL_RenderCopy(renderer: Handle, texture: Handle, src: *const Rect, dst: *const Rect)
+        -> i32;
+    fn SDL_RenderSetClipRect(renderer: Handle, rect: *const Rect) -> i32;
+    fn SDL_RenderPresent(renderer: Handle);
+    fn SDL_PollEvent(event: *mut Event) -> i32;
+    fn SDL_GetKeyboardState(count: *mut c_int) -> *const u8;
+    fn SDL_GetScancodeFromKey(key: i32) -> i32;
+}
+
+// png_image from the simplified read API (png.h).
+#[repr(C)]
+struct Png {
+    opaque: Handle,
+    version: u32,
+    width: u32,
+    height: u32,
+    format: u32,
+    flags: u32,
+    colormap_entries: u32,
+    warning_or_error: u32,
+    message: [c_char; 64],
+}
+#[link(name = "libpng16.so.16", kind = "dylib", modifiers = "+verbatim")]
+extern "C" {
+    fn png_image_begin_read_from_memory(image: *mut Png, bytes: *const u8, len: usize) -> i32;
+    fn png_image_finish_read(
+        image: *mut Png,
+        background: *const u8,
+        pixels: *mut u8,
+        stride: i32,
+        map: *mut u8,
+    ) -> i32;
+    fn png_image_free(image: *mut Png);
+}
+impl Drop for Png {
+    fn drop(&mut self) {
+        unsafe { png_image_free(self) }
+    }
+}
+fn error() -> String {
+    unsafe {
+        CStr::from_ptr(SDL_GetError())
+            .to_string_lossy()
+            .into_owned()
+    }
+}
+fn check(status: i32) -> Result<(), String> {
+    if status < 0 {
+        Err(error())
+    } else {
+        Ok(())
+    }
+}
+pub struct Screen {
+    window: Handle,
+    renderer: Handle,
+}
+pub struct Texture(Handle);
+
+impl Screen {
+    pub fn open() -> Result<Self, String> {
+        unsafe {
+            check(SDL_Init(0x20))?; // SDL_INIT_VIDEO
+            let mut s = Self {
+                window: null_mut(),
+                renderer: null_mut(),
+            };
+            let center = 0x2fff0000;
+            s.window = SDL_CreateWindow(
+                b"Console CIEL\0".as_ptr().cast(),
+                center,
+                center,
+                800,
+                480,
+                0x04,
+            );
+            if s.window.is_null() {
+                return Err(error());
+            }
+            s.renderer = SDL_CreateRenderer(s.window, -1, 0);
+            if s.renderer.is_null() {
+                return Err(error());
+            }
+            check(SDL_RenderSetLogicalSize(s.renderer, 800, 480))?;
+            Ok(s)
+        }
+    }
+    pub fn texture(&self, data: &[u8], smooth: bool) -> Result<Texture, String> {
+        unsafe {
+            let mut png: Png = std::mem::zeroed();
+            png.version = 1;
+            if png_image_begin_read_from_memory(&mut png, data.as_ptr(), data.len()) == 0 {
+                return Err("En-tête PNG illisible".into());
+            }
+            png.format = 3; // PNG_FORMAT_RGBA, straight alpha
+            let (w, h) = (png.width as i32, png.height as i32);
+            if !(1..=2048).contains(&w) || !(1..=2048).contains(&h) {
+                return Err("Taille de texture invalide".into());
+            }
+            let mut buf = vec![0u8; (w * h * 4) as usize];
+            if png_image_finish_read(&mut png, null(), buf.as_mut_ptr(), 0, null_mut()) == 0 {
+                return Err(CStr::from_ptr(png.message.as_ptr())
+                    .to_string_lossy()
+                    .into_owned());
+            }
+            let t = SDL_CreateTexture(self.renderer, 0x16762004, 0, w, h); // ABGR8888 on little endian
+            if t.is_null() {
+                return Err(error());
+            }
+            check(SDL_UpdateTexture(t, null(), buf.as_ptr(), 4 * w))?;
+            check(SDL_SetTextureBlendMode(t, 1))?;
+            check(SDL_SetTextureScaleMode(t, i32::from(smooth)))?;
+            Ok(Texture(t))
+        }
+    }
+    pub fn clear(&self) {
+        unsafe {
+            SDL_SetRenderDrawColor(self.renderer, 243, 245, 247, 255);
+            SDL_RenderClear(self.renderer);
+        }
+    }
+    pub fn clip(&self, area: Option<&Rect>) {
+        unsafe {
+            SDL_RenderSetClipRect(self.renderer, area.map_or(null(), |r| r));
+        }
+    }
+    pub fn draw(&self, t: &Texture, src: Rect, dst: Rect) {
+        unsafe {
+            SDL_RenderCopy(self.renderer, t.0, &src, &dst);
+        }
+    }
+    pub fn present(&self) {
+        unsafe { SDL_RenderPresent(self.renderer) }
+    }
+    pub fn input(&self, mut send: impl FnMut(Action)) -> (V, bool) {
+        unsafe {
+            let mut e = Event { storage: [0; 7] };
+            // A press and release may both arrive between two rendered frames.
+            let mut pressed = [false; 512]; // SDL_NUM_SCANCODES
+            while SDL_PollEvent(&mut e) != 0 {
+                match e.kind {
+                    0x100 => send(Action::Close),
+                    0x300 => {
+                        let key = &*((&e as *const Event).cast::<KeyEvent>());
+                        if key.repeat != 0 {
+                            continue;
+                        }
+                        if let Some(slot) = pressed.get_mut(key.scancode as usize) {
+                            *slot = true;
+                        }
+                        match key.key {
+                            13 | 32 | 1073741912 => send(Action::Confirm),
+                            27 => send(Action::Back),
+                            112 => send(Action::PauseKey),
+                            1073741903..=1073741906 | 9 | 113 | 100 | 115 | 122 => {
+                                send(Action::Select)
+                            }
+                            _ => (),
+                        }
+                    }
+                    _ => (),
+                }
+            }
+            let mut count = 0;
+            let states = SDL_GetKeyboardState(&mut count);
+            let held = |sc: i32| {
+                sc > 0
+                    && sc < count
+                    && (pressed.get(sc as usize) == Some(&true) || *states.add(sc as usize) != 0)
+            };
+            let down = |arrow, letter: u8| {
+                i32::from(held(arrow) || held(SDL_GetScancodeFromKey(letter as i32)))
+            };
+            (
+                V(
+                    (down(79, b'd') - down(80, b'q')) as f32,
+                    (down(81, b's') - down(82, b'z')) as f32,
+                ),
+                held(225) || held(229),
+            )
+        }
+    }
+}
+impl Drop for Screen {
+    fn drop(&mut self) {
+        unsafe {
+            if !self.renderer.is_null() {
+                SDL_DestroyRenderer(self.renderer)
+            }
+            if !self.window.is_null() {
+                SDL_DestroyWindow(self.window)
+            }
+            SDL_Quit()
+        }
+    }
+}
