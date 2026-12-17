@@ -146,7 +146,7 @@ func _process(_delta: float) -> void:
 		_last_zone = zone
 		canvas.zone = zone
 		canvas.marker.queue_redraw()
-		legend.text = "● Vous  ○ Entrées  ▪ Bus\nCentre / Ritz : nord-ouest\nParc : centre · campus : est" if zone == "courtyard" else "● Vous   ▪ Porte / accueil\n▲ / ▼ Escaliers   ● PNJ"
+		legend.text = "● Vous  ○ Entrées  ▪ Bus\nLycée au nord · Ritz à l’ouest\nSudo Hack à l’est" if zone == "courtyard" else "● Vous   ▪ Porte / accueil\n▲ / ▼ Escaliers   ● PNJ"
 		area_label.text = HotelLayout.title(zone) if HotelLayout.is_zone(zone) else "Ville CIEL · centre au nord-ouest"
 		canvas.queue_redraw()
 	if not expanded: return
