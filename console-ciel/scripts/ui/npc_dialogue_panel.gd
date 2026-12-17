@@ -45,9 +45,9 @@ class Portrait extends Control:
 		_fit()
 	func _fit() -> void:
 		if not is_instance_valid(figure): return
-		var factor := size.x / 58.0
+		var factor := minf(size.x, size.y) / 64.0
 		figure.scale = Vector2(factor, factor)
-		figure.position = Vector2(size.x * .5, size.y * 1.24)
+		figure.position = Vector2(size.x * .5, size.y * .5 + 32 * factor)
 		queue_redraw()
 	func _draw() -> void:
 		var coat := Color(str(character.get("coat", "749b90")))
