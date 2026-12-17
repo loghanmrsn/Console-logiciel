@@ -1,0 +1,70 @@
+{
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "map_size": [
+    4520,
+    3060
+  ],
+  "previous_map_size": [
+    9200,
+    4800
+  ],
+  "shop_and_school_facades": 12,
+  "other_buildings": [
+    "Ritz",
+    "bâtiment A",
+    "internat en travaux"
+  ],
+  "pedestrians": 6,
+  "compiled_suites": [
+    {
+      "platform": "linux",
+      "name": "town_ui_tests",
+      "assertions": 327,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "21a7380d1c9531e11523d47c0a10e590736b9c843b0e1ec7e8710463dd2e7996",
+      "log_sha256": "a23dc8b3f5585c7aae4ae34415aaa610cc680650e16c73f177ed93eb04c34ac8"
+    },
+    {
+      "platform": "linux",
+      "name": "school_reception_ui_tests",
+      "assertions": 117,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "785b713e8289f12def12cb13d13f4c39b15e66c7cf687916792d9fd7819fddee",
+      "log_sha256": "4f2065503372eaf973c85d4ec65eedfa56c30a04aa00d372feae1b5cdc56f94b"
+    },
+    {
+      "platform": "linux",
+      "name": "pi_2d_tests",
+      "assertions": 20,
+      "failures": 0,
+      "exit_code": 0,
+      "engine_errors": [],
+      "ok": true,
+      "script_sha256": "b5249736726714badab5c4c3da25ce00831724a1e2901f97a7de6f63ad04eeef",
+      "log_sha256": "cea70ae57c590b21c054d7485571bdc334c44b3897f12217f33f82d6dbadac60"
+    }
+  ],
+  "source_suites": {
+    "baked_art_tests": 432,
+    "daily_board_tests": 24,
+    "pi_2d_tests": 20,
+    "school_reception_ui_tests": 117,
+    "school_ui_tests": 88,
+    "town_details_asset_tests": 1458,
+    "town_details_ui_tests": 384,
+    "town_ui_tests": 327,
+    "traffic_ui_tests": 129
+  },
+  "graphical_x86_64_llvmpipe": {
+    "water-final": 432,
+    "graphics-final": 25,
+    "overview2": 402
+  },
+  "pi_hardware_measured": false
+}
