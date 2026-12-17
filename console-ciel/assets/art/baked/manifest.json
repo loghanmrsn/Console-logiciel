@@ -1,5 +1,5 @@
 {
-	"forecourt_catalog_sha256": "e144300533eff4ce319cffa48f3c29361285e1d7f541d800241bf0b1b59ccac6",
+	"forecourt_catalog_sha256": "e56071c03cbba5ae96b82fc217e2047690faa3c54e9fa730bf876ce00165ed26",
 	"generator_inputs": {
 		"campus_visual": "f2ec7b96481cd6e9a75e66ae85a7983faf738a57f88d6da9ceb7d7a4c7043962",
 		"city_lab_visual": "81785422d1f39e466daddc5a98ccfe4e32d6cdc837847f2ae251125a4db0c8a9",
@@ -18,8 +18,8 @@
 		"school_visual": "3ea95f9bb14da9ed96834c811b39df47e031b3ce43e374bbab538f741e9e78c7",
 		"storefront_art": "2eaf5c7bb750204bc320b892b97e13efc356b714ba325364dd4e5739e64d436d",
 		"town_details": "5d3e641f3438703cf4a77fefb605402204d0f0c418cee8075fc23651bd1dca7c",
-		"town_layout": "b3c2f21960fe1482fffffb65840edf7fd5dcd7bb05a25293127d67218ec23b50",
-		"town_visual": "8b4576107e086742f9e1f05a94a011e94f3a70afcb5384a5e1359451709956c1",
+		"town_layout": "f693ee3f3f40ec25242ceef73aef8c995f4d1115b1f1e7659ff168e92a8a3b86",
+		"town_visual": "2be6419720c10c8aa56e53161dfddf63260dbd87d21e9760508925a2b385503b",
 		"workshop_art": "e1a98ca75d4ad48dd871101702c99ba9759f4039420c216d0d1c803d22620511"
 	},
 	"generator_sha256": "9dc579fbbadb99a6affb590f8c56c2c00b10489d5ca674ebea6a8d752fd34138",
@@ -44,109 +44,33 @@
 			"sha256": "0c5dadbc672a999c1f2fe6b071b5f6b65618bfa5abdfaaa4fdca3e2bd2c01c5a",
 			"source_png_sha256": "cebb21a91fa077757224ef6bcf9d31d253f3a34be56b2646609d0c8debee8710"
 		},
-		"00200aa58ec51f664c90": {
-			"alpha": "straight",
-			"file": "../town_details/media_kiosk_76x34.webp",
-			"footprint": [
-				76.0,
-				34.0
-			],
-			"lossless_roundtrip_verified": true,
+		"01ddf4371e2dc89a0ddd": {
+			"file": "01ddf4371e2dc89a0ddd.png",
 			"rect": [
-				4832.0,
-				556.0,
-				116.0,
-				175.0
-			],
-			"scale": 2.0,
-			"sha256": "e20919b9a2ee1e8a9270e6d21833cb4772eb20db4bed67a09c4c448203a6fd5b",
-			"source_png_sha256": "9ac86c7252e6e6f93f5362bd4a27a1e830c7ac49781bcbebbe6f73ec7a58890e"
-		},
-		"00484d60769cd6faa22f": {
-			"file": "00484d60769cd6faa22f.png",
-			"rect": [
-				3176.2353515625,
-				751.470581054688,
-				429.411743164062,
-				349.411743164062
+				3616.2353515625,
+				2213.82348632812,
+				75.2941131591797,
+				82.3529357910156
 			],
 			"scale": 0.85
 		},
-		"0099dac7ca5cfe1cb399": {
-			"file": "0099dac7ca5cfe1cb399.png",
+		"078533a01ff6edbe2b97": {
+			"file": "078533a01ff6edbe2b97.png",
 			"rect": [
-				2196.2353515625,
-				288.529418945312,
-				429.411743164062,
-				342.352935791016
+				2576.2353515625,
+				628.529418945312,
+				432.941162109375,
+				112.94116973877
 			],
 			"scale": 0.85
 		},
-		"0286b5c2e61987a90cae": {
-			"file": "0286b5c2e61987a90cae.png",
+		"09fc869cd622f67010bc": {
+			"file": "09fc869cd622f67010bc.png",
 			"rect": [
-				3789.17651367188,
-				1037.35290527344,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
-		},
-		"02d774ff8c91acb3780c": {
-			"file": "02d774ff8c91acb3780c.png",
-			"rect": [
-				3176.2353515625,
-				3056.17651367188,
-				435.294097900391,
-				324.705871582031
-			],
-			"scale": 0.85
-		},
-		"0367c55580ecb65ff152": {
-			"file": "0367c55580ecb65ff152.png",
-			"rect": [
-				7093.88232421875,
-				453.823516845703,
-				1580.0,
-				488.235290527344
-			],
-			"scale": 0.85
-		},
-		"060ecad73d28579907cf": {
-			"file": "060ecad73d28579907cf.png",
-			"rect": [
-				8016.2353515625,
-				978.529418945312,
-				192.941177368164,
-				49.4117622375488
-			],
-			"scale": 0.85
-		},
-		"0767f64e7b1fe6a578ec": {
-			"alpha": "straight",
-			"file": "../town_details/flag_fr_24x20.webp",
-			"footprint": [
-				24.0,
-				20.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				4347.0,
-				494.0,
-				161.0,
-				214.0
-			],
-			"scale": 2.0,
-			"sha256": "b35200fc3d3da8b573270ca736b1acc5967f4e8a9fa265a17cffb420a371b0c8",
-			"source_png_sha256": "4f004991079857d643e2421d5f1d4598092f5f0ede6c79c4ebb9ee0b8441ad23"
-		},
-		"081dc71c96ec05935a67": {
-			"file": "081dc71c96ec05935a67.png",
-			"rect": [
-				2446.2353515625,
-				3823.94116210938,
-				55.294116973877,
-				65.8823547363281
+				1594.2353515625,
+				2794.529296875,
+				77.6470565795898,
+				76.470588684082
 			],
 			"scale": 0.85
 		},
@@ -168,41 +92,13 @@
 			"sha256": "607e86b33d6ad671e1088c621a7dd99e8b14d3f0d2f72b2d10dfd5a9f5ff790b",
 			"source_png_sha256": "c5a5b84b7b18922ce5ba96ee32910d88893eed2925fc489e6d63bda90da001b4"
 		},
-		"0b4d0623c1034b52d2bd": {
-			"alpha": "straight",
-			"file": "../town_details/garden_planter_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
+		"0cbbfe91d3639a42cf48": {
+			"file": "0cbbfe91d3639a42cf48.png",
 			"rect": [
-				2696.0,
-				3752.0,
-				151.0,
-				130.0
-			],
-			"scale": 2.0,
-			"sha256": "4c4e3355f85058cd5c6cc1737669fdb1d40ac9fe66bcf931e68f910b3668d58a",
-			"source_png_sha256": "a94d1268e9e11c77019f9a9b96cd515b9ffe69349ce27a9f59f205d7741cfeb7"
-		},
-		"0be6f5060d2f2dc081ce": {
-			"file": "0be6f5060d2f2dc081ce.png",
-			"rect": [
-				8276.2353515625,
-				1028.52941894531,
-				432.941162109375,
-				122.352935791016
-			],
-			"scale": 0.85
-		},
-		"0c2b293bd764f8eb3840": {
-			"file": "0c2b293bd764f8eb3840.png",
-			"rect": [
-				2525.2353515625,
-				3820.64697265625,
-				35.294116973877,
-				38.8235282897949
+				2186.2353515625,
+				1833.82348632812,
+				75.2941131591797,
+				82.3529357910156
 			],
 			"scale": 0.85
 		},
@@ -224,89 +120,41 @@
 			"sha256": "cd0d44147e9f942fe31f09276b58b543256dcbd1846aed83b64d405a07bbe7aa",
 			"source_png_sha256": "fae71ffca6c05d59e172c0e09418b78de18dfb7226f371c3e230e601345548e3"
 		},
-		"0dffa6441bf5cdd9c83f": {
-			"file": "0dffa6441bf5cdd9c83f.png",
-			"rect": [
-				2686.2353515625,
-				281.470581054688,
-				435.294097900391,
-				349.411743164062
-			],
-			"scale": 0.85
-		},
-		"1266b10af23cc9389e0a": {
-			"file": "1266b10af23cc9389e0a.png",
-			"rect": [
-				2139.17651367188,
-				2367.35302734375,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
-		},
-		"13d36d71556215e50158": {
-			"file": "13d36d71556215e50158.png",
-			"rect": [
-				5799.17626953125,
-				3667.35302734375,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
-		},
-		"14caa8841a5035a5ab5d": {
-			"file": "14caa8841a5035a5ab5d.png",
-			"rect": [
-				2376.2353515625,
-				1763.82348632812,
-				75.2941131591797,
-				82.3529357910156
-			],
-			"scale": 0.85
-		},
-		"14f6aafc71a4d32f000b": {
+		"0e1bf3535d6fd6e1aab5": {
 			"alpha": "straight",
-			"file": "../town_details/organic_stall_110x36.webp",
+			"file": "../town_details/book_box_100x40.webp",
 			"footprint": [
-				110.0,
-				36.0
+				100.0,
+				40.0
 			],
 			"lossless_roundtrip_verified": true,
 			"rect": [
-				2696.0,
-				3300.0,
-				151.0,
-				137.0
+				3779.0,
+				2647.0,
+				153.0,
+				168.0
 			],
 			"scale": 2.0,
-			"sha256": "b52469d77bf87d36ccd81a0e4233db571462527222352b1e91b14d2781de6b67",
-			"source_png_sha256": "ea232d8471474914919e104bf538a7f468afe68f9ba23c33d70a9d6ece5ac6e1"
+			"sha256": "d32980ad7504b448c1c8ff46208bc459438e7095703abd6d5dff59f454304b7c",
+			"source_png_sha256": "b1381cf055c48d2e489cf1814d6286a3efe008af97b2dedd13273c1603f2e241"
 		},
-		"15fdec2f8f252d2fe66b": {
-			"alpha": "straight",
-			"file": "../town_details/stationery_display_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
+		"0fc0b68f815cb32eb62b": {
+			"file": "0fc0b68f815cb32eb62b.png",
 			"rect": [
-				4796.0,
-				3293.0,
-				151.0,
-				144.0
+				864.235290527344,
+				2794.529296875,
+				77.6470565795898,
+				76.470588684082
 			],
-			"scale": 2.0,
-			"sha256": "1f0a59b927e560cf37080196713cdca54bf49941ce4019bd63bc7ab543064768",
-			"source_png_sha256": "19370aab43703dbd94e80080cd4b2fc016eecd36349dcc3f3e907fda28f3f87c"
+			"scale": 0.85
 		},
-		"1640b71f931f8ddf646d": {
-			"file": "1640b71f931f8ddf646d.png",
+		"0ff4e8b61b2f26d35802": {
+			"file": "0ff4e8b61b2f26d35802.png",
 			"rect": [
-				5276.2353515625,
-				2101.470703125,
-				429.411743164062,
-				349.411743164062
+				396.235290527344,
+				2437.94116210938,
+				583.529418945312,
+				332.941162109375
 			],
 			"scale": 0.85
 		},
@@ -327,6 +175,16 @@
 			"scale": 1.0,
 			"sha256": "8495727e0a7a55423c034ad62137923a925c65df7f8decf0e23bea33bcac923b",
 			"source_png_sha256": "570d1acf9067a20344799440563247b39f2fc0f909ca4bcc374d8650c93d6523"
+		},
+		"16ec60d69b822eb13c37": {
+			"file": "16ec60d69b822eb13c37.png",
+			"rect": [
+				4276.2353515625,
+				723.823547363281,
+				75.2941131591797,
+				82.3529357910156
+			],
+			"scale": 0.85
 		},
 		"175fff9b25d0fcc8f882": {
 			"alpha": "straight",
@@ -364,13 +222,13 @@
 			"sha256": "051c47c79ec54dcea1e94e844a1819e831e94dc9d2ffb5e93db8c33f7bb11db0",
 			"source_png_sha256": "2fe25b9b4674b1180176b4e03b806edf02750c8259605b95c5dae0ff671ddd89"
 		},
-		"19b1d0cd0c8f4a7a9b86": {
-			"file": "19b1d0cd0c8f4a7a9b86.png",
+		"19b8e75d1df8d78084a9": {
+			"file": "19b8e75d1df8d78084a9.png",
 			"rect": [
-				1869.7646484375,
-				1344.70581054688,
-				130.588226318359,
-				130.588226318359
+				2093.88232421875,
+				73.8235244750977,
+				1580.0,
+				488.235290527344
 			],
 			"scale": 0.85
 		},
@@ -384,117 +242,33 @@
 			],
 			"scale": 1.0
 		},
-		"1a1eab06264f648e3556": {
-			"file": "1a1eab06264f648e3556.png",
+		"2265d79a7ed9d6342c4e": {
+			"file": "2265d79a7ed9d6342c4e.png",
 			"rect": [
-				4786.2353515625,
-				1631.47058105469,
+				3946.2353515625,
+				1601.47058105469,
 				429.411743164062,
 				349.411743164062
 			],
 			"scale": 0.85
 		},
-		"1a79f49b8aa472c9ef7d": {
-			"file": "1a79f49b8aa472c9ef7d.png",
+		"26c69e6bd42d8f559d0b": {
+			"file": "26c69e6bd42d8f559d0b.png",
 			"rect": [
-				5799.17626953125,
-				2367.35302734375,
-				38.8235282897949,
-				163.529403686523
+				726.235290527344,
+				2773.94116210938,
+				55.294116973877,
+				65.8823547363281
 			],
 			"scale": 0.85
 		},
-		"1e1ac7d38e4024c81e08": {
-			"alpha": "straight",
-			"file": "../town_details/flower_display_120x44.webp",
-			"footprint": [
-				120.0,
-				44.0
-			],
-			"lossless_roundtrip_verified": true,
+		"33a74cba2b4a7c1d5c94": {
+			"file": "33a74cba2b4a7c1d5c94.png",
 			"rect": [
-				4306.0,
-				1026.0,
-				161.0,
-				140.0
-			],
-			"scale": 2.0,
-			"sha256": "6cb23619cba71298bde0e5b338ad2752122e79d86b03ce19dbad784b782b1050",
-			"source_png_sha256": "81671fafd8639890473cb817f0be01275cf015a6398a178816e7af7635c70ddc"
-		},
-		"1e284e85cd11b2ff1152": {
-			"file": "1e284e85cd11b2ff1152.png",
-			"rect": [
-				2745.2353515625,
-				1188.64709472656,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
-		},
-		"1fe7cda292311fd09f75": {
-			"alpha": "straight",
-			"file": "../town_details/cinema_display_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				4306.0,
-				1892.0,
-				151.0,
-				150.0
-			],
-			"scale": 2.0,
-			"sha256": "307f820d47f4a6e4985b2546b0ac05c9755a6356f30ee8d9ee2dd066da92c831",
-			"source_png_sha256": "acacb04256a2be1cd1927537a2a1660d1c961aa0ed9da9cddbf5e4a264719d68"
-		},
-		"234d5eb71b4decd86f12": {
-			"file": "234d5eb71b4decd86f12.png",
-			"rect": [
-				2196.2353515625,
-				3058.529296875,
-				429.411743164062,
-				322.352935791016
-			],
-			"scale": 0.85
-		},
-		"2a2d14e55f260594c781": {
-			"file": "2a2d14e55f260594c781.png",
-			"rect": [
-				3096.2353515625,
-				1901.47058105469,
-				168.235290527344,
-				122.352935791016
-			],
-			"scale": 0.85
-		},
-		"2e8cf8fb8beef000ac6b": {
-			"alpha": "straight",
-			"file": "../town_details/school_display_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				8368.0,
-				877.0,
-				138.0,
-				155.0
-			],
-			"scale": 2.0,
-			"sha256": "66232ad582f0cd33c96033ad4085f47268b8e3a817b2646ace7bf7fc2c212352",
-			"source_png_sha256": "94d47fbf6db1da9ec1a4084a8973daf40eb12bc682d912d9ff6a92760bf83f6a"
-		},
-		"30686e26fea42c199737": {
-			"file": "30686e26fea42c199737.png",
-			"rect": [
-				5115.2353515625,
-				1980.64709472656,
-				35.294116973877,
-				38.8235282897949
+				2726.2353515625,
+				1828.52941894531,
+				192.941177368164,
+				57.6470565795898
 			],
 			"scale": 0.85
 		},
@@ -508,153 +282,103 @@
 			],
 			"scale": 1.0
 		},
-		"39ee287970945a01e539": {
-			"file": "39ee287970945a01e539.png",
+		"37012a4fa3fd8a4ffcca": {
+			"file": "37012a4fa3fd8a4ffcca.png",
 			"rect": [
-				1496.2353515625,
-				2403.94116210938,
-				55.294116973877,
-				65.8823547363281
+				885.235290527344,
+				2770.64697265625,
+				35.294116973877,
+				38.8235282897949
 			],
 			"scale": 0.85
 		},
-		"3f3202190af4808ef153": {
-			"file": "3f3202190af4808ef153.png",
+		"3afb544eb0ebce37957f": {
+			"file": "3afb544eb0ebce37957f.png",
 			"rect": [
-				5094.2353515625,
-				2004.52941894531,
-				77.6470565795898,
-				76.470588684082
-			],
-			"scale": 0.85
-		},
-		"43a401dc3dfea95119ab": {
-			"alpha": "straight",
-			"file": "../town_details/bicycle_126x42.webp",
-			"footprint": [
-				126.0,
-				42.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				403.0,
-				2346.0,
-				172.0,
-				103.0
-			],
-			"scale": 2.0,
-			"sha256": "adf56d2d04824ac1ef935fbd8f8414f862ecd1e4f9f45f1d982b3f5a67d25d50",
-			"source_png_sha256": "54c04413a2048627a90702b19c0e8c2f785f321a03ebb6030f8cd82d9131f086"
-		},
-		"457d5bbd7f2ee7b8d7df": {
-			"file": "457d5bbd7f2ee7b8d7df.png",
-			"rect": [
-				3376.2353515625,
-				1763.82348632812,
-				75.2941131591797,
-				82.3529357910156
-			],
-			"scale": 0.85
-		},
-		"466cf3886c44c36d7617": {
-			"file": "466cf3886c44c36d7617.png",
-			"rect": [
-				5276.2353515625,
-				767.941162109375,
+				3946.2353515625,
+				1108.52941894531,
 				429.411743164062,
-				332.941162109375
+				322.352935791016
 			],
 			"scale": 0.85
 		},
-		"468036bc03209c4f2ae6": {
-			"alpha": "straight",
-			"file": "../town_details/hotel_luggage_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
+		"3ce66c68b5840c3bfa18": {
+			"file": "3ce66c68b5840c3bfa18.png",
 			"rect": [
-				5286.0,
-				2346.0,
-				151.0,
-				164.0
-			],
-			"scale": 2.0,
-			"sha256": "b175c79e8ddd02e7c855abbfe6d23ae6d3b775d189286c7beae1d8ee117a1d2a",
-			"source_png_sha256": "dec7a9683bf06dc43a6946a1fa2d38ae554ae8afe822b10664a7b91d212b174c"
-		},
-		"476e51d416bee2922761": {
-			"alpha": "straight",
-			"file": "../town_details/optician_sign_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				1176.0,
-				1885.0,
-				151.0,
-				147.0
-			],
-			"scale": 2.0,
-			"sha256": "f18b527b4cee53e204baf71c243e166905f6dd9aa123686b422de7cb838902b2",
-			"source_png_sha256": "3be1c982955fd5b88ba1a931d343c64cb59ba3eeea46fce0dbde111eecba503e"
-		},
-		"4ba7eda26d025b82b59f": {
-			"alpha": "straight",
-			"file": "../town_details/pharmacy_sign_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				3186.0,
-				539.0,
-				151.0,
-				153.0
-			],
-			"scale": 2.0,
-			"sha256": "f52966bf2920fb6d01925f36a4cd9c43996c94ec293f359d84652f3517ce684a",
-			"source_png_sha256": "4c054737d6c0bb62e0d44998a3d9031889d71ebf88ccbf52ee491b05c369b626"
-		},
-		"502c3602bde229707d30": {
-			"file": "502c3602bde229707d30.png",
-			"rect": [
-				6916.2353515625,
-				963.529418945312,
-				192.941177368164,
-				49.4117622375488
+				1126.2353515625,
+				2446.17651367188,
+				583.529418945312,
+				324.705871582031
 			],
 			"scale": 0.85
 		},
-		"5307aa4cdd8c18c9cefc": {
-			"alpha": "straight",
-			"file": "../town_details/art_display_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
+		"3f9effe335eb67683072": {
+			"file": "3f9effe335eb67683072.png",
 			"rect": [
-				5293.0,
-				1897.0,
-				136.0,
-				129.0
+				3409.17651367188,
+				1947.35290527344,
+				38.8235282897949,
+				163.529403686523
 			],
-			"scale": 2.0,
-			"sha256": "f1f218ea7e1591a361c83184b5ea2b76d3b42831fd76af154b1a312b46f5c239",
-			"source_png_sha256": "778edf6bf52d1539b9cb934db7b72d46fa9f69fdd9b80800efd858bfa82bcb3a"
+			"scale": 0.85
 		},
-		"53372f3273de5d5f4c81": {
-			"file": "53372f3273de5d5f4c81.png",
+		"45dc26ca86f924103285": {
+			"file": "45dc26ca86f924103285.png",
 			"rect": [
-				2724.2353515625,
-				1132.52941894531,
-				77.6470565795898,
-				76.470588684082
+				3816.2353515625,
+				148.529418945312,
+				583.529418945312,
+				382.352935791016
+			],
+			"scale": 0.85
+		},
+		"4707e545b9329e4faa5a": {
+			"file": "4707e545b9329e4faa5a.png",
+			"rect": [
+				1834.7646484375,
+				884.705871582031,
+				130.588226318359,
+				130.588226318359
+			],
+			"scale": 0.85
+		},
+		"4ab02bf650c9bfb5d82f": {
+			"file": "4ab02bf650c9bfb5d82f.png",
+			"rect": [
+				2776.2353515625,
+				1431.47058105469,
+				168.235290527344,
+				122.352935791016
+			],
+			"scale": 0.85
+		},
+		"4fdd483b616d674f18e4": {
+			"file": "4fdd483b616d674f18e4.png",
+			"rect": [
+				4389.17626953125,
+				2727.35302734375,
+				38.8235282897949,
+				163.529403686523
+			],
+			"scale": 0.85
+		},
+		"52896e836a7a970d1533": {
+			"file": "52896e836a7a970d1533.png",
+			"rect": [
+				3776.2353515625,
+				2446.17651367188,
+				583.529418945312,
+				324.705871582031
+			],
+			"scale": 0.85
+		},
+		"53309f4fdfa562ab393c": {
+			"file": "53309f4fdfa562ab393c.png",
+			"rect": [
+				1615.2353515625,
+				2850.64697265625,
+				35.294116973877,
+				38.8235282897949
 			],
 			"scale": 0.85
 		},
@@ -675,44 +399,6 @@
 			"scale": 1.0,
 			"sha256": "7c0224289ce991345e8e194007bbaf7971e2435ffb9ca3e5f06921c26cea1bfd",
 			"source_png_sha256": "42eb001372422d9bfdfb24e4ae3918dbb09096f29b7ffb98f5dc1c4d60dab600"
-		},
-		"546de028fbdebeaa1dee": {
-			"file": "546de028fbdebeaa1dee.png",
-			"rect": [
-				4219.17626953125,
-				1037.35290527344,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
-		},
-		"5962cacba6caf0129993": {
-			"alpha": "straight",
-			"file": "../town_details/restaurant_service_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				5286.0,
-				3294.0,
-				151.0,
-				143.0
-			],
-			"scale": 2.0,
-			"sha256": "2b1905d1dc93fdc5cb8b3d1814a3ce65b440b9d1e8036c0594d25d1f0cf79f69",
-			"source_png_sha256": "a01319a1ba902ace5e68229e35cac6e29053bcff5917bba9cce01249cc0d473e"
-		},
-		"59c46b7730b1788229af": {
-			"file": "59c46b7730b1788229af.png",
-			"rect": [
-				1225.2353515625,
-				2488.64697265625,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
 		},
 		"5a7eff334a505b4f8b1b": {
 			"alpha": "straight",
@@ -750,33 +436,53 @@
 			"sha256": "68c8608e73dbb1d2f8dc21d333f9ec11e53e6127177accc86ab65ed51091d77d",
 			"source_png_sha256": "681dbf5d25ffbd99698fe58fad1091d31d3f5bcbc59513a6ad84769ef5a7848c"
 		},
-		"5b5368d44c7abcaa157b": {
-			"file": "5b5368d44c7abcaa157b.png",
+		"5bd19856ccfafee377e5": {
+			"file": "5bd19856ccfafee377e5.png",
 			"rect": [
-				3015.2353515625,
-				1100.64709472656,
+				885.235290527344,
+				2850.64697265625,
 				35.294116973877,
 				38.8235282897949
 			],
 			"scale": 0.85
 		},
-		"5ca9df4cef0d9ad2169c": {
+		"5c05b08a94ea38e37d59": {
+			"file": "5c05b08a94ea38e37d59.png",
+			"rect": [
+				3456.2353515625,
+				1608.52941894531,
+				429.411743164062,
+				342.352935791016
+			],
+			"scale": 0.85
+		},
+		"5c3586c2cf84028ffc85": {
+			"file": "5c3586c2cf84028ffc85.png",
+			"rect": [
+				3456.2353515625,
+				1081.47058105469,
+				429.411743164062,
+				349.411743164062
+			],
+			"scale": 0.85
+		},
+		"5da5129097bb46ab8665": {
 			"alpha": "straight",
-			"file": "../town_details/tool_cart_110x36.webp",
+			"file": "../town_details/media_kiosk_76x34.webp",
 			"footprint": [
-				110.0,
-				36.0
+				76.0,
+				34.0
 			],
 			"lossless_roundtrip_verified": true,
 			"rect": [
-				4306.0,
-				2361.0,
-				151.0,
-				146.0
+				3056.0,
+				2655.0,
+				116.0,
+				175.0
 			],
 			"scale": 2.0,
-			"sha256": "66248618e5baaa5055884f76a0e4b083889a42410dc0d6283420b8d12250b0e9",
-			"source_png_sha256": "3f9a529afd0771ebb41941a1f69d4359ecd1351211b7581e72bae7e2c955eef2"
+			"sha256": "e20919b9a2ee1e8a9270e6d21833cb4772eb20db4bed67a09c4c448203a6fd5b",
+			"source_png_sha256": "9ac86c7252e6e6f93f5362bd4a27a1e830c7ac49781bcbebbe6f73ec7a58890e"
 		},
 		"5e52dbb3663f83c0b153": {
 			"alpha": "straight",
@@ -796,85 +502,93 @@
 			"sha256": "66232ad582f0cd33c96033ad4085f47268b8e3a817b2646ace7bf7fc2c212352",
 			"source_png_sha256": "94d47fbf6db1da9ec1a4084a8973daf40eb12bc682d912d9ff6a92760bf83f6a"
 		},
-		"6343d40612574f534be6": {
-			"file": "6343d40612574f534be6.png",
+		"608e1bee5670cc97a3df": {
+			"file": "608e1bee5670cc97a3df.png",
 			"rect": [
-				8270.05859375,
-				1063.64709472656,
+				2186.2353515625,
+				1263.82348632812,
+				75.2941131591797,
+				82.3529357910156
+			],
+			"scale": 0.85
+		},
+		"675c303b12c9f4d98738": {
+			"file": "675c303b12c9f4d98738.png",
+			"rect": [
+				3290.05883789062,
+				603.647033691406,
 				224.705871582031,
 				168.235290527344
 			],
 			"scale": 0.85
 		},
-		"64cfe984bc2c33a25f01": {
-			"file": "64cfe984bc2c33a25f01.png",
+		"6a472c8f2b1090eafc98": {
+			"file": "6a472c8f2b1090eafc98.png",
 			"rect": [
-				1166.2353515625,
-				1631.47058105469,
-				583.529418945312,
-				340.0
+				2136.2353515625,
+				560.529418945312,
+				177.647048950195,
+				49.4117622375488
 			],
 			"scale": 0.85
 		},
-		"654d8505bfc3ee5d1c41": {
-			"file": "654d8505bfc3ee5d1c41.png",
+		"6a5fcfd8413da62065e8": {
+			"file": "6a5fcfd8413da62065e8.png",
 			"rect": [
-				5314.2353515625,
-				3412.529296875,
-				77.6470565795898,
-				76.470588684082
+				1947.41174316406,
+				2643.82348632812,
+				74.1176452636719,
+				82.3529357910156
 			],
 			"scale": 0.85
 		},
-		"66abb5a95ff01758a0d8": {
-			"file": "66abb5a95ff01758a0d8.png",
-			"rect": [
-				396.235290527344,
-				2088.529296875,
-				583.529418945312,
-				312.941162109375
-			],
-			"scale": 0.85
-		},
-		"6a16cb10e99f03437b69": {
-			"file": "6a16cb10e99f03437b69.png",
-			"rect": [
-				396.235290527344,
-				3058.529296875,
-				583.529418945312,
-				322.352935791016
-			],
-			"scale": 0.85
-		},
-		"6ba667667c98a4199d08": {
-			"file": "6ba667667c98a4199d08.png",
-			"rect": [
-				6276.2353515625,
-				488.529418945312,
-				583.529418945312,
-				382.352935791016
-			],
-			"scale": 0.85
-		},
-		"6dd55e973689b0810845": {
+		"6ccc55dae9f9284f32c1": {
 			"alpha": "straight",
-			"file": "../town_details/bread_stall_110x36.webp",
+			"file": "../town_details/restaurant_service_110x36.webp",
 			"footprint": [
 				110.0,
 				36.0
 			],
 			"lossless_roundtrip_verified": true,
 			"rect": [
-				2206.0,
-				548.0,
+				522.0,
+				2684.0,
 				151.0,
-				139.0
+				143.0
 			],
 			"scale": 2.0,
-			"sha256": "b746a597d5508840161acd6f8f04e7b940e160e5c34d89a09e29047c5aea0f32",
-			"source_png_sha256": "7b0af28391d350e1cd77247ae153cecf0099d69b5cb49e207efc564b595bb8ce"
+			"sha256": "2b1905d1dc93fdc5cb8b3d1814a3ce65b440b9d1e8036c0594d25d1f0cf79f69",
+			"source_png_sha256": "a01319a1ba902ace5e68229e35cac6e29053bcff5917bba9cce01249cc0d473e"
 		},
-		"6e291dbedb112b67d408": {
+		"79169ad40e78cb1f20ca": {
+			"alpha": "straight",
+			"file": "../town_details/flower_display_120x44.webp",
+			"footprint": [
+				120.0,
+				44.0
+			],
+			"lossless_roundtrip_verified": true,
+			"rect": [
+				3956.0,
+				1876.0,
+				161.0,
+				140.0
+			],
+			"scale": 2.0,
+			"sha256": "6cb23619cba71298bde0e5b338ad2752122e79d86b03ce19dbad784b782b1050",
+			"source_png_sha256": "81671fafd8639890473cb817f0be01275cf015a6398a178816e7af7635c70ddc"
+		},
+		"7cfc3d8b56aa893400ca": {
+			"file": "7cfc3d8b56aa893400ca.png",
+			"rect": [
+				3214.7646484375,
+				2194.70581054688,
+				130.588226318359,
+				130.588226318359
+			],
+			"scale": 0.85
+		},
+		"7d6e7513587ed643236a": {
 			"alpha": "straight",
 			"file": "../town_details/cyber_terminal_110x36.webp",
 			"footprint": [
@@ -883,8 +597,8 @@
 			],
 			"lossless_roundtrip_verified": true,
 			"rect": [
-				3192.0,
-				1007.0,
+				3472.0,
+				1337.0,
 				138.0,
 				155.0
 			],
@@ -892,205 +606,51 @@
 			"sha256": "7778d76fa4acd3d3eedf8068104078a5505b20f324188adccb5bcc1a98925194",
 			"source_png_sha256": "47b42de89febe4e7cfd7f15f26a0b6a2c8580effe5fb9cc9ac5e4318dcbe7c91"
 		},
-		"70a8f70e05b20a4b2a68": {
-			"file": "70a8f70e05b20a4b2a68.png",
+		"7e7ee0889bf082c9b6e7": {
+			"file": "7e7ee0889bf082c9b6e7.png",
 			"rect": [
-				3176.2353515625,
-				308.529418945312,
-				429.411743164062,
-				322.352935791016
-			],
-			"scale": 0.85
-		},
-		"713b4142b0a2d91f5b5f": {
-			"file": "713b4142b0a2d91f5b5f.png",
-			"rect": [
-				2196.2353515625,
-				3471.470703125,
-				429.411743164062,
-				349.411743164062
-			],
-			"scale": 0.85
-		},
-		"725c8ee57961e62d1b93": {
-			"alpha": "straight",
-			"file": "../town_details/association_board_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				4796.0,
-				2362.0,
-				151.0,
-				150.0
-			],
-			"scale": 2.0,
-			"sha256": "fb37f0a21a6efae4c03224bf49a1602364ba3ae763ee3c55f4977561af5a9911",
-			"source_png_sha256": "cd307291506a46b8b9dcc1cdaa6fb0914e343daf2dd7bc51459688877bbd7269"
-		},
-		"726662679e1434e5c23b": {
-			"alpha": "straight",
-			"file": "../town_details/music_display_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				3211.0,
-				3732.0,
-				101.0,
-				150.0
-			],
-			"scale": 2.0,
-			"sha256": "7919711d89294db1213ed823ea7a4d9b3ca203d0d99cbf781ef8a7ed89b3e2ce",
-			"source_png_sha256": "10415a4e3533a3f1320894c499d24b991011951f2dde0c8b8e5f3bad994f3aa1"
-		},
-		"73c1da4d35283b82e8a9": {
-			"file": "73c1da4d35283b82e8a9.png",
-			"rect": [
-				2255.2353515625,
-				3908.64697265625,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
-		},
-		"73df8ceaf67f756223e2": {
-			"file": "73df8ceaf67f756223e2.png",
-			"rect": [
-				2516.2353515625,
-				1868.52941894531,
-				192.941177368164,
-				57.6470565795898
-			],
-			"scale": 0.85
-		},
-		"740daba7143c848c1e2a": {
-			"file": "740daba7143c848c1e2a.png",
-			"rect": [
-				1166.2353515625,
-				2068.529296875,
-				583.529418945312,
-				332.941162109375
-			],
-			"scale": 0.85
-		},
-		"76467c17241826b27ca8": {
-			"file": "76467c17241826b27ca8.png",
-			"rect": [
-				4296.2353515625,
-				288.529418945312,
-				429.411743164062,
-				342.352935791016
-			],
-			"scale": 0.85
-		},
-		"76b7db2c92d31e023677": {
-			"alpha": "straight",
-			"file": "../town_details/bank_terminal_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				4802.0,
-				3727.0,
-				138.0,
-				155.0
-			],
-			"scale": 2.0,
-			"sha256": "682ab8a586752e62a0b8ae5021e8e7713efb59821d0bbcf30b74a6b5f1696434",
-			"source_png_sha256": "ec53efac42dd3ff7ddcfffd14dd2954179f6ab0a2a2ee4fa2a3fa90141b51299"
-		},
-		"777e9cf96ea8fa04aec8": {
-			"file": "777e9cf96ea8fa04aec8.png",
-			"rect": [
-				5276.2353515625,
-				3058.529296875,
-				435.294097900391,
-				322.352935791016
-			],
-			"scale": 0.85
-		},
-		"7973d6cbe7f301015371": {
-			"file": "7973d6cbe7f301015371.png",
-			"rect": [
-				2376.2353515625,
-				2283.82348632812,
-				75.2941131591797,
-				82.3529357910156
-			],
-			"scale": 0.85
-		},
-		"7bc796a101bdb16d4d85": {
-			"file": "7bc796a101bdb16d4d85.png",
-			"rect": [
-				4856.2353515625,
-				893.823547363281,
-				75.2941131591797,
-				82.3529357910156
-			],
-			"scale": 0.85
-		},
-		"7ea34fd1bbac6a3c7ee7": {
-			"file": "7ea34fd1bbac6a3c7ee7.png",
-			"rect": [
-				2139.17651367188,
-				1037.35290527344,
+				4389.17626953125,
+				1947.35290527344,
 				38.8235282897949,
 				163.529403686523
 			],
 			"scale": 0.85
 		},
-		"7f644af1bfc669fbc9cc": {
-			"file": "7f644af1bfc669fbc9cc.png",
-			"rect": [
-				5526.2353515625,
-				3383.94116210938,
-				55.294116973877,
-				65.8823547363281
-			],
-			"scale": 0.85
-		},
-		"80916c7f3a5dc105d6d2": {
+		"8024c0178172804fbc15": {
 			"alpha": "straight",
-			"file": "../town_details/produce_stall_110x36.webp",
+			"file": "../town_details/post_envelope_120x38.webp",
 			"footprint": [
-				110.0,
-				36.0
+				120.0,
+				38.0
 			],
 			"lossless_roundtrip_verified": true,
 			"rect": [
-				2696.0,
-				550.0,
-				151.0,
-				137.0
+				3466.0,
+				1840.0,
+				161.0,
+				174.0
 			],
 			"scale": 2.0,
-			"sha256": "c315ae796f5f72b280fbad5167b9dd23dfb8d81a64ce5191030ed56f01eceddb",
-			"source_png_sha256": "54714d22bb5490d92a9f3826dd39fc249a04492e29c5fa7406db66ae9720a872"
+			"sha256": "7bb1c391ffd9e41b8df6d2aeae68eb65810054b0d58a146c39538fbf4317669f",
+			"source_png_sha256": "a45dbe4126f2e99f79df383da26f35160476a9f656cc9816a5c308dc3a8808a1"
 		},
-		"83d6cb05b4fb9a73b8eb": {
-			"file": "83d6cb05b4fb9a73b8eb.png",
+		"850735b372b641a38abf": {
+			"file": "850735b372b641a38abf.png",
 			"rect": [
-				4786.2353515625,
-				3031.470703125,
-				429.411743164062,
-				349.411743164062
+				2146.2353515625,
+				648.529418945312,
+				152.941177368164,
+				102.352935791016
 			],
 			"scale": 0.85
 		},
-		"880b9488ddf64c7227cc": {
-			"file": "880b9488ddf64c7227cc.png",
+		"85328a92aa94be61651b": {
+			"file": "85328a92aa94be61651b.png",
 			"rect": [
-				1166.2353515625,
-				3471.470703125,
-				583.529418945312,
-				349.411743164062
+				3886.2353515625,
+				2248.529296875,
+				192.941177368164,
+				57.6470565795898
 			],
 			"scale": 0.85
 		},
@@ -1103,24 +663,6 @@
 				318.0
 			],
 			"scale": 1.0
-		},
-		"8c852e2354a3ac533a77": {
-			"alpha": "straight",
-			"file": "../town_details/health_sign_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				406.0,
-				1879.0,
-				151.0,
-				153.0
-			],
-			"scale": 2.0,
-			"sha256": "80e21b6327d6393237a5f2aef5b54df384176fef51720d0795b457590954400e",
-			"source_png_sha256": "30e8b8a9368ad648ef2c62e772e82ee7a1f7edb762f9219f9eddcdd5bdfc6038"
 		},
 		"8f932cb878b0cada9b6a": {
 			"alpha": "straight",
@@ -1140,53 +682,25 @@
 			"sha256": "2e68e2559e4642427845568bdbb51e759475629069c68b8f22be17ec946d0132",
 			"source_png_sha256": "8e869c38bec5e2609156db056d8d0c31fa671a0b0e982803231b708f051f3d42"
 		},
-		"921d485876aa0ffdc7cb": {
-			"file": "921d485876aa0ffdc7cb.png",
+		"9035695e63f65ab40cc5": {
+			"file": "9035695e63f65ab40cc5.png",
 			"rect": [
-				3376.2353515625,
-				2283.82348632812,
-				75.2941131591797,
-				82.3529357910156
+				3409.17651367188,
+				2727.35302734375,
+				38.8235282897949,
+				163.529403686523
 			],
 			"scale": 0.85
 		},
-		"92c0772f6893069ef88c": {
-			"file": "92c0772f6893069ef88c.png",
+		"9236dec3c1e517d46d44": {
+			"file": "9236dec3c1e517d46d44.png",
 			"rect": [
-				4296.2353515625,
-				3487.94116210938,
-				429.411743164062,
-				332.941162109375
+				434.235290527344,
+				2802.529296875,
+				77.6470565795898,
+				76.470588684082
 			],
 			"scale": 0.85
-		},
-		"93ac4f5cd2ee391dd0d1": {
-			"file": "93ac4f5cd2ee391dd0d1.png",
-			"rect": [
-				5546.2353515625,
-				683.529418945312,
-				112.94116973877,
-				57.6470565795898
-			],
-			"scale": 0.85
-		},
-		"943f06bcd595923c547b": {
-			"alpha": "straight",
-			"file": "../town_details/laundry_display_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				3199.0,
-				3304.0,
-				124.0,
-				138.0
-			],
-			"scale": 2.0,
-			"sha256": "8e25809909ac4bd2635130d6ac3656a3a330f3656500335f619176a98d522996",
-			"source_png_sha256": "c60c3ba38f902a28c8b3dd4cdf823aef72d0a6f1f58f9a4d9ac392acf0824743"
 		},
 		"94a53277c465f2c223c0": {
 			"alpha": "straight",
@@ -1206,16 +720,6 @@
 			"sha256": "8727b5243a9c3e1c34ed04aa7f97d12d5c53f40cc04a5bcfd755a806c029c575",
 			"source_png_sha256": "cde1ce7cbcb75faccc5cbcd1d8c226209fdd108853eebfef65affb6387f85d61"
 		},
-		"956d1c65438db92657b1": {
-			"file": "956d1c65438db92657b1.png",
-			"rect": [
-				3944.7646484375,
-				2694.70581054688,
-				130.588226318359,
-				130.588226318359
-			],
-			"scale": 0.85
-		},
 		"95a2f7f2356ad6d3e819": {
 			"alpha": "straight",
 			"file": "../school_realism/network_console_420x160.webp",
@@ -1233,26 +737,6 @@
 			"scale": 1.0,
 			"sha256": "edb536fe7c0bcd5e1627e30c92e897d3d0b08d8b45ad1d9863996610683581b6",
 			"source_png_sha256": "08c8f3bdfa75f0cf3699411eedcf1362611b382e9912b91620c8f447b1019d5c"
-		},
-		"9749711a45740c402d22": {
-			"file": "9749711a45740c402d22.png",
-			"rect": [
-				2504.2353515625,
-				3844.529296875,
-				77.6470565795898,
-				76.470588684082
-			],
-			"scale": 0.85
-		},
-		"984f4a36684832437eb8": {
-			"file": "984f4a36684832437eb8.png",
-			"rect": [
-				4219.17626953125,
-				2367.35302734375,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
 		},
 		"9a6fc82f79fd9e9362a1": {
 			"file": "9a6fc82f79fd9e9362a1.png",
@@ -1282,16 +766,6 @@
 			"sha256": "c07c029adb2b48ab1509a2aa509cb9c297174a17a5bec9b0b233f521077b54f6",
 			"source_png_sha256": "ff23811bccf34d2782dec25ad9814660d515550d5b289823eadea5451370dd8b"
 		},
-		"9dfeb5aaba706219b7f2": {
-			"file": "9dfeb5aaba706219b7f2.png",
-			"rect": [
-				7616.2353515625,
-				1058.52941894531,
-				432.941162109375,
-				112.94116973877
-			],
-			"scale": 0.85
-		},
 		"9f742058fabd3cebda75": {
 			"alpha": "straight",
 			"file": "../school_realism/meeting_table_420x160.webp",
@@ -1309,42 +783,6 @@
 			"scale": 1.0,
 			"sha256": "7f54aad4b1786b8dfe773c25a10bd703df00261f6b1bba9f60d9d8d071437940",
 			"source_png_sha256": "27bbbc4263c93139869cedbb90fabad1aa5a09ef23a15e99fc65058b14e6d359"
-		},
-		"a1e6bdba7d5ef02edd6e": {
-			"alpha": "straight",
-			"file": "../town_details/residence_planter_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				4306.0,
-				3741.0,
-				151.0,
-				141.0
-			],
-			"scale": 2.0,
-			"sha256": "8e6a97e22b581f47d311a7ad602ccde81d91fa589fc10c2712de0daf03ffede9",
-			"source_png_sha256": "0fbabcd999d61090913005eda87021834a3d573b6d7983974417652f0b391316"
-		},
-		"a2707ed1eb739642afb5": {
-			"alpha": "straight",
-			"file": "../town_details/stationery_display_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				2206.0,
-				3293.0,
-				151.0,
-				144.0
-			],
-			"scale": 2.0,
-			"sha256": "1f0a59b927e560cf37080196713cdca54bf49941ce4019bd63bc7ab543064768",
-			"source_png_sha256": "19370aab43703dbd94e80080cd4b2fc016eecd36349dcc3f3e907fda28f3f87c"
 		},
 		"a452a5ad76ba1829b04b": {
 			"alpha": "straight",
@@ -1364,197 +802,145 @@
 			"sha256": "248e591976a968e1af254c7d4cc140b9ceb66f91623de6376e09ae3734851c57",
 			"source_png_sha256": "6321a4f255e588e4e8ca549d662e0e4256167cf4090b45873fc60a7cf21d7153"
 		},
-		"a466d6ed03754a387ca9": {
+		"a817e0b069db79deaa47": {
+			"file": "a817e0b069db79deaa47.png",
+			"rect": [
+				4256.2353515625,
+				2213.82348632812,
+				75.2941131591797,
+				82.3529357910156
+			],
+			"scale": 0.85
+		},
+		"a8465c90a45f32dc9dca": {
+			"file": "a8465c90a45f32dc9dca.png",
+			"rect": [
+				4389.17626953125,
+				1307.35290527344,
+				38.8235282897949,
+				163.529403686523
+			],
+			"scale": 0.85
+		},
+		"a8da08d6339908cd1663": {
+			"file": "a8da08d6339908cd1663.png",
+			"rect": [
+				2977.41186523438,
+				1833.82348632812,
+				74.1176452636719,
+				82.3529357910156
+			],
+			"scale": 0.85
+		},
+		"aa6654765c43824c3389": {
 			"alpha": "straight",
-			"file": "../town_details/bar_barrel_110x36.webp",
+			"file": "../town_details/bread_stall_110x36.webp",
 			"footprint": [
 				110.0,
 				36.0
 			],
 			"lossless_roundtrip_verified": true,
 			"rect": [
-				1176.0,
-				2304.0,
+				406.0,
+				1698.0,
 				151.0,
-				153.0
+				139.0
 			],
 			"scale": 2.0,
-			"sha256": "cd8016e8dfe7cccf2b2b3b5a8a1c8d756bc67002b367a1a590500c8c60bb6222",
-			"source_png_sha256": "75cef1643b31c9adb1c350b7908d744a919bb6c4a3d2e6c250252fda1fd8348e"
+			"sha256": "b746a597d5508840161acd6f8f04e7b940e160e5c34d89a09e29047c5aea0f32",
+			"source_png_sha256": "7b0af28391d350e1cd77247ae153cecf0099d69b5cb49e207efc564b595bb8ce"
 		},
-		"a4af37c528dd4b5dd38b": {
-			"file": "a4af37c528dd4b5dd38b.png",
+		"afeed968afb2355b0aa2": {
+			"file": "afeed968afb2355b0aa2.png",
 			"rect": [
-				2686.2353515625,
-				3478.529296875,
-				429.411743164062,
-				342.352935791016
-			],
-			"scale": 0.85
-		},
-		"a6a9a6b220940fbbdaa3": {
-			"file": "a6a9a6b220940fbbdaa3.png",
-			"rect": [
-				2994.2353515625,
-				1124.52941894531,
-				77.6470565795898,
-				76.470588684082
-			],
-			"scale": 0.85
-		},
-		"a7eb6e967bc5ce229967": {
-			"file": "a7eb6e967bc5ce229967.png",
-			"rect": [
-				2234.2353515625,
-				3852.529296875,
-				77.6470565795898,
-				76.470588684082
-			],
-			"scale": 0.85
-		},
-		"a80f9db7e1ca1b56c136": {
-			"file": "a80f9db7e1ca1b56c136.png",
-			"rect": [
-				396.235290527344,
-				1638.52941894531,
-				583.529418945312,
-				332.941162109375
-			],
-			"scale": 0.85
-		},
-		"a98287c2e10b2d189b78": {
-			"file": "a98287c2e10b2d189b78.png",
-			"rect": [
-				5115.2353515625,
-				2060.64697265625,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
-		},
-		"ac8004b73b74789e3fb6": {
-			"file": "ac8004b73b74789e3fb6.png",
-			"rect": [
-				4296.2353515625,
-				751.470581054688,
-				429.411743164062,
-				349.411743164062
-			],
-			"scale": 0.85
-		},
-		"ae140b4dbd70c995de5a": {
-			"file": "ae140b4dbd70c995de5a.png",
-			"rect": [
-				3789.17651367188,
-				2367.35302734375,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
-		},
-		"af4c918c799233cffada": {
-			"file": "af4c918c799233cffada.png",
-			"rect": [
-				4786.2353515625,
-				297.941162109375,
-				435.294097900391,
-				332.941162109375
-			],
-			"scale": 0.85
-		},
-		"afadac9251a044cab6c3": {
-			"file": "afadac9251a044cab6c3.png",
-			"rect": [
-				5276.2353515625,
-				306.176452636719,
-				429.411743164062,
-				324.705871582031
-			],
-			"scale": 0.85
-		},
-		"b250e6292633d70437d0": {
-			"alpha": "straight",
-			"file": "../town_details/butcher_stall_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				5286.0,
-				3729.0,
-				151.0,
-				148.0
-			],
-			"scale": 2.0,
-			"sha256": "f67fbcc42187d0079556aef294bf6765f0d5ea33d99c0c73f05233b5034f937f",
-			"source_png_sha256": "2408e2303dd5d9a7bc7d300f6492dad9513ccaa02f822f90acc417f9ae189b64"
-		},
-		"b97b7019f4e4d4d29b23": {
-			"file": "b97b7019f4e4d4d29b23.png",
-			"rect": [
-				4219.17626953125,
-				3667.35302734375,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
-		},
-		"baf347231e70d28abeb8": {
-			"file": "baf347231e70d28abeb8.png",
-			"rect": [
-				5605.2353515625,
-				3380.64697265625,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
-		},
-		"bb9673251e2c6dbb138b": {
-			"file": "bb9673251e2c6dbb138b.png",
-			"rect": [
-				3156.2353515625,
-				2268.529296875,
+				4026.2353515625,
+				758.529418945312,
 				192.941177368164,
 				57.6470565795898
 			],
 			"scale": 0.85
 		},
-		"bb96b2a91b182047362a": {
-			"file": "bb96b2a91b182047362a.png",
-			"rect": [
-				3789.17651367188,
-				3667.35302734375,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
-		},
-		"bc705a1f95e723e4429b": {
+		"aff2be65a555d9822b62": {
 			"alpha": "straight",
-			"file": "../town_details/coffee_cart_110x36.webp",
+			"file": "../town_details/school_display_110x36.webp",
 			"footprint": [
 				110.0,
 				36.0
 			],
 			"lossless_roundtrip_verified": true,
 			"rect": [
-				2696.0,
-				1015.0,
-				151.0,
-				142.0
+				3238.0,
+				473.0,
+				138.0,
+				155.0
 			],
 			"scale": 2.0,
-			"sha256": "91db98b93e5e3da39f78ded82b92909e516c6376e5a85ed5057c60d24c828a4a",
-			"source_png_sha256": "53a243811996cb82fc0ef273201620c1b135403cf88c2ee8582e30e9ea7f99e7"
+			"sha256": "66232ad582f0cd33c96033ad4085f47268b8e3a817b2646ace7bf7fc2c212352",
+			"source_png_sha256": "94d47fbf6db1da9ec1a4084a8973daf40eb12bc682d912d9ff6a92760bf83f6a"
 		},
-		"bc87776ed0f8da4b2474": {
-			"file": "bc87776ed0f8da4b2474.png",
+		"b101abfd1b0bb8d9219b": {
+			"alpha": "straight",
+			"file": "../town_details/produce_stall_110x36.webp",
+			"footprint": [
+				110.0,
+				36.0
+			],
+			"lossless_roundtrip_verified": true,
 			"rect": [
-				1166.2353515625,
-				3047.94116210938,
+				1116.0,
+				1700.0,
+				151.0,
+				137.0
+			],
+			"scale": 2.0,
+			"sha256": "c315ae796f5f72b280fbad5167b9dd23dfb8d81a64ce5191030ed56f01eceddb",
+			"source_png_sha256": "54714d22bb5490d92a9f3826dd39fc249a04492e29c5fa7406db66ae9720a872"
+		},
+		"b271f08acb20371670c5": {
+			"file": "b271f08acb20371670c5.png",
+			"rect": [
+				1185.2353515625,
+				2858.64697265625,
+				35.294116973877,
+				38.8235282897949
+			],
+			"scale": 0.85
+		},
+		"baa65f1d42a8a0c18388": {
+			"alpha": "straight",
+			"file": "../town_details/pharmacy_sign_110x36.webp",
+			"footprint": [
+				110.0,
+				36.0
+			],
+			"lossless_roundtrip_verified": true,
+			"rect": [
+				3956.0,
+				1339.0,
+				151.0,
+				153.0
+			],
+			"scale": 2.0,
+			"sha256": "f52966bf2920fb6d01925f36a4cd9c43996c94ec293f359d84652f3517ce684a",
+			"source_png_sha256": "4c054737d6c0bb62e0d44998a3d9031889d71ebf88ccbf52ee491b05c369b626"
+		},
+		"babdb7853e41c8ce30bc": {
+			"file": "babdb7853e41c8ce30bc.png",
+			"rect": [
+				2306.2353515625,
+				1358.52941894531,
+				192.941177368164,
+				57.6470565795898
+			],
+			"scale": 0.85
+		},
+		"bae33333f3ff5ea998a1": {
+			"file": "bae33333f3ff5ea998a1.png",
+			"rect": [
+				396.235290527344,
+				1438.52941894531,
 				583.529418945312,
-				332.941162109375
+				342.352935791016
 			],
 			"scale": 0.85
 		},
@@ -1575,16 +961,6 @@
 			"scale": 1.0,
 			"sha256": "cdfd5bb60a345e8d5f1add9d82e5841b1460afe49a78f251b0cdf4f326f73f9c",
 			"source_png_sha256": "9ea263e42bde00b6fd05ccf4bc5b4abd69e6214094a37e22ec1d00cb66bbd830"
-		},
-		"bccaba72d6d0448c04ef": {
-			"file": "bccaba72d6d0448c04ef.png",
-			"rect": [
-				6826.2353515625,
-				1028.52941894531,
-				332.941162109375,
-				122.352935791016
-			],
-			"scale": 0.85
 		},
 		"bd559e43da0414df0c44": {
 			"alpha": "straight",
@@ -1622,107 +998,67 @@
 			"sha256": "a16bdae76622bc93a0f2e80b6fea5a339193086bdae504a6f222f02059d50110",
 			"source_png_sha256": "99ba2862b1fdb08254c84144a16eae4e8173cbe17ada1c7842ae66aaa3fcbfe1"
 		},
-		"bf0c70728679a673c628": {
-			"file": "bf0c70728679a673c628.png",
+		"c370dfc262df0a6a31cb": {
+			"file": "c370dfc262df0a6a31cb.png",
 			"rect": [
-				3015.2353515625,
-				1180.64709472656,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
-		},
-		"c0266426a23ac764a2db": {
-			"alpha": "straight",
-			"file": "../town_details/book_box_100x40.webp",
-			"footprint": [
-				100.0,
-				40.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				5300.0,
-				548.0,
-				153.0,
-				168.0
-			],
-			"scale": 2.0,
-			"sha256": "d32980ad7504b448c1c8ff46208bc459438e7095703abd6d5dff59f454304b7c",
-			"source_png_sha256": "b1381cf055c48d2e489cf1814d6286a3efe008af97b2dedd13273c1603f2e241"
-		},
-		"c1b21f4ccf26d2b87087": {
-			"file": "c1b21f4ccf26d2b87087.png",
-			"rect": [
-				5138.0,
-				950.294128417969,
-				87.0588226318359,
-				121.176467895508
-			],
-			"scale": 0.85
-		},
-		"c271270eb50bab5740ee": {
-			"file": "c271270eb50bab5740ee.png",
-			"rect": [
-				4786.2353515625,
-				2126.17651367188,
-				429.411743164062,
-				324.705871582031
-			],
-			"scale": 0.85
-		},
-		"c324f030da362b87cd0b": {
-			"file": "c324f030da362b87cd0b.png",
-			"rect": [
-				5605.2353515625,
-				3460.64697265625,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
-		},
-		"c404b8d9406b18c941e7": {
-			"file": "c404b8d9406b18c941e7.png",
-			"rect": [
-				4786.2353515625,
-				3478.529296875,
-				429.411743164062,
+				2321.2353515625,
+				2428.529296875,
+				583.529418945312,
 				342.352935791016
 			],
 			"scale": 0.85
 		},
-		"c500ac6573a714afdbd3": {
+		"c4059edfbed75dcadbb5": {
 			"alpha": "straight",
-			"file": "../town_details/post_envelope_120x38.webp",
+			"file": "../town_details/flag_eu_24x20.webp",
 			"footprint": [
-				120.0,
-				38.0
+				24.0,
+				20.0
 			],
 			"lossless_roundtrip_verified": true,
 			"rect": [
-				2206.0,
-				990.0,
+				2782.0,
+				2629.0,
 				161.0,
-				174.0
+				214.0
 			],
 			"scale": 2.0,
-			"sha256": "7bb1c391ffd9e41b8df6d2aeae68eb65810054b0d58a146c39538fbf4317669f",
-			"source_png_sha256": "a45dbe4126f2e99f79df383da26f35160476a9f656cc9816a5c308dc3a8808a1"
+			"sha256": "d390ef8b15503488ffa1079a39c04b8f0735cd682e73378fb57de7e7414013d3",
+			"source_png_sha256": "1cd7ccfb989a9387c242bea2182fd557ae167008bf1ee44a0739f03a1ce9ba51"
 		},
-		"c876d769a2799cde754e": {
-			"file": "c876d769a2799cde754e.png",
+		"c49dc9430a6e9e007ea0": {
+			"alpha": "straight",
+			"file": "../town_details/coffee_cart_110x36.webp",
+			"footprint": [
+				110.0,
+				36.0
+			],
+			"lossless_roundtrip_verified": true,
 			"rect": [
-				5335.2353515625,
-				3468.64697265625,
-				35.294116973877,
-				38.8235282897949
+				1252.0,
+				2685.0,
+				151.0,
+				142.0
+			],
+			"scale": 2.0,
+			"sha256": "91db98b93e5e3da39f78ded82b92909e516c6376e5a85ed5057c60d24c828a4a",
+			"source_png_sha256": "53a243811996cb82fc0ef273201620c1b135403cf88c2ee8582e30e9ea7f99e7"
+		},
+		"c4c32d33a44ad170ec99": {
+			"file": "c4c32d33a44ad170ec99.png",
+			"rect": [
+				2977.41186523438,
+				1263.82348632812,
+				74.1176452636719,
+				82.3529357910156
 			],
 			"scale": 0.85
 		},
-		"c8dd9756331e45c364b1": {
-			"file": "c8dd9756331e45c364b1.png",
+		"c55e86980cfbc749cf78": {
+			"file": "c55e86980cfbc749cf78.png",
 			"rect": [
-				5036.2353515625,
-				1983.94116210938,
+				1456.2353515625,
+				2773.94116210938,
 				55.294116973877,
 				65.8823547363281
 			],
@@ -1738,23 +1074,45 @@
 			],
 			"scale": 1.0
 		},
-		"cad51a168e4524bbf0ba": {
-			"alpha": "straight",
-			"file": "../town_details/residence_planter_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
+		"c981a786f3333178ca2e": {
+			"file": "c981a786f3333178ca2e.png",
 			"rect": [
-				5286.0,
-				1021.0,
-				151.0,
-				141.0
+				1719.17651367188,
+				1947.35290527344,
+				38.8235282897949,
+				163.529403686523
 			],
-			"scale": 2.0,
-			"sha256": "8e6a97e22b581f47d311a7ad602ccde81d91fa589fc10c2712de0daf03ffede9",
-			"source_png_sha256": "0fbabcd999d61090913005eda87021834a3d573b6d7983974417652f0b391316"
+			"scale": 0.85
+		},
+		"c9e00fecd76a1d490e35": {
+			"file": "c9e00fecd76a1d490e35.png",
+			"rect": [
+				1615.2353515625,
+				2770.64697265625,
+				35.294116973877,
+				38.8235282897949
+			],
+			"scale": 0.85
+		},
+		"cb2b12a6c710f6c5a3ab": {
+			"file": "cb2b12a6c710f6c5a3ab.png",
+			"rect": [
+				3036.2353515625,
+				578.529418945312,
+				192.941177368164,
+				49.4117622375488
+			],
+			"scale": 0.85
+		},
+		"cbcfb08b8c5204b91d31": {
+			"file": "cbcfb08b8c5204b91d31.png",
+			"rect": [
+				1106.2353515625,
+				1431.47058105469,
+				583.529418945312,
+				349.411743164062
+			],
+			"scale": 0.85
 		},
 		"cc6f8ad89846d954d0a7": {
 			"file": "cc6f8ad89846d954d0a7.png",
@@ -1766,157 +1124,63 @@
 			],
 			"scale": 1.0
 		},
-		"ccd73322716909db2b07": {
-			"file": "ccd73322716909db2b07.png",
-			"rect": [
-				5799.17626953125,
-				1037.35290527344,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
-		},
-		"ccdbba137e5437b8549f": {
-			"file": "ccdbba137e5437b8549f.png",
-			"rect": [
-				1655.2353515625,
-				2400.64697265625,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
-		},
-		"cd06dbad003133ca2e72": {
-			"file": "cd06dbad003133ca2e72.png",
-			"rect": [
-				2196.2353515625,
-				758.529418945312,
-				429.411743164062,
-				342.352935791016
-			],
-			"scale": 0.85
-		},
-		"cf21db3cb9643cab4db7": {
-			"file": "cf21db3cb9643cab4db7.png",
-			"rect": [
-				4296.2353515625,
-				3056.17651367188,
-				429.411743164062,
-				324.705871582031
-			],
-			"scale": 0.85
-		},
-		"d09927bcf77b70e88ccc": {
-			"file": "d09927bcf77b70e88ccc.png",
-			"rect": [
-				4296.2353515625,
-				2117.94116210938,
-				435.294097900391,
-				332.941162109375
-			],
-			"scale": 0.85
-		},
-		"d10ab5925ddcad30e843": {
-			"file": "d10ab5925ddcad30e843.png",
-			"rect": [
-				4936.2353515625,
-				1018.52941894531,
-				192.941177368164,
-				57.6470565795898
-			],
-			"scale": 0.85
-		},
-		"d15c1bb569be595ba710": {
-			"file": "d15c1bb569be595ba710.png",
-			"rect": [
-				2139.17651367188,
-				3667.35302734375,
-				38.8235282897949,
-				163.529403686523
-			],
-			"scale": 0.85
-		},
-		"d1c4604374dcb7da3bcd": {
+		"cf53493dde2d69733b2e": {
 			"alpha": "straight",
-			"file": "../town_details/garage_tools_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				409.0,
-				3760.0,
-				132.0,
-				125.0
-			],
-			"scale": 2.0,
-			"sha256": "400595f61f27bed5bb567800ebc6ac41296fae230e8140d99d7f755416719962",
-			"source_png_sha256": "9b21fc550a11f0508a2013a021aae5d688f34594054844b19f61a6d3d7196f52"
-		},
-		"d4d78131641c554965cf": {
-			"file": "d4d78131641c554965cf.png",
-			"rect": [
-				2686.2353515625,
-				776.176452636719,
-				435.294097900391,
-				324.705871582031
-			],
-			"scale": 0.85
-		},
-		"d703752b88d56edd30ae": {
-			"alpha": "straight",
-			"file": "../town_details/community_board_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				1176.0,
-				3732.0,
-				151.0,
-				150.0
-			],
-			"scale": 2.0,
-			"sha256": "bcba46240138334ea880e330a4903a08157661fe6db298fcaf7b74aec33b51f1",
-			"source_png_sha256": "9cbec54b8fba5108522caf6d8867d94590606388c70cb91b9ee46f95be899983"
-		},
-		"d79fc7349ca9707f8b8e": {
-			"alpha": "straight",
-			"file": "../town_details/flag_eu_24x20.webp",
+			"file": "../town_details/flag_fr_24x20.webp",
 			"footprint": [
 				24.0,
 				20.0
 			],
 			"lossless_roundtrip_verified": true,
 			"rect": [
-				4592.0,
-				494.0,
+				2377.0,
+				2629.0,
 				161.0,
 				214.0
 			],
 			"scale": 2.0,
-			"sha256": "d390ef8b15503488ffa1079a39c04b8f0735cd682e73378fb57de7e7414013d3",
-			"source_png_sha256": "1cd7ccfb989a9387c242bea2182fd557ae167008bf1ee44a0739f03a1ce9ba51"
+			"sha256": "b35200fc3d3da8b573270ca736b1acc5967f4e8a9fa265a17cffb420a371b0c8",
+			"source_png_sha256": "4f004991079857d643e2421d5f1d4598092f5f0ede6c79c4ebb9ee0b8441ad23"
 		},
-		"dcb290bcb51697c12049": {
-			"alpha": "straight",
-			"file": "../town_details/restaurant_service_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
+		"d3a622721174f08a7382": {
+			"file": "d3a622721174f08a7382.png",
 			"rect": [
-				4796.0,
-				1894.0,
-				151.0,
-				143.0
+				3409.17651367188,
+				1307.35290527344,
+				38.8235282897949,
+				163.529403686523
 			],
-			"scale": 2.0,
-			"sha256": "2b1905d1dc93fdc5cb8b3d1814a3ce65b440b9d1e8036c0594d25d1f0cf79f69",
-			"source_png_sha256": "a01319a1ba902ace5e68229e35cac6e29053bcff5917bba9cce01249cc0d473e"
+			"scale": 0.85
+		},
+		"d3b63082a1919136d2d0": {
+			"file": "d3b63082a1919136d2d0.png",
+			"rect": [
+				3046.2353515625,
+				2437.94116210938,
+				583.529418945312,
+				332.941162109375
+			],
+			"scale": 0.85
+		},
+		"d55a78e13f0128b00475": {
+			"file": "d55a78e13f0128b00475.png",
+			"rect": [
+				3897.41186523438,
+				723.823547363281,
+				74.1176452636719,
+				82.3529357910156
+			],
+			"scale": 0.85
+		},
+		"d577bfe1d607c596816a": {
+			"file": "d577bfe1d607c596816a.png",
+			"rect": [
+				1164.2353515625,
+				2802.529296875,
+				77.6470565795898,
+				76.470588684082
+			],
+			"scale": 0.85
 		},
 		"dd96a2a54e2db8fe00a4": {
 			"file": "dd96a2a54e2db8fe00a4.png",
@@ -1946,92 +1210,6 @@
 			"sha256": "e95a45bccb0e9d0bc6e52a3c36b5b1a9d9d889cb3365429ba147bb9998c12c60",
 			"source_png_sha256": "fc78900e5e38b67fcdc776c056de10292521ca89b2c27ae683ad987942ee0451"
 		},
-		"de2dd30876a61df46678": {
-			"file": "de2dd30876a61df46678.png",
-			"rect": [
-				1204.2353515625,
-				2432.529296875,
-				77.6470565795898,
-				76.470588684082
-			],
-			"scale": 0.85
-		},
-		"defd1907df2d84f3d9db": {
-			"file": "defd1907df2d84f3d9db.png",
-			"rect": [
-				5056.2353515625,
-				683.529418945312,
-				112.94116973877,
-				57.6470565795898
-			],
-			"scale": 0.85
-		},
-		"df4c7ab4663aea02d994": {
-			"file": "df4c7ab4663aea02d994.png",
-			"rect": [
-				5276.2353515625,
-				1638.52941894531,
-				429.411743164062,
-				342.352935791016
-			],
-			"scale": 0.85
-		},
-		"df4f4c971e028261c3bb": {
-			"alpha": "straight",
-			"file": "../town_details/garden_planter_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				406.0,
-				3312.0,
-				151.0,
-				130.0
-			],
-			"scale": 2.0,
-			"sha256": "4c4e3355f85058cd5c6cc1737669fdb1d40ac9fe66bcf931e68f910b3668d58a",
-			"source_png_sha256": "a94d1268e9e11c77019f9a9b96cd515b9ffe69349ce27a9f59f205d7741cfeb7"
-		},
-		"e113d918a1d2561eb5dc": {
-			"alpha": "straight",
-			"file": "../town_details/canal_display_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				1176.0,
-				3292.0,
-				151.0,
-				150.0
-			],
-			"scale": 2.0,
-			"sha256": "ee95d29033528be7049b0aa996c1653e2ee2aa43ad63a1a0a40f814d8680a263",
-			"source_png_sha256": "64e9effd723bc6399e4584bce146c0b8008f56f593822987041025b7cd4a6c18"
-		},
-		"e1c91955efa2db702d66": {
-			"file": "e1c91955efa2db702d66.png",
-			"rect": [
-				2936.2353515625,
-				1103.94116210938,
-				55.294116973877,
-				65.8823547363281
-			],
-			"scale": 0.85
-		},
-		"e2e1b703bad488ed346a": {
-			"file": "e2e1b703bad488ed346a.png",
-			"rect": [
-				1634.2353515625,
-				2424.529296875,
-				77.6470565795898,
-				76.470588684082
-			],
-			"scale": 0.85
-		},
 		"e6d635afcbe5baea9750": {
 			"file": "e6d635afcbe5baea9750.png",
 			"rect": [
@@ -2042,13 +1220,13 @@
 			],
 			"scale": 1.0
 		},
-		"e7eb79a218f7a2dc1597": {
-			"file": "e7eb79a218f7a2dc1597.png",
+		"e86fa77ee6c060e16632": {
+			"file": "e86fa77ee6c060e16632.png",
 			"rect": [
-				4824.2353515625,
-				2012.52941894531,
-				77.6470565795898,
-				76.470588684082
+				455.235290527344,
+				2858.64697265625,
+				35.294116973877,
+				38.8235282897949
 			],
 			"scale": 0.85
 		},
@@ -2070,74 +1248,6 @@
 			"sha256": "b98c3d360845b4703cb90dee6b9a2b8edfe792a513c79a07b57c664a1b029ea4",
 			"source_png_sha256": "67af050a2642cd33d90c19ed7385918a3f941911b3401acf71f21831acadda0c"
 		},
-		"ea7fb097ea409667dcb8": {
-			"file": "ea7fb097ea409667dcb8.png",
-			"rect": [
-				396.235290527344,
-				3478.529296875,
-				583.529418945312,
-				342.352935791016
-			],
-			"scale": 0.85
-		},
-		"ed95ec0d2a5a8a3cf460": {
-			"file": "ed95ec0d2a5a8a3cf460.png",
-			"rect": [
-				4296.2353515625,
-				1656.17651367188,
-				435.294097900391,
-				324.705871582031
-			],
-			"scale": 0.85
-		},
-		"eee606cc10a07e0e6ac2": {
-			"file": "eee606cc10a07e0e6ac2.png",
-			"rect": [
-				3176.2353515625,
-				3487.94116210938,
-				435.294097900391,
-				332.941162109375
-			],
-			"scale": 0.85
-		},
-		"efc7735f070718e1a2c9": {
-			"file": "efc7735f070718e1a2c9.png",
-			"rect": [
-				5584.2353515625,
-				3404.529296875,
-				77.6470565795898,
-				76.470588684082
-			],
-			"scale": 0.85
-		},
-		"efff10ead9e5b9b9cbb4": {
-			"alpha": "straight",
-			"file": "../town_details/coffee_cart_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				2206.0,
-				3735.0,
-				151.0,
-				142.0
-			],
-			"scale": 2.0,
-			"sha256": "91db98b93e5e3da39f78ded82b92909e516c6376e5a85ed5057c60d24c828a4a",
-			"source_png_sha256": "53a243811996cb82fc0ef273201620c1b135403cf88c2ee8582e30e9ea7f99e7"
-		},
-		"f12c2bb92d24be64c9c2": {
-			"file": "f12c2bb92d24be64c9c2.png",
-			"rect": [
-				4845.2353515625,
-				2068.64697265625,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
-		},
 		"f2623fc51002da1edbff": {
 			"alpha": "straight",
 			"file": "../school_realism/tools_bench_440x150.webp",
@@ -2155,44 +1265,6 @@
 			"scale": 1.0,
 			"sha256": "40a8f9ab2c27b7f87e2fa2b35f385352f2ae540b4de8c13fb0605554ead78275",
 			"source_png_sha256": "a6b08f0bab72e83263b06b85dd4bb13000e4c8a7cc76b95d321fe3c67fb3bd9f"
-		},
-		"f3e99ca619de460381e0": {
-			"file": "f3e99ca619de460381e0.png",
-			"rect": [
-				2525.2353515625,
-				3900.64697265625,
-				35.294116973877,
-				38.8235282897949
-			],
-			"scale": 0.85
-		},
-		"f455047b70bc79667148": {
-			"file": "f455047b70bc79667148.png",
-			"rect": [
-				2686.2353515625,
-				3038.529296875,
-				429.411743164062,
-				342.352935791016
-			],
-			"scale": 0.85
-		},
-		"f5c3af98ac214a9165d9": {
-			"alpha": "straight",
-			"file": "../town_details/garden_planter_110x36.webp",
-			"footprint": [
-				110.0,
-				36.0
-			],
-			"lossless_roundtrip_verified": true,
-			"rect": [
-				4306.0,
-				3312.0,
-				151.0,
-				130.0
-			],
-			"scale": 2.0,
-			"sha256": "4c4e3355f85058cd5c6cc1737669fdb1d40ac9fe66bcf931e68f910b3668d58a",
-			"source_png_sha256": "a94d1268e9e11c77019f9a9b96cd515b9ffe69349ce27a9f59f205d7741cfeb7"
 		},
 		"f7317e35a8bf52088c7b": {
 			"alpha": "straight",
@@ -2230,23 +1302,23 @@
 			"sha256": "b175c79e8ddd02e7c855abbfe6d23ae6d3b775d189286c7beae1d8ee117a1d2a",
 			"source_png_sha256": "dec7a9683bf06dc43a6946a1fa2d38ae554ae8afe822b10664a7b91d212b174c"
 		},
-		"f926d4f431890e3001f2": {
-			"file": "f926d4f431890e3001f2.png",
+		"fb73916eb4233a5868e3": {
+			"file": "fb73916eb4233a5868e3.png",
 			"rect": [
-				1655.2353515625,
-				2480.64697265625,
-				35.294116973877,
-				38.8235282897949
+				1719.17651367188,
+				2727.35302734375,
+				38.8235282897949,
+				163.529403686523
 			],
 			"scale": 0.85
 		},
-		"fc4af68f8e1872ee04bc": {
-			"file": "fc4af68f8e1872ee04bc.png",
+		"fe0103c3db61848f7117": {
+			"file": "fe0103c3db61848f7117.png",
 			"rect": [
-				5276.2353515625,
-				3471.470703125,
-				435.294097900391,
-				349.411743164062
+				1719.17651367188,
+				1307.35290527344,
+				38.8235282897949,
+				163.529403686523
 			],
 			"scale": 0.85
 		},
@@ -2269,6 +1341,6 @@
 			"source_png_sha256": "0eea0558b29d53c162be900e1d25799ad61730dac11573fc74208d162ca76fb3"
 		}
 	},
-	"town_render_manifest_sha256": "8aa69edec7c5d62f837734d2b3fc10449d753622191d2773b01497471b8bfe14",
+	"town_render_manifest_sha256": "c71e909c10eefbd8f0156c60a9d710945bd3f0c7ed555654f5f33f54082ef9b2",
 	"version": 1
 }
