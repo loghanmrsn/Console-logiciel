@@ -29,8 +29,8 @@ func _run() -> void:
 	app._show_screen("home")
 	await _frames(4)
 	await _activate("continue_game")
-	_check(Town.buildings().size()==38,"40 bâtiments avec les deux lieux d’origine")
-	_check(app.demo.world.world_extent()==Town.SIZE,"Grande ville chargée")
+	_check(Town.buildings().size()==12 and Town.SIZE.x * Town.SIZE.y < 14000000,"Ville compacte autour du parc")
+	_check(app.demo.world.world_extent()==Town.SIZE,"Place des Tilleuls chargée")
 	_check(app.demo.campus_map.visible,"Carte de la ville visible")
 	await _verify_streets()
 	_verify_campus_entries()
@@ -44,7 +44,7 @@ func _run() -> void:
 		if prop.kind in ["cafe_table","cafe_chair","menu_board"]:
 			_check(not _point_clear(prop.rect.get_center()),"Mobilier de terrasse solide : "+prop.kind)
 			if prop.kind=="cafe_table": terrace_count+=1
-	_check(terrace_count==10,"Deux tables devant chacun des cinq cafés, bar et restaurants")
+	_check(terrace_count==4,"Deux tables au café et deux au restaurant")
 	for building in Town.buildings():
 		if not preload("res://scripts/game/storefront_art.gd").is_food(building.title): continue
 		var door := Vector2(building.rect.get_center().x,building.rect.end.y)
@@ -53,7 +53,7 @@ func _run() -> void:
 			_check(app.demo.world.get_world_2d().direct_space_state.intersect_ray(ray).is_empty(),"Accès à la porte préservé : "+building.title)
 
 	var ambient=app.demo.world.town_ambient
-	_check(ambient.people.size()==12,"Douze passants sans interaction")
+	_check(ambient.people.size()==6,"Six passants autour du parc et des commerces")
 	var start: Vector2=ambient.people[0].body.position
 	await _physics_frames(20)
 	_check(ambient.people[0].body.position!=start,"Passants en mouvement")
@@ -69,7 +69,14 @@ func _run() -> void:
 	_check(ambient.people[0].body.position==start,"La pause immobilise les passants")
 	app.demo._close_overlay()
 	await _key(KEY_RIGHT)
-	for spec in [{"at":Vector2(1690,990),"image":"ville_raccord_centre_challenge"},{"at":Vector2(3825,1055),"image":"ctf_repere_lointain_challenge"},{"at":Vector2(7950,930),"image":"lycee_campus_facade_challenge"},{"at":Vector2(7950,1185),"image":"lycee_campus_parvis_challenge"},{"at":Vector2(380,1050),"image":"ville_boucle_ouest_challenge"},{"at":Vector2(2180,380),"image":"ville_boucle_nord_challenge"},{"at":Vector2(6210,380),"image":"ville_boucle_nord_est_challenge"},{"at":Vector2(6210,4670),"image":"ville_boucle_sud_est_challenge"},{"at":Vector2(380,4670),"image":"ville_boucle_sud_ouest_challenge"},{"at":Vector2(4150,1670),"image":"ville_intersection_nord_challenge"},{"at":Vector2(4170,4330),"image":"ville_intersection_sud_challenge"},{"at":Vector2(2730,1240),"image":"ville_commerces_challenge"},{"at":Vector2(2920,2290),"image":"ville_parc_fontaine_challenge"},{"at":Vector2(4150,2920),"image":"ville_rond_point_challenge"}]:
+	for spec in [
+		{"at":Vector2(1690,990),"image":"ville_raccord_centre_challenge"},
+		{"at":Vector2(3440,1580),"image":"ctf_repere_lointain_challenge"},
+		{"at":Vector2(2790,565),"image":"lycee_campus_facade_challenge"},
+		{"at":Vector2(2790,805),"image":"lycee_campus_parvis_challenge"},
+		{"at":Vector2(2610,2860),"image":"ville_commerces_challenge"},
+		{"at":Town.FOUNTAIN+Vector2(0,200),"image":"ville_parc_fontaine_challenge"},
+		{"at":Vector2(3450,2400),"image":"ville_rond_point_challenge"}]:
 		app.demo.world.player.position=spec.at
 		app.demo.world.player.reset_physics_interpolation()
 		await _physics_frames(4)
@@ -94,7 +101,7 @@ func _run() -> void:
 		for overlay in overlays:
 			colors.append(overlay.modulate)
 			overlay.modulate=Color(1,1,1,0)
-		app.demo.world.camera.zoom=Vector2(.105,.105)
+		app.demo.world.camera.zoom=Vector2(.18,.18)
 		app.demo.world._update_camera_position()
 		await _frames(8)
 		await _capture("ville_vue_ensemble_challenge")
@@ -159,9 +166,17 @@ func _verify_campus_entries() -> void:
 		_check(app.demo.world.get_interactable(entry.id).marker_offset==offset,"Repère et interaction utilisent le même décalage : "+entry.id)
 		_check(_point_clear(entry.at),"Porte et point d’approche dégagés : "+entry.id)
 	for building in Town.buildings():
-		if building.school: continue
-		_check(not building.rect.grow(800).intersects(Town.SCHOOL),"Lycée isolé des autres façades : "+building.title)
-	_check(_point_clear(Town.FORMER_SCHOOL.get_center()),"L’ancienne façade du lycée a laissé place au jardin")
+		_check(not building.rect.grow(110).intersects(Town.PARK),"Recul suffisant autour du parc : "+building.title)
+	for prop in Town.solid_specs():
+		_check(Rect2(Vector2.ZERO, Town.SIZE).encloses(prop.rect),"Décor sur la carte : "+prop.kind)
+	# Exercise the four open paths from the basin to the pavements, including
+	# the player radius on either side. The two signal poles sit off the axis.
+	for axis in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		for offset in [-14, 0, 14]:
+			var origin: Vector2 = Town.FOUNTAIN + axis.orthogonal() * offset
+			var distance := 870 if axis.x else 810
+			var ray := PhysicsRayQueryParameters2D.create(origin + axis * 120, origin + axis * distance, 1)
+			_check(app.demo.world.get_world_2d().direct_space_state.intersect_ray(ray).is_empty(),"Allée libre vers " + str(axis))
 	for prop in Town.props():
 		if str(prop.kind).begins_with("campus_"): _check(not _point_clear(prop.rect.get_center()),"Mobilier de campus solide : "+prop.kind)
 
@@ -184,10 +199,11 @@ func _verify_streets() -> void:
 			for other in range(streets.size()):
 				if other!=index and streets[other].has_point(tip): joined=true
 			_check(joined,"Chaque extrémité rejoint une autre rue : "+str(tip))
-	for lane in [[Vector2(174,620),Vector2(174,4570)],[Vector2(6010,120),Vector2(6010,4570)],[Vector2(1840,170),Vector2(6080,170)],[Vector2(104,4500),Vector2(6080,4500)]]:
+	for lane in [[Vector2(174,620),Vector2(174,2300)], [Vector2(3280,950),Vector2(3280,2100)],
+			[Vector2(2080,950),Vector2(3280,950)], [Vector2(104,2260),Vector2(3100,2260)]]:
 		var ray := PhysicsRayQueryParameters2D.create(lane[0],lane[1],1)
 		_check(app.demo.world.get_world_2d().direct_space_state.intersect_ray(ray).is_empty(),"Boulevard sans bâtiment, jardin ou barrière sur la chaussée")
-	for x in range(1650,2071,10): _check(Town.on_road(Vector2(x,700)),"Rue continue entre le centre et l’avenue")
+	for x in range(1650,2001,10): _check(Town.on_road(Vector2(x,700)),"Rue continue entre le centre et l’avenue")
 	for y in [625,700,790]:
 		var ray := PhysicsRayQueryParameters2D.create(Vector2(1690,y),Vector2(2130,y),1)
 		_check(app.demo.world.get_world_2d().direct_space_state.intersect_ray(ray).is_empty(),"Raccord sans obstacle caché")
