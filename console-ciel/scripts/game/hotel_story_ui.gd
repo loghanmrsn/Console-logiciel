@@ -141,7 +141,7 @@ func refresh() -> void:
 		objective_text.text = "Missions réseau · %d / 3. " % done + (["Configurez le poste IPv4 /24.","Préparez le LAN IPv6 /64.","Reliez les réseaux via le routeur.","Configurations validées ! Vous pouvez revoir le cours et les postes."][done])
 	if current_room == "courtyard" and morning_stage >= 6:
 		objective_title.text = "VILLE CIEL · CENTRE ET QUARTIERS"
-		objective_text.text = "Ritz / bâtiment A : nord-ouest. Parc : centre. Bus : 1 € = 10 points. CTF et lycée accessibles à pied."
+		objective_text.text = "Depuis la fontaine, lycée au nord, Sudo Hack à l’est et Ritz au nord-ouest. Bus · 10 points."
 	if current_room == "building_02" and morning_stage == 1 and not _ground_arrival_scheduled:
 		_ground_arrival_scheduled = true
 		_ensure_ground_arrival.call_deferred()
