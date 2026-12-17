@@ -19,10 +19,9 @@ func _ready() -> void:
 	set_process(not furniture_only.is_empty() and furniture_only.kind == "fountain")
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or SettingsService.current.reduce_motion: return
-	# The fountain origin is at the bottom of its footprint. Include the
-	# complete jets and stone rim above the base when testing the camera.
-	var footprint: Rect2 = furniture_only.rect
-	var bounds := Rect2(footprint.position - furniture_anchor, footprint.size).grow(90.0)
+	# Local bounds cover the spray above the nozzle and the widest ripples.
+	# The surrounding paving and trees never need to trigger a redraw.
+	var bounds := Rect2(Vector2(-68, -208), Vector2(136, 158))
 	if not get_viewport_rect().intersects(get_global_transform_with_canvas() * bounds):
 		return
 	water_time += delta
@@ -36,26 +35,43 @@ func _draw() -> void:
 	# The paving and garden silhouettes remain within their existing grounds.
 	Art.rounded(self,Town.SCHOOL_GROUNDS,Color("c6c7b7"),22)
 	Art.rounded(self,Town.SCHOOL_GROUNDS.grow(-14),Color("969f90"),18)
-	var forecourt := Rect2(6790,900,2020,310)
-	Art.rounded(self,forecourt,Color("c9c9bb"),12)
+	var forecourt := Rect2(2030,520,1700,280)
+	Art.rounded(self,forecourt,Color("d4d1c3"),12)
 	for row in range(5):
-		var y := 920 + row * 60
-		draw_line(Vector2(6800,y),Vector2(8800,y),Color("b9bcae"),1,true)
-		for x in range(6820 + (row % 2) * 60,8800,120): draw_line(Vector2(x,y),Vector2(x,y+58),Color("c1c3b5"),1,true)
-	Art.rounded(self,Rect2(7270,900,180,345),Color("e1d8c4"),5)
-	Art.rounded(self,Town.FORMER_SCHOOL,Color("b6c6a8"),28)
-	Art.rounded(self,Town.PARK,Color("afc59d"),28)
-	for i in range(23):
-		var at := Town.PARK.position + Vector2(55 + (i * 173) % 1330,55 + (i * 127) % 740)
-		Art.ellipse(self,at,Vector2(45 + i % 27,18 + i % 13),Color("b8cca5") if i % 2 else Color("a6be96"))
-	Art.rounded(self,Rect2(2840,1660,180,850),Color("c3c4a9"),22)
-	Art.rounded(self,Rect2(2210,2000,1450,140),Color("c3c4a9"),20)
-	Art.rounded(self,Rect2(2850,1660,160,850),Color("ded7c0"),20)
-	Art.rounded(self,Rect2(2210,2010,1450,120),Color("ded7c0"),18)
-	for y in range(1680,2490,76): draw_line(Vector2(2858,y),Vector2(3002,y),Color("d0cbb5"),1,true)
-	for x in range(2240,3640,76): draw_line(Vector2(x,2018),Vector2(x,2122),Color("d0cbb5"),1,true)
-	_text("PARC DES TILLEULS",Vector2(2940,1630),27)
-	_text("CENTRE · RITZ / CONSOLE CIEL ←",Vector2(2630,1260),24)
+		var y := 528 + row * 54
+		draw_line(Vector2(2030,y),Vector2(3730,y),Color("c2bfb2"),1)
+		for x in range(2040 + (row % 2) * 55,3720,110):
+			draw_line(Vector2(x,y),Vector2(x,y+54),Color("c2bfb2"),1)
+	var entrance := SchoolFacade.entrance(Town.SCHOOL,0)
+	Art.rounded(self,Rect2(entrance,Vector2(0,0)).grow_individual(90,0,90,310),Color("eee3cb"),5)
+	for garden in [Rect2(3770,618,665,320), Rect2(3480,2130,910,260), Rect2(1810,2460,405,460)]:
+		Art.rounded(self,garden,Color("c8d6ba"),44)
+		Art.rounded(self,garden.grow(-16),Color("b1c8a2"),36)
+		draw_line(Vector2(garden.position.x+20,garden.get_center().y),Vector2(garden.end.x-20,garden.get_center().y),Color("e1dac6"),48)
+	_draw_square()
+
+func _draw_square() -> void:
+	var park := Town.PARK
+	var center := Town.FOUNTAIN
+	Art.rounded(self,park,Color("c7c7b5"),85)
+	Art.rounded(self,park.grow(-12),Color("c8d7b6"),76)
+	Art.rounded(self,park.grow(-28),Color("a7c397"),65)
+	for side in [-1,1]:
+		for vertical in [-1,1]:
+			var bed := center + Vector2(307 * side,273 * vertical)
+			Art.rounded(self,Rect2(bed-Vector2(126,65),Vector2(252,130)),Color("92b385"),50)
+			Art.flowers(self,Rect2(bed-Vector2(113,44),Vector2(226,88)),int(bed.x+bed.y))
+	var stone := Color("e9deca")
+	draw_line(Vector2(park.position.x,center.y),Vector2(park.end.x,center.y),stone,138)
+	draw_line(Vector2(center.x,park.position.y),Vector2(center.x,park.end.y),stone,138)
+	draw_circle(center,223,Color("c4b8a5"))
+	draw_circle(center,215,stone)
+	for i in 32:
+		var ray := Vector2.from_angle(i * TAU / 32.0)
+		draw_line(center + ray * 146,center + ray * 214,Color("d1c5b2"),2)
+	draw_circle(center,146,Color("c4b8a5"))
+	draw_circle(center,139,Color("d8cbb7"))
+
 func _prop(spec: Dictionary) -> void:
 	var rect: Rect2 = spec.rect
 	var at := rect.position
