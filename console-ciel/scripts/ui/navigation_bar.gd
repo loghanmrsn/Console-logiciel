@@ -20,7 +20,6 @@ var _icons: Array[TextureRect] = []
 var _contents: Array[Control] = []
 var _profile_content: VBoxContainer
 var _profile: Dictionary = {}
-var _avatar_spec: Dictionary = {}
 var _frame_spec: Dictionary = {}
 var _settings: Dictionary = {}
 var _palette: Dictionary = {}
@@ -53,7 +52,7 @@ func _ready() -> void:
 		else:
 			_build_destination(button, key, destination[1])
 		button.pressed.connect(func(): destination_requested.emit(key))
-	update_player(_profile, _avatar_spec, _frame_spec)
+	update_player(_profile, _frame_spec)
 	apply_appearance(_settings, _palette)
 	update_state(selected, _active_profile)
 	fit(_available_width, _large, _compact)
@@ -121,9 +120,8 @@ func _clipped_label(value: String) -> Label:
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return label
 
-func update_player(profile: Dictionary, avatar_spec: Dictionary, frame_spec: Dictionary) -> void:
+func update_player(profile: Dictionary, frame_spec: Dictionary) -> void:
 	_profile = profile.duplicate(true)
-	_avatar_spec = avatar_spec.duplicate(true)
 	_frame_spec = frame_spec.duplicate(true)
 	if profile_name_label == null:
 		return
@@ -134,11 +132,8 @@ func update_player(profile: Dictionary, avatar_spec: Dictionary, frame_spec: Dic
 	profile_points_label.text = '%d pts' % int(profile.get('wallet', {}).get('points', 0)) if active else 'Choisir'
 	profile_points_label.tooltip_text = '%d points disponibles' % int(profile.get('wallet', {}).get('points', 0)) if active else 'Choisir ou créer un profil'
 	buttons[3].tooltip_text = 'Profil · %s · %s' % [display_name, profile_points_label.text] if active else 'Choisir ou créer un profil'
-	profile_avatar.color = Color(avatar_spec.get('color', '#527FA3'))
-	profile_avatar.variant = int(avatar_spec.get('variant', {'H': 0, 'O': 2, 'F': 1, 'R': 2}.get(avatar_spec.get('symbol', 'H'), 0)))
 	profile_avatar.frame = profile.get('equipped', {}).get('frame', 'frame_default')
 	profile_avatar.frame_spec = frame_spec.duplicate(true)
-	profile_avatar.set_local_image(str(profile.get('avatar_image', '')))
 	profile_avatar.queue_redraw()
 
 func apply_appearance(settings: Dictionary, palette: Dictionary) -> void:
