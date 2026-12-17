@@ -18,7 +18,7 @@ func _run() -> void:
 	check(baked.get("forecourt_catalog_sha256")==FileAccess.get_sha256("res://data/town_forecourts.json"),"Placements précalculés à jour")
 	var owners: Dictionary = {}
 	var decorations := Town.forecourt_specs()
-	check(decorations.size()==41,"41 décors devant les 40 bâtiments")
+	check(decorations.size()==15,"Un décor par façade et deux drapeaux à la mairie")
 	for spec in decorations:
 		owners[spec.forecourt_owner]=true
 		check(not Details.record(spec.kind,spec.rect.size).is_empty(),"Chaque décor possède un vrai rendu Blender : "+spec.kind)
@@ -26,8 +26,8 @@ func _run() -> void:
 		for facade in Town.buildings(): check(not facade.rect.intersects(spec.rect),"Décor hors façade : "+spec.kind)
 		for other in Town.props():
 			if other!=spec: check(not other.rect.intersects(spec.rect),"Emprise distincte : "+spec.kind+" / "+other.kind)
-	check(owners.size()==40 and owners.has("academy") and owners.has("ritz"),"Les deux bâtiments d’origine sont également décorés")
-	for index in range(38): check(owners.has(str(index)),"Domaine représenté : "+Town.NAMES[index])
+	check(owners.size()==14 and owners.has("academy") and owners.has("ritz"),"Les deux bâtiments d’origine sont également décorés")
+	for index in Town.NAMES.size(): check(owners.has(str(index)),"Domaine représenté : "+Town.NAMES[index])
 	for key in manifest.sprites:
 		var entry: Dictionary=manifest.sprites[key]
 		var path := Details.DIRECTORY+str(entry.file)
