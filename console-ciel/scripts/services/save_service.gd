@@ -52,8 +52,6 @@ const CHAPTER_THREE_SOLUTIONS := {
 }
 const LEGACY_MIGRATION_NOTICE := "La progression du prototype contenait des interactions simulées. Elle a été remise au début pour jouer les vrais défis. Vos points, achats et récompenses déjà attribuées sont conservés : ils ne seront pas gagnés une seconde fois."
 const DEFAULT_ITEMS := ["avatar_default", "theme_brume", "frame_default"]
-const CharacterCatalog := preload("res://scripts/services/character_catalog.gd")
-const LocalAvatarLibrary := preload("res://scripts/services/local_avatar_library.gd")
 const GameLibrary := preload("res://scripts/services/game_library.gd")
 const MAX_POINTS := 2147483647
 var root_path: String = "user://"
@@ -418,6 +416,26 @@ func _validate_ctf_progress(progress: Dictionary, rewarded: Array) -> Dictionary
 		return _fail("Terminez les cinq épreuves avant de revenir en ville.")
 	return _ok()
 
+# Operate only on the validation copy. ProfileService persists this on selection,
+# through the usual atomic write and .bak recovery path.
+func _migrate_caramiel(document: Dictionary) -> bool:
+	var changed := document.has("character") or document.has("avatar_image")
+	document.erase("character")
+	document.erase("avatar_image")
+	var avatar: Variant = document.equipped.get("avatar")
+	if avatar == null or (avatar is String and avatar.begins_with("avatar_") and avatar != "avatar_default"):
+		document.equipped.avatar = "avatar_default"
+		changed = true
+	for index in range(document.owned_items.size() - 1, -1, -1):
+		var id: Variant = document.owned_items[index]
+		if id is String and id.begins_with("avatar_") and id != "avatar_default":
+			document.owned_items.remove_at(index)
+			changed = true
+	if "avatar_default" not in document.owned_items:
+		document.owned_items.append("avatar_default")
+		changed = true
+	return changed
+
 func validate_profile(value: Variant, expected_id: String = "") -> Dictionary:
 	var definitions := _ensure_definitions()
 	if not definitions.ok:
@@ -446,12 +464,6 @@ func validate_profile(value: Variant, expected_id: String = "") -> Dictionary:
 		if not preload("res://scripts/game/daily_board.gd").valid(document.daily_board):
 			return _fail("Reçu de mission quotidienne invalide.")
 		document.daily_board.mask=int(document.daily_board.mask)
-	# Champ facultatif du schéma 1 : une image absente n'invalide jamais le profil.
-	# L'avatar du catalogue reste l'équipement possédé et sert de repli visuel.
-	if document.has("character") and not CharacterCatalog.valid(document.character):
-		return _fail("Le personnage 3D, son gabarit ou ses achats sont invalides.")
-	if document.has("avatar_image") and (not document.avatar_image is String or (not document.avatar_image.is_empty() and not LocalAvatarLibrary.is_safe_filename(document.avatar_image))):
-		return _fail("Le nom de l'image de profil locale est invalide.")
 	if not document.get("wallet") is Dictionary or not _is_integer(document.wallet.get("points"), 0, MAX_POINTS):
 		return _fail("Le solde du profil est invalide.")
 	# This optional extension leaves untouched older profiles unchanged.
@@ -459,6 +471,7 @@ func validate_profile(value: Variant, expected_id: String = "") -> Dictionary:
 		return _fail("Le compteur ou la dette de pénalités est invalide.")
 	if not document.get("owned_items") is Array or not document.get("equipped") is Dictionary:
 		return _fail("L'inventaire ou l'équipement du profil est invalide.")
+	var migrated_skin := _migrate_caramiel(document)
 	var owned: Array = []
 	for id in document.owned_items:
 		if not id is String or not _catalog_by_id.has(id) or id in owned:
@@ -690,14 +703,13 @@ func validate_profile(value: Variant, expected_id: String = "") -> Dictionary:
 	progress.hotel.version = HOTEL_VERSION
 	progress.hotel.morning_stage = int(progress.hotel.morning_stage)
 	document.schema_version = SCHEMA_VERSION
-	if document.has("character"): document.character.version=1
 	document.wallet.points = int(document.wallet.points)
 	if document.has("penalties"):
 		for field in ["version", "count", "debt", "paid"]: document.penalties[field] = int(document.penalties[field])
 	document.progress.investigation_version = INVESTIGATION_VERSION
 	document.progress.run_reward_points = int(document.progress.run_reward_points)
 	var response := _ok(document)
-	response["migration_required"] = migrated or expanded
+	response["migration_required"] = migrated or expanded or migrated_skin
 	response["migration_notice"] = LEGACY_MIGRATION_NOTICE if document.progress.legacy_migration_notice else ""
 	return response
 
