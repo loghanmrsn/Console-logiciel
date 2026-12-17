@@ -2,7 +2,6 @@ extends Control
 const GlassButton=preload('res://scripts/ui/translucent_button.gd')
 const ThemeFactory=preload('res://scripts/ui/theme_factory.gd')
 const Avatar=preload('res://scripts/ui/avatar_icon.gd')
-const LocalAvatars=preload('res://scripts/services/local_avatar_library.gd')
 const Modal=preload('res://scripts/ui/confirmation_dialog.gd')
 const Toast=preload('res://scripts/ui/notification.gd')
 const SettingRow=preload('res://scripts/ui/setting_row.gd')
@@ -50,19 +49,11 @@ var draft_settings: Dictionary={}
 var settings_category=0
 var settings_origin='home'
 var editor_id=''
-var editor_avatar='avatar_default'
-var editor_image=''
 var editor_record: Dictionary={}
 var editor_preview: Control
-var editor_preview_name: Label
 var editor_name_count: Label
-var editor_image_status: Label
-var editor_gallery: GridContainer
 var editor_keyboard: Control
-var editor_image_tab=false
-var editor_avatar_buttons: Array[Button]=[]
 var name_edit: LineEdit
-var shop_section="console"
 var shop_filter=0
 var shop_inventory=false
 var demo: Control
@@ -287,16 +278,11 @@ func _update_header() -> void:
 	header_avatar.visible=active
 	header_profile.visible=active
 	header_points.visible=active
-	var avatar_item=ShopService.item(AppState.profile.equipped.avatar) if active else {}
 	var frame_item=ShopService.item(AppState.profile.equipped.frame) if active else {}
-	if navigation!=null: navigation.update_player(AppState.profile,avatar_item,frame_item)
+	if navigation!=null: navigation.update_player(AppState.profile,frame_item)
 	if active:
-		var item=ShopService.item(AppState.profile.equipped.avatar)
-		header_avatar.color=Color(item.get('color','#527FA3'))
-		header_avatar.variant={'H':0,'O':2,'F':1,'R':2}.get(item.get('symbol','H'),0)
 		header_avatar.frame=AppState.profile.equipped.frame
 		header_avatar.frame_spec=ShopService.item(AppState.profile.equipped.frame)
-		header_avatar.set_local_image(AppState.profile.get('avatar_image',''))
 		header_avatar.queue_redraw()
 	header_profile.text=AppState.profile.display_name if active else ''
 	header_profile.tooltip_text=header_profile.text
@@ -383,16 +369,14 @@ func _clear(next: String) -> void:
 	_update_header()
 
 func _show_screen(next: String) -> void:
-	if not PlatformService.visuals_3d and next in ["character","character_walk","campus3d"]:
+	if next in ["character","character_walk"] or (next == "campus3d" and not PlatformService.visuals_3d):
 		next = "home"
-	if next in ['home','game','shop','settings','character','character_walk','campus3d'] and AppState.profile.is_empty(): next='profiles'
+	if next in ['home','game','shop','settings','campus3d'] and AppState.profile.is_empty(): next='profiles'
 	if is_instance_valid(modal) or _screen_building: return
 	_screen_building=true
 	_clear(next)
 	match next:
 		'campus3d': _campus_3d()
-		'character_walk': _character_walk()
-		'character': _character()
 		'profiles': _profiles()
 		'dev_terminal': _dev_terminal()
 		'home': _home()
@@ -598,19 +582,17 @@ func _profiles() -> void:
 		var card = profile_card.new()
 		card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		grid.add_child(card)
-		card.configure(profile,ShopService.item(profile.equipped.avatar),profile.id==last_profile_id)
+		card.configure(profile,profile.id==last_profile_id)
 		card.selected.connect(_select_profile)
 		card.edited.connect(_open_editor)
 	var add=_panel(grid)
 	_label(add,'Un nouveau joueur ?',24)
-	_label(add,'Un pseudo et un avatar gratuit suffisent.',0,true)
+	_label(add,'Choisissez un pseudo pour jouer avec Caramiel.',0,true)
 	_button(add,'＋ Ajouter un profil',func(): _open_editor(''),'add_profile')
 	if not ProfileService.issues.is_empty(): _button(content,'Données à récupérer',func(): _show_screen('recovery'),'recover_profiles')
 	if AppState.profile.is_empty(): _button(content,'Quitter',_request_quit,'quit_profiles')
 
 func _profile_overview() -> void:
-	if PlatformService.visuals_3d:
-		_button(content,'Mon personnage 3D et ses vêtements',func():_show_screen('character'),'profile_character')
 	var panel=_panel(content)
 	panel.name='profile_overview'
 	var row=HBoxContainer.new()
@@ -619,12 +601,8 @@ func _profile_overview() -> void:
 	avatar.name='profile_overview_avatar'
 	avatar.custom_minimum_size=Vector2(70,70)
 	avatar.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	var spec=ShopService.item(AppState.profile.equipped.avatar)
-	avatar.color=Color(spec.get('color','#527FA3'))
-	avatar.variant={'H':0,'O':2,'F':1,'R':2}.get(spec.get('symbol','H'),0)
 	avatar.frame=AppState.profile.equipped.frame
 	avatar.frame_spec=ShopService.item(avatar.frame)
-	avatar.set_local_image(AppState.profile.get('avatar_image',''))
 	row.add_child(avatar)
 	var identity=VBoxContainer.new()
 	identity.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -665,11 +643,7 @@ func _open_editor(id: String) -> void:
 	var record={}
 	for p in ProfileService.profiles:
 		if p.id==id: record=p
-	editor_avatar=record.get('equipped',{}).get('avatar','avatar_default')
-	editor_image=record.get('avatar_image','')
 	editor_record=record.duplicate(true)
-	editor_image_tab=not editor_image.is_empty()
-	LocalAvatars.refresh()
 	_clear('editor')
 	content.add_theme_constant_override('separation',8)
 	_title('Créer votre profil' if id.is_empty() else 'Personnaliser le profil','')
@@ -692,11 +666,7 @@ func _open_editor(id: String) -> void:
 	details.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	details.add_theme_constant_override('separation',6)
 	identity.add_child(details)
-	editor_preview_name=_label(details,record.get('display_name','Votre profil'),22)
-	editor_preview_name.hide()
-	editor_preview_name.clip_text=true
-	editor_preview_name.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	_label(details,'Votre pseudo',16,true)
+	_label(details,'Votre pseudo · Caramiel',16,true)
 	name_edit=LineEdit.new()
 	name_edit.name='profile_name'
 	name_edit.text=record.get('display_name','Joueur '+str(ProfileService.profiles.size()+1))
@@ -708,29 +678,6 @@ func _open_editor(id: String) -> void:
 	details.add_child(name_edit)
 	editor_name_count=_label(details,'',14,true)
 	name_edit.text_changed.connect(func(_text): _refresh_editor_preview())
-	var gallery_header=HBoxContainer.new()
-	panel.add_child(gallery_header)
-	_button(gallery_header,'Avatars',func(): _switch_editor_images(false),'profile_tab_avatars').custom_minimum_size.y=38
-	_button(gallery_header,'Mes images',func(): _switch_editor_images(true),'profile_tab_images').custom_minimum_size.y=38
-	var clear_image=_button(gallery_header,'Avatar classique',func():
-		editor_image=''
-		_refresh_editor_preview()
-		_refresh_editor_choices(),'clear_profile_image')
-	clear_image.custom_minimum_size.y=38
-	clear_image.tooltip_text='Retirer la photo locale et garder votre avatar de la boutique.'
-	editor_image_status=_label(panel,'',14,true)
-	var gallery_scroll=ScrollContainer.new()
-	gallery_scroll.name='profile_avatar_gallery'
-	gallery_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	gallery_scroll.follow_focus=true
-	gallery_scroll.custom_minimum_size.y=78
-	panel.add_child(gallery_scroll)
-	editor_gallery=_grid(gallery_scroll,160,6)
-	editor_gallery.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	var image_actions=HBoxContainer.new()
-	panel.add_child(image_actions)
-	_button(image_actions,'Ouvrir le dossier',_open_profile_images,'open_profile_images').custom_minimum_size.y=38
-	_button(image_actions,'Actualiser les images',_reload_profile_images,'refresh_profile_images').custom_minimum_size.y=38
 	editor_keyboard=load('res://scripts/ui/virtual_keyboard.gd').new()
 	editor_keyboard.name='profile_keyboard'
 	panel.add_child(editor_keyboard)
@@ -738,7 +685,6 @@ func _open_editor(id: String) -> void:
 	editor_keyboard.submitted.connect(_submit_profile)
 	editor_keyboard.cancelled.connect(_back)
 	editor_keyboard.layout_changed.connect(_editor_layout_changed)
-	_refresh_editor_choices()
 	_refresh_editor_preview()
 	if not id.is_empty():
 		_button(content,'Supprimer ce profil',_delete_profile,'delete_profile')
@@ -758,99 +704,10 @@ func _editor_layout_changed() -> void:
 
 func _refresh_editor_preview() -> void:
 	if not is_instance_valid(editor_preview):return
-	var item=ShopService.item(editor_avatar)
-	editor_preview.color=Color(item.get('color','#527FA3'))
-	editor_preview.variant={'H':0,'O':2,'F':1,'R':2}.get(item.get('symbol','H'),0)
 	editor_preview.frame=editor_record.get('equipped',{}).get('frame','frame_default')
 	editor_preview.frame_spec=ShopService.item(editor_preview.frame)
-	editor_preview.set_local_image(editor_image)
 	editor_preview.queue_redraw()
-	editor_preview_name.text=name_edit.text if not name_edit.text.is_empty() else 'Votre profil'
 	editor_name_count.text='%d / 16 caractères · enregistré seulement avec Valider'%name_edit.text.length()
-
-func _switch_editor_images(local: bool) -> void:
-	editor_image_tab=local
-	_refresh_editor_choices()
-
-func _refresh_editor_choices() -> void:
-	if not is_instance_valid(editor_gallery):return
-	for child in editor_gallery.get_children():
-		editor_gallery.remove_child(child)
-		child.queue_free()
-	editor_avatar_buttons.clear()
-	if editor_image_tab:
-		var images=LocalAvatars.list_images()
-		editor_image_status.text='%d image(s) locale(s) · PNG, JPG ou WEBP · bouton Actualiser après un ajout'%images.size()
-		for item in images:
-			var filename:String=item.filename
-			_add_editor_avatar_choice(item.name,editor_avatar,filename,'image_'+filename.sha256_text().substr(0,12))
-		if images.is_empty():
-			_label(editor_gallery,'Ajoutez vos images dans le dossier images_profil, puis cliquez sur Actualiser.',0,true)
-	else:
-		editor_image_status.text='Vos avatars gratuits et ceux déjà obtenus dans la boutique.'
-		for item in ShopService.catalog:
-			if item.type!='avatar':continue
-			if item.price!=0 and not (not editor_record.is_empty() and item.id in editor_record.owned_items):continue
-			_add_editor_avatar_choice(item.name,item.id,'','avatar_'+item.id)
-	if not editor_image.is_empty() and LocalAvatars.texture_for(editor_image)==null:
-		editor_image_status.text+=' · Image absente : votre avatar classique reste affiché.'
-	_responsive()
-	_editor_layout_changed()
-
-func _add_editor_avatar_choice(title: String,avatar_id: String,filename: String,key: String) -> void:
-	var chosen=editor_image==filename and (not filename.is_empty() or editor_avatar==avatar_id)
-	var button=_button(editor_gallery,'',func():
-		editor_avatar=avatar_id
-		editor_image=filename
-		_refresh_editor_preview()
-		for other in editor_avatar_buttons:
-			var selected=other.get_meta('avatar_image')==editor_image and (not editor_image.is_empty() or other.get_meta('avatar_id')==editor_avatar)
-			other.theme_type_variation='NavigationSelected' if selected else 'Button'
-			var caption=other.find_child('avatar_choice_label',true,false)
-			if caption!=null:caption.add_theme_color_override('font_color',other.get_theme_color('font_color',other.theme_type_variation)),key)
-	button.set_meta('avatar_image',filename)
-	button.set_meta('avatar_id',avatar_id)
-	button.custom_minimum_size.y=76
-	button.theme_type_variation='NavigationSelected' if chosen else 'Button'
-	button.tooltip_text=filename if not filename.is_empty() else title
-	var row=HBoxContainer.new()
-	row.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	button.add_child(row)
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left=8;row.offset_right=-8;row.offset_top=6;row.offset_bottom=-6
-	var avatar=Avatar.new()
-	avatar.custom_minimum_size=Vector2(52,52)
-	avatar.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	var spec=ShopService.item(avatar_id)
-	avatar.color=Color(spec.get('color','#527FA3'))
-	avatar.variant={'H':0,'O':2,'F':1,'R':2}.get(spec.get('symbol','H'),0)
-	avatar.set_local_image(filename)
-	row.add_child(avatar)
-	var label=Label.new()
-	label.text=title
-	label.clip_text=true;label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	label.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	label.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	label.name='avatar_choice_label'
-	label.add_theme_color_override('font_color',button.get_theme_color('font_color',button.theme_type_variation))
-	row.add_child(label)
-	editor_avatar_buttons.append(button)
-
-func _reload_profile_images() -> void:
-	LocalAvatars.refresh()
-	_refresh_editor_choices()
-	_refresh_editor_preview()
-	_update_header()
-
-func _open_profile_images() -> void:
-	var folder=LocalAvatars.folder_path()
-	var result=DirAccess.make_dir_recursive_absolute(folder)
-	if result!=OK and result!=ERR_ALREADY_EXISTS:
-		_confirm('Dossier indisponible','Impossible de créer le dossier images_profil. Choisissez un emplacement accessible pour les fichiers du programme.','Compris',func():pass)
-		return
-	if OS.shell_open(folder)!=OK:
-		_confirm('Dossier des images',folder+'\nOuvrez ce dossier dans votre explorateur, ajoutez une image PNG, JPG ou WEBP, puis utilisez Actualiser.','Compris',func():pass)
 
 func _submit_profile() -> void:
 	if is_instance_valid(modal): return
@@ -859,14 +716,14 @@ func _submit_profile() -> void:
 		return
 	var result: Dictionary
 	if editor_id.is_empty():
-		result=ProfileService.create_profile(name_edit.text,editor_avatar,editor_image)
+		result=ProfileService.create_profile(name_edit.text)
 		if not result.ok and result.get('data') is Dictionary and result.data.has('id'):
 			_pending_created_id=result.data.id
 			_confirm('Profil créé, sélection à terminer',result.error+' Le profil est conservé. Réessayer sélectionnera ce profil sans en créer un deuxième.','Réessayer',func(): _select_profile(_pending_created_id))
 			return
 	else:
 		if not _result(ProfileService.select_profile(editor_id)): return
-		result=ProfileService.update_profile(name_edit.text,editor_avatar,editor_image)
+		result=ProfileService.update_profile(name_edit.text)
 	if _result(result,'✓ Profil créé' if editor_id.is_empty() else '✓ Profil modifié',_submit_profile): _show_screen('home')
 
 func _delete_profile() -> void:
@@ -926,7 +783,6 @@ func _home() -> void:
 			_add_home_game(home_game_library,entries[index],true)
 	_fit_home_library()
 	if PlatformService.visuals_3d:
-		_button(content,'Mon personnage 3D',func():_show_screen('character'),'home_character')
 		_button(content,'Balade au parc des Cimes',_open_alpine_park,'home_alpine_park')
 		_button(content,'Explorer le quartier et le lycée en 3D',func():_show_screen('campus3d'),'home_campus_3d')
 
@@ -941,7 +797,7 @@ func _add_home_game(host: Node,entry: Dictionary,compact: bool) -> Control:
 	host.add_child(card)
 	card.configure(definition,educational or entry.id in AppState.profile.owned_items,educational,compact)
 	card.play_requested.connect(_launch_library_game)
-	card.details_requested.connect(func(id): shop_filter=4;shop_inventory=false;_show_screen('shop');_focus_product.call_deferred(id))
+	card.details_requested.connect(func(id): shop_filter=3;shop_inventory=false;_show_screen('shop');_focus_product.call_deferred(id))
 	var cover=card.find_child('game_cover_'+entry.id,true,false)
 	if cover!=null:
 		cover.name='home_education_cover' if educational else 'library_cover_'+entry.id
@@ -1127,24 +983,6 @@ func _game() -> void:
 	_responsive()
 
 func _shop() -> void:
-	if not PlatformService.visuals_3d:
-		_console_shop()
-		return
-	var sections=HBoxContainer.new()
-	sections.add_theme_constant_override('separation',10)
-	content.add_child(sections)
-	var dressing=_button(sections,'Dressing 3D',func():shop_section='dressing';_show_screen('shop'),'shop_dressing')
-	var console=_button(sections,'Jeux et thèmes',func():shop_section='console';_show_screen('shop'),'shop_console')
-	(dressing if shop_section=='dressing' else console).theme_type_variation='NavigationSelected'
-	if shop_section=='dressing':
-		var store=load("res://scripts/ui/wardrobe_shop.gd").new()
-		store.host=self
-		content.add_child(store)
-		store.navigation_changed.connect(_wire_navigation)
-		_button(content,'Visage et personnage',func():_show_screen('character'),'shop_character')
-	else:_console_shop()
-
-func _console_shop() -> void:
 	_label(content,'La boutique CIEL',28)
 	var wallet=_panel(content)
 	wallet.name='shop_wallet'
@@ -1157,7 +995,7 @@ func _console_shop() -> void:
 	filter.name='shop_filter'
 	filter.custom_minimum_size=Vector2(180,42)
 	filter.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	for title in ['Tout découvrir','Avatars','Thèmes','Cadres','Jeux']:filter.add_item(title)
+	for title in ['Tout découvrir','Thèmes','Cadres','Jeux']:filter.add_item(title)
 	filter.selected=shop_filter
 	filter.item_selected.connect(func(index):shop_filter=index;_show_screen('shop'))
 	bar.add_child(filter)
@@ -1170,7 +1008,8 @@ func _console_shop() -> void:
 	var count=0
 	var product_card: Script = load("res://scripts/ui/product_card.gd")
 	for item in ShopService.catalog:
-		if shop_filter>0 and item.type!=['','avatar','theme','frame','game'][shop_filter]:continue
+		if item.type == 'avatar': continue
+		if shop_filter>0 and item.type!=['','theme','frame','game'][shop_filter]:continue
 		var owned=item.id in AppState.profile.owned_items
 		if shop_inventory and not owned:continue
 		var card = product_card.new()
@@ -1564,8 +1403,6 @@ func _back() -> void:
 		'profiles':
 			if AppState.profile.is_empty(): _request_quit()
 			else: _show_screen('home')
-		'character_walk': _show_screen('character')
-		'character': _leave_character()
 		'shop': _show_screen('home')
 		'dev_terminal': _show_screen('profiles')
 
@@ -1649,15 +1486,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed('tab_previous'): step=-1
 		if step!=0:
 			get_viewport().set_input_as_handled()
-			if screen=='shop' and shop_section=='dressing':
-				var store=content.get_node_or_null('wardrobe_shop')
-				if store!=null:
-					var choices=store.find_child('wardrobe_category',true,false)
-					var selected=posmod(store.category+step,store.SLOTS.size())
-					choices.select(selected);choices.item_selected.emit(selected)
-				return
 			if screen=='settings': settings_category=posmod(settings_category+step,8)
-			else: shop_filter=posmod(shop_filter+step,5)
+			else: shop_filter=posmod(shop_filter+step,4)
 			_show_screen(screen)
 
 func _process(delta: float) -> void:
@@ -1704,26 +1534,6 @@ func _music_selection(host: Node) -> void:
 
 func _game_controls_hint() -> String:
 	return '%s : interagir · %s : sprint · %s : missions · %s : carte · %s : pause' % [InputSetup.label_for('game_interact'), InputSetup.label_for('game_sprint'), InputSetup.label_for('game_missions'), InputSetup.label_for('game_map'), InputSetup.label_for('pause')]
-
-func _character() -> void:
-	var panel=load("res://scripts/ui/character_configurator.gd").new()
-	content.add_child(panel)
-	panel.close_requested.connect(_leave_character)
-	panel.navigation_changed.connect(_wire_navigation)
-	panel.walk_requested.connect(func():
-		if panel.dirty:_confirm("Tester le personnage enregistré ?","Le test utilise la dernière apparence enregistrée. Les essais non enregistrés seront abandonnés.","Tester",func():_show_screen("character_walk"))
-		else:_show_screen("character_walk"))
-
-func _leave_character() -> void:
-	var panel=content.get_node_or_null("character_configurator")
-	if panel!=null and panel.dirty:
-		_confirm("Quitter le configurateur ?","Les essais non enregistrés seront abandonnés. Les achats déjà enregistrés sont conservés.","Quitter",func():_show_screen('home'))
-	else:_show_screen('home')
-
-func _character_walk() -> void:
-	var panel=load("res://scripts/ui/character_walk_panel.gd").new()
-	content.add_child(panel)
-	panel.close_requested.connect(func():_show_screen("character"))
 
 var _campus_start := "square"
 
