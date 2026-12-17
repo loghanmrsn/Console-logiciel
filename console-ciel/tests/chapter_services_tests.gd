@@ -102,7 +102,7 @@ func _test_first_chapter() -> void:
 	_check(not investigation.conclusion(2).ok, "Bilan du deuxième chapitre encore verrouillé")
 	var first_bilan: Dictionary = investigation.conclusion()
 	_check(first_bilan.ok and first_bilan.data.chapter == 1 and first_bilan.data.missions.size() == 3, "Ancien appel conclusion() reste limité au premier chapitre")
-	_ok(shop.purchase("avatar_orbit"), "Acheter un avatar à 20 points avant la transition d’étage")
+	_ok(shop.purchase("frame_round"), "Acheter un cadre à 20 points avant la transition d’étage")
 	_ok(shop.equip("theme_brume"), "Équipement de profil enregistré")
 	_check(state.profile.wallet.points == 130 and state.profile.progress.run_reward_points == 150, "Achat conserve le total gagné et débite uniquement le portefeuille")
 	chapter_one_snapshot = state.profile.duplicate(true)
@@ -218,9 +218,10 @@ func _test_legacy_expansion() -> void:
 		return
 	_check(read.migration_required and FileAccess.get_file_as_string(_profile_path(legacy.id)) == original, "Lecture reconnaît l’enrichissement sans écrire sur l’original")
 	var expected: Dictionary = legacy.duplicate(true)
+	expected.erase("avatar_image")
 	for id in saves.CHAPTER_TWO_IDS + saves.CHAPTER_THREE_IDS + saves.CHAPTER_FOUR_IDS + saves.CHAPTER_FIVE_IDS:
 		expected.progress.observations[id] = []
-	_check(read.data == expected, "Migration ajoute seulement six listes : identité, avatar local, missions, indices, récompenses, points, achats et checkpoint restent fidèles")
+	_check(read.data == expected, "Migration vers Caramiel et ajout des listes : identité, missions, indices, récompenses, points, achats et checkpoint restent fidèles")
 	saves.simulate_write_failure = true
 	_check(not profiles.select_profile(legacy.id).ok, "Échec de persistance de l’enrichissement signalé")
 	saves.simulate_write_failure = false
@@ -230,7 +231,7 @@ func _test_legacy_expansion() -> void:
 	_check(not saves.read_profile(legacy.id).migration_required and not state.profile.progress.legacy_migration_notice, "L’enrichissement ne répète pas la migration ni l’avis du prototype")
 	_check(investigation.can_use_elevator() and investigation.conclusion(1).ok, "Ancien premier chapitre terminé ouvre directement l’ascenseur et son bilan")
 	_ok(investigation.enter_chapter(2), "Ancienne sauvegarde continue réellement au chapitre 2")
-	_check(state.profile.progress.completed_missions == saves.CHAPTER_ONE_IDS and state.profile.wallet.points == 130 and state.profile.owned_items.has("avatar_orbit"), "Nouveau chapitre conserve fidèlement les acquis de l’ancienne sauvegarde")
+	_check(state.profile.progress.completed_missions == saves.CHAPTER_ONE_IDS and state.profile.wallet.points == 130 and state.profile.owned_items.has("frame_round"), "Nouveau chapitre conserve fidèlement les acquis de l’ancienne sauvegarde")
 	_reload(first_id, "Revenir au profil principal après la copie ancienne")
 
 func _test_six_mission_migration() -> void:
@@ -250,9 +251,10 @@ func _test_six_mission_migration() -> void:
 	if not _ok(read, "Sauvegarde 0.6.1 reconnue sans rejouer ses six missions"):
 		return
 	var expected: Dictionary = legacy.duplicate(true)
+	expected.erase("avatar_image")
 	for id in saves.CHAPTER_THREE_IDS + saves.CHAPTER_FOUR_IDS + saves.CHAPTER_FIVE_IDS:
 		expected.progress.observations[id] = []
-	_check(read.migration_required and read.data == expected and FileAccess.get_file_as_string(_profile_path(legacy.id)) == original, "Lecture ajoute uniquement les trois listes du code sans écrire le document original")
+	_check(read.migration_required and read.data == expected and FileAccess.get_file_as_string(_profile_path(legacy.id)) == original, "Lecture migre vers Caramiel et complète les observations sans écrire le document original")
 	saves.simulate_write_failure = true
 	_check(not profiles.select_profile(legacy.id).ok, "Échec de migration 0.6.1 signalé")
 	saves.simulate_write_failure = false
@@ -313,7 +315,7 @@ func _test_profiles_and_replay() -> void:
 	_check(state.profile == before and investigation.current_chapter() == 2, "Changement de profil restaure le bon étage et ses données")
 	_ok(profiles.start_game(), "Rejouer l’enquête entière")
 	_check(investigation.current_chapter() == 1 and not investigation.can_use_elevator() and state.profile.progress.completed_missions.is_empty() and state.profile.progress.run_reward_points == 0, "Rejeu revient au premier chapitre, referme l’ascenseur et efface les six objectifs")
-	_check(state.profile.wallet.points == 280 and state.profile.rewarded_missions.size() == 6 and state.profile.owned_items.has("avatar_orbit"), "Rejeu préserve tous les gains antérieurs et les achats")
+	_check(state.profile.wallet.points == 280 and state.profile.rewarded_missions.size() == 6 and state.profile.owned_items.has("frame_round"), "Rejeu préserve tous les gains antérieurs et les achats")
 	for id in saves.CHAPTER_ONE_IDS:
 		_complete(id, 0)
 	_ok(investigation.enter_chapter(2), "Rejeu déverrouille à nouveau le trajet vers l’étage")
@@ -322,7 +324,7 @@ func _test_profiles_and_replay() -> void:
 	_check(state.profile.wallet.points == 280 and state.profile.progress.run_reward_points == 0 and investigation.conclusion(2).data.run_reward_points == 0, "Aucune des six missions ne rapporte une seconde récompense au rejeu")
 	_ok(profiles.reset_progress(), "Réinitialiser la progression depuis les paramètres")
 	_check(not state.profile.progress.started and investigation.current_chapter() == 1 and state.profile.progress.observations.size() == 13 and state.profile.progress.completed_missions.is_empty(), "Réinitialisation remet les treize listes et les cinq chapitres au début")
-	_check(state.profile.wallet.points == 280 and state.profile.rewarded_missions.size() == 6 and state.profile.owned_items.has("avatar_orbit"), "Réinitialisation conserve les données économiques")
+	_check(state.profile.wallet.points == 280 and state.profile.rewarded_missions.size() == 6 and state.profile.owned_items.has("frame_round"), "Réinitialisation conserve les données économiques")
 	_check(not investigation.enter_chapter(2).ok and not investigation.conclusion(2).ok, "Après réinitialisation, ascenseur et bilan redeviennent verrouillés")
 
 func _complete(id: String, expected_reward: int = 50) -> void:
