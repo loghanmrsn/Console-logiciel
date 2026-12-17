@@ -1,6 +1,5 @@
 extends Node
 
-const LocalAvatarLibrary := preload("res://scripts/services/local_avatar_library.gd")
 const PseudoPolicy := preload("res://scripts/services/pseudo_policy.gd")
 const DevProfile := preload("res://scripts/services/dev_profile.gd")
 
@@ -55,11 +54,8 @@ func create_profile(display_name: String, avatar_id: String = "avatar_default", 
 		return name
 	var policy := PseudoPolicy.validate_new_name(str(name.data))
 	if not policy.ok: return policy
-	var avatar := ShopService.item(avatar_id)
-	if avatar.is_empty() or avatar.type != "avatar" or int(avatar.price) != 0:
-		return SaveService._fail("Choisissez un avatar gratuit pour créer le profil.")
-	if not avatar_image.is_empty() and (not LocalAvatarLibrary.is_safe_filename(avatar_image) or LocalAvatarLibrary.texture_for(avatar_image) == null):
-		return SaveService._fail("Choisissez une image locale valide dans le dossier images_profil.")
+	if avatar_id != "avatar_default" or not avatar_image.is_empty():
+		return SaveService._fail("Seul Caramiel est disponible.")
 	var id := _new_id()
 	while FileAccess.file_exists(SaveService._path("profiles/%s.json" % id)):
 		id = _new_id()
@@ -69,10 +65,6 @@ func create_profile(display_name: String, avatar_id: String = "avatar_default", 
 		"equipped": {"avatar": avatar_id, "theme": "theme_brume", "frame": "frame_default"},
 		"rewarded_missions": [], "progress": _empty_progress()
 	}
-	if avatar_id not in document.owned_items:
-		document.owned_items.append(avatar_id)
-	if not avatar_image.is_empty():
-		document["avatar_image"] = avatar_image
 	var saved := SaveService.write_profile(document)
 	if not saved.ok:
 		return saved
@@ -106,7 +98,7 @@ func select_profile(id: String) -> Dictionary:
 	last_profile_id = id
 	return loaded
 
-func update_profile(display_name: String, avatar_id: String, avatar_image: String = "") -> Dictionary:
+func update_profile(display_name: String, avatar_id: String = "avatar_default", avatar_image: String = "") -> Dictionary:
 	if AppState.profile.is_empty():
 		return SaveService._fail("Aucun profil actif.")
 	var name := SaveService.validate_display_name(display_name)
@@ -117,23 +109,10 @@ func update_profile(display_name: String, avatar_id: String, avatar_image: Strin
 		if not policy.ok: return policy
 	if is_super_admin() and str(name.data) != SaveService.DEV_PROFILE_NAME:
 		return SaveService._fail("Le profil super administrateur conserve le nom Dev.")
-	var avatar := ShopService.item(avatar_id)
-	if avatar.is_empty() or avatar.type != "avatar" or avatar_id not in AppState.profile.owned_items:
-		return SaveService._fail("Cet avatar n'est pas possédé.")
-	if not avatar_image.is_empty():
-		if not LocalAvatarLibrary.is_safe_filename(avatar_image):
-			return SaveService._fail("Le nom de l'image de profil locale est invalide.")
-		# Un renommage garde une référence existante même si l'image a été retirée.
-		# Une nouvelle sélection doit en revanche pouvoir être réellement décodée.
-		if avatar_image != AppState.profile.get("avatar_image", "") and LocalAvatarLibrary.texture_for(avatar_image) == null:
-			return SaveService._fail("Choisissez une image locale valide dans le dossier images_profil.")
+	if avatar_id != "avatar_default" or not avatar_image.is_empty():
+		return SaveService._fail("Seul Caramiel est disponible.")
 	var document: Dictionary = AppState.profile.duplicate(true)
 	document.display_name = name.data
-	document.equipped.avatar = avatar_id
-	if avatar_image.is_empty():
-		document.erase("avatar_image")
-	else:
-		document["avatar_image"] = avatar_image
 	var saved := SaveService.write_profile(document)
 	if not saved.ok:
 		return saved

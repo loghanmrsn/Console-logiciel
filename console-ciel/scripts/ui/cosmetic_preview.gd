@@ -8,13 +8,10 @@ func configure(value: Dictionary) -> void:
 	item = value
 	custom_minimum_size = Vector2(0, 92)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if item.type != 'theme':
+	if item.type == 'frame':
 		var icon := Avatar.new()
-		icon.color = Color(item.get('color', '#527FA3'))
-		icon.variant = {'H':0, 'O':2, 'F':1, 'R':2}.get(item.get('symbol', 'H'), 0)
-		if item.type == 'frame':
-			icon.frame = item.id
-			icon.frame_spec = item
+		icon.frame = item.id
+		icon.frame_spec = item
 		icon.custom_minimum_size = Vector2(72, 72)
 		add_child(icon)
 		resized.connect(func(): icon.position = (size - Vector2(72, 72)) / 2; icon.size = Vector2(72, 72))

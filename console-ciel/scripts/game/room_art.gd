@@ -1,6 +1,6 @@
 extends RefCounted
 ## Original SVG palette, shared by the real room and its home preview.
-const PREVIEW_CHARACTER=preload('res://assets/art/character/down_0.svg')
+const FRAMES=preload('res://assets/art/character/walk.tres')
 const TEXTURES={
 	'cabinet':preload('res://assets/art/world/cabinet.svg'),
 	'chair':preload('res://assets/art/world/chair.svg'),
@@ -75,5 +75,6 @@ static func draw_preview(canvas: CanvasItem,rect: Rect2) -> void:
  for extra in EXTRAS:canvas.draw_texture_rect(TEXTURES[extra[0]],extra[1],false)
  canvas.draw_texture_rect(TEXTURES.elevator_locked,Rect2(835,389,112,87),false)
  canvas.draw_texture(TEXTURES.door_closed,Vector2(616,276))
- canvas.draw_texture_rect(PREVIEW_CHARACTER,Rect2(276,374,52,58),false)
+ canvas.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+ canvas.draw_texture_rect(FRAMES.get_frame_texture("down",0),Rect2(273,374,58,58),false)
  canvas.draw_set_transform(Vector2.ZERO)

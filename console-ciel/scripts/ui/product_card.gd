@@ -14,7 +14,7 @@ func configure(item: Dictionary, owned: bool, equipped: bool, enough: bool) -> v
 	var heading = HBoxContainer.new()
 	heading.add_theme_constant_override('separation', 8)
 	column.add_child(heading)
-	var category = _label({'avatar':'AVATAR', 'theme':'THÈME', 'frame':'CADRE', 'game':'JEU'}.get(item.get('type', ''), 'COLLECTION'), 12, true)
+	var category = _label({'theme':'THÈME', 'frame':'CADRE', 'game':'JEU'}.get(item.get('type', ''), 'COLLECTION'), 12, true)
 	category.autowrap_mode = TextServer.AUTOWRAP_OFF
 	category.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(category)

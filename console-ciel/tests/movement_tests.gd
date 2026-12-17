@@ -41,13 +41,13 @@ func _run() -> void:
 	var stopped: Vector2 = player.position
 	for step in range(5): await physics_frame
 	_check(player.velocity == Vector2.ZERO and player.position == stopped, "Relâcher arrête immédiatement sans glisser")
-	_check(player.sprite.frame == 0 and not player.sprite.is_playing(), "Pose neutre immobile")
+	_check(player.sprite.animation == "idle_right" and player.sprite.is_playing(), "Repos animé dans la dernière direction")
 	var size: Vector2 = player.sprite.sprite_frames.get_frame_texture("down", 0).get_size() * player.sprite.scale
-	_check(size.is_equal_approx(Vector2(64, 72) * .78), "Le suréchantillonnage ne change pas la taille du personnage")
+	_check(size.is_equal_approx(Vector2(64, 64)), "Cellule de Caramiel à l’échelle de la carte")
 	for direction in ["down", "up", "left", "right"]:
 		for index in range(4):
 			var texture: Texture2D = player.sprite.sprite_frames.get_frame_texture(direction, index)
-			_check(texture.get_image().has_mipmaps() and texture.get_width() == 128, "Texture filtrée en haute définition : " + direction + str(index))
+			_check(not texture.get_image().has_mipmaps() and texture.get_size() == Vector2(49, 49) and player.sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Pixels nets sans mipmaps : " + direction + str(index))
 	Input.action_press("game_walk_right" if player.reserve_map_arrow else "game_right")
 	world.set_controls_enabled(false)
 	for step in range(5): await physics_frame

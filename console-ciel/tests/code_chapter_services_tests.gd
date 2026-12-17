@@ -104,7 +104,7 @@ func _test_previous_chapters() -> void:
 		_complete(id)
 	_check(investigation.can_enter_chapter(2) and not investigation.can_enter_chapter(3), "Chapitre 1 terminé ouvre le réseau, mais pas le code")
 	_check(not investigation.enter_chapter(3).ok, "Ascenseur refuse de sauter le chapitre réseau")
-	_ok(shop.purchase("avatar_orbit"), "Achat réel avant la migration et les nouveaux exercices")
+	_ok(shop.purchase("frame_round"), "Achat réel avant la migration et les nouveaux exercices")
 	first_snapshot = state.profile.duplicate(true)
 	_ok(investigation.enter_chapter(2), "Trajet vers le réseau")
 	for id in SECOND:
@@ -230,9 +230,10 @@ func _test_migrations() -> void:
 		if not _ok(loaded, "Document ancien reconnu : " + str(old_count)):
 			continue
 		var expected: Dictionary = legacy.duplicate(true)
+		expected.erase("avatar_image")
 		for id in THIRD + saves.CHAPTER_FOUR_IDS + saves.CHAPTER_FIVE_IDS + (SECOND if old_count == 3 else []):
 			expected.progress.observations[id] = []
-		_check(loaded.migration_required and loaded.data == expected and _disk(legacy.id) == original, "Lecture enrichit les observations, sans écrire ni changer identité, avatar, points, achats ou progression")
+		_check(loaded.migration_required and loaded.data == expected and _disk(legacy.id) == original, "Lecture enrichit les observations, sans écrire ni changer identité, points, achats ou progression")
 		saves.simulate_write_failure = true
 		_check(not profiles.select_profile(legacy.id).ok, "Échec de migration signalé")
 		saves.simulate_write_failure = false
@@ -273,7 +274,7 @@ func _test_replay_and_profile_isolation() -> void:
 	_reload(profile_id)
 	_ok(profiles.start_game(), "Recommencer les trois chapitres")
 	_check(investigation.current_chapter() == 1 and not investigation.can_enter_chapter(3) and state.profile.progress.completed_missions.is_empty(), "Rejeu revient au début et referme le chapitre 3")
-	_check(state.profile.wallet.points == 430 and state.profile.rewarded_missions.size() == 9 and state.profile.owned_items.has("avatar_orbit"), "Rejeu conserve monnaie, neuf récompenses et achats")
+	_check(state.profile.wallet.points == 430 and state.profile.rewarded_missions.size() == 9 and state.profile.owned_items.has("frame_round"), "Rejeu conserve monnaie, neuf récompenses et achats")
 	for chapter in [1, 2, 3]:
 		if chapter > 1:
 			_ok(investigation.enter_chapter(chapter), "Accès au chapitre rejoué : " + str(chapter))

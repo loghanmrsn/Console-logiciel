@@ -34,7 +34,7 @@ func purchase(id: String) -> Dictionary:
 	var product := item(id)
 	if product.is_empty():
 		return SaveService._fail("Article inconnu.")
-	if product.get("type") not in ["avatar", "theme", "frame", "game"]:
+	if product.get("type") not in ["theme", "frame", "game"]:
 		return SaveService._fail("Type d'article invalide.")
 	var minimum_paid_price := 200 if product.type == "game" else 20
 	var maximum_price: int = SaveService.MAX_POINTS if product.type == "game" else 100
@@ -69,14 +69,11 @@ func equip(id: String) -> Dictionary:
 	var profile: Dictionary = AppState.profile.duplicate(true)
 	if id not in profile.owned_items:
 		return SaveService._fail("Cet article n'est pas possédé.")
-	if product.type not in ["avatar", "theme", "frame"]:
+	if product.type not in ["theme", "frame"]:
 		return SaveService._fail("Type d'équipement inconnu.")
-	# Rééquiper l'avatar courant doit aussi retirer une image personnelle active.
-	if profile.equipped.get(product.type) == id and not (product.type == "avatar" and profile.has("avatar_image")):
+	if profile.equipped.get(product.type) == id:
 		return SaveService._ok(product)
 	profile.equipped[product.type] = id
-	if product.type == "avatar":
-		profile.erase("avatar_image")
 	var saved := SaveService.write_profile(profile)
 	if not saved.ok:
 		return saved
