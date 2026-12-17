@@ -1,24 +1,18 @@
 extends Control
 ## Perspective cutaway of the bus: fixed design coordinates, scaled to the panel.
-const GUEST = preload("res://assets/art/character/down_0.svg")
-const WALK = preload("res://assets/art/character/down_1.svg")
-const BACK = preload("res://assets/art/character/up_0.svg")
+const FRAMES = preload("res://assets/art/character/walk.tres")
 var phase := 0
 var amount := 0.0
 var scenery := 0.0
 var destination := ""
 var _styles: Dictionary = {}
-var avatar3d: Control
 const DARK := Color("263c46")
 const METAL := Color("8fa5a7")
 const RAIL := Color("dbc46f")
 func _ready() -> void:
 	resized.connect(queue_redraw)
-	if not PlatformService.visuals_3d: return
-	avatar3d=load("res://scripts/character/character_view.gd").new()
-	avatar3d.preview_mode=false
-	avatar3d.configure(CharacterService.current().appearance)
-	add_child(avatar3d)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
 func _draw() -> void:
 	if size.x<1 or size.y<1: return
 	draw_set_transform(Vector2.ZERO,0,Vector2(size.x/960.0,size.y/340.0))
@@ -45,7 +39,7 @@ func _draw() -> void:
 	_windows(true)
 	# Driver seat and dashboard with steering wheel and instruments.
 	draw_style_box(_style(Color("3f5c68"),6),Rect2(302,138,110,57))
-	draw_texture_rect(BACK,Rect2(326,116,35,41),false,Color("cad8dc"))
+	draw_texture_rect(FRAMES.get_frame_texture("up", 0),Rect2(326,116,35,41),false)
 	_poly([Vector2(304,142),Vector2(421,143),Vector2(442,179),Vector2(289,176)],DARK)
 	draw_arc(Vector2(371,161),17,0,TAU,32,Color("172f3a"),5,true)
 	draw_line(Vector2(356,161),Vector2(386,161),METAL,3)
@@ -65,8 +59,8 @@ func _draw() -> void:
 			_seat_back(at,row.w,row.h)
 			if not (side==1 and row.y==245.0): _seat_front(at,row.w)
 	# Quiet passengers face towards the driver, without dialogue.
-	draw_texture_rect(BACK,Rect2(348,130,31,36),false,Color("d2c3b9"))
-	draw_texture_rect(BACK,Rect2(169,219,43,50),false,Color("b7c5b4"))
+	draw_texture_rect(FRAMES.get_frame_texture("up", 0),Rect2(348,130,31,36),false)
+	draw_texture_rect(FRAMES.get_frame_texture("up", 0),Rect2(169,219,43,50),false)
 	_seat_front(Vector2(365,187),62)
 	_seat_front(Vector2(196,316),124)
 	# Ticket reader, handrails and stop request buttons.
@@ -89,23 +83,11 @@ func _draw() -> void:
 	if phase==1: guest=reader.lerp(seat,clampf((amount-.65)/.35,0,1))
 	if phase==3: guest=seat.lerp(exit,amount)
 	var walking := phase in [0,3] or phase==1 and amount>.65
-	var texture: Texture2D=WALK if walking and int(amount*12)%2==1 else GUEST
-	if is_instance_valid(avatar3d):
-		var factor=Vector2(size.x/960.0,size.y/340.0)
-		avatar3d.size=Vector2(50,74)*factor
-		avatar3d.position=(guest-Vector2(25,72))*factor
-		avatar3d.walking=walking
-		avatar3d.seated=phase==2 or phase==1 and amount>.96
-		avatar3d.heading=PI if phase==2 else 0.0
-		avatar3d.phase=amount*1.5
-		avatar3d.refresh()
-	else:
-		draw_texture_rect(texture,Rect2(guest-Vector2(24,61),Vector2(48,61)),false)
+	var facing := ("right" if phase == 3 else "left") if walking else "down"
+	var frame := int(amount * 12) % 4 if walking else 0
+	draw_texture_rect(FRAMES.get_frame_texture(facing, frame),Rect2(guest-Vector2(30,58),Vector2(60,60)),false)
 	if phase==2 or phase==1 and amount>.96:
 		_seat_front(seat,91)
-		for x in [-10,10]:
-			draw_line(seat+Vector2(x,-10),seat+Vector2(x+4,5),Color("3a5666"),5)
-			draw_circle(seat+Vector2(x+7,7),4,DARK)
 	elif phase==1 and amount<.65:
 		var card := (reader-Vector2(0,37)).lerp(Vector2(741,167),clampf(amount/.5,0,1))
 		draw_style_box(_style(Color("c6d6b9"),2),Rect2(card,Vector2(21,12)))
