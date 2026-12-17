@@ -53,7 +53,7 @@ func _run() -> void:
 	_test_legacy_migration("cour")
 	_ok(investigation.travel_zone("building_02"), "Entrée du hall")
 	_test_legacy_migration("ancien grand bâtiment 0.10.0")
-	_ok(shop.purchase("avatar_orbit"), "Achat conservé pendant le séjour")
+	_ok(shop.purchase("frame_round"), "Achat conservé pendant le séjour")
 	hotel_wallet = state.profile.wallet.duplicate(true)
 	hotel_inventory = state.profile.owned_items.duplicate(true)
 	hotel_rewards = state.profile.rewarded_missions.duplicate(true)
