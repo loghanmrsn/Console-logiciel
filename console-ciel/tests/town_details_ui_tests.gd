@@ -19,7 +19,12 @@ func _finish() -> void:
 			_check(app.demo.world.get_world_2d().direct_space_state.intersect_ray(ray).is_empty(),"Parvis dégagé : "+building.title)
 	if app.demo.campus_map.expanded: app.demo.campus_map.toggle_map()
 	app.demo.hotel_story.objective_panel.visible=false
-	for view in [{"at":Vector2(2405,1135),"name":"poste"},{"at":Vector2(4505,1135),"name":"fleuriste"},{"at":Vector2(685,2435),"name":"cycles"},{"at":Vector2(2895,665),"name":"marche"},{"at":Vector2(3385,3855),"name":"musique"},{"at":Vector2(2930,2250),"name":"fontaine"}]:
+	for view in [
+		{"at":Vector2(3665,2020),"name":"poste"},
+		{"at":Vector2(4155,2020),"name":"fleuriste"},
+		{"at":Vector2(2610,2880),"name":"mairie"},
+		{"at":Vector2(3665,1520),"name":"sudo_hack"},
+		{"at":Town.FOUNTAIN+Vector2(0,185),"name":"fontaine"}]:
 		app.demo.world.player.position=view.at
 		app.demo.world.player.reset_physics_interpolation()
 		await _frames(10)
