@@ -48,8 +48,8 @@ func set_visual_scale(multiplier: float) -> void:
 		avatar3d.position=Vector2(-28,-77)*multiplier
 	if sprite==null: return
 	var width := sprite.sprite_frames.get_frame_texture("down",0).get_width()
-	sprite.scale=Vector2.ONE*(.78*64.0/width)*multiplier
-	sprite.position=Vector2(0,-23)*multiplier
+	sprite.scale=Vector2.ONE*(.94*64.0/width)*multiplier
+	sprite.position=Vector2(0,-27)*multiplier
 
 func _physics_process(delta: float) -> void:
 	var router := get_node_or_null("/root/SceneRouter")
