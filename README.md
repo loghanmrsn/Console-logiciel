@@ -189,3 +189,27 @@ Depuis l’accueil, **Balade au parc des Cimes** ouvre le jardin, la serre, le r
 Sur la place, le panneau près de la fontaine propose deux missions par jour. Une bonne réponse rapporte 15 points, une fois par mission et par profil. L’internat en chantier est visible à côté du lycée. Les trois avatars ont des épaules, des avant-bras et des mollets remodelés. Dans les ateliers, chaque poste pédagogique porte un repère au sol. À pied, la porte du lycée mène à l’accueil. En bus, on descend devant cette même façade, sur le trottoir.
 
 La version **0.38.1** retire la présélection et la tenue Madison du dressing et de la boutique. Les anciens profils restent lisibles : le haut retiré apparaît comme un T-shirt blanc, sans supprimer l’historique des achats ni modifier le solde.
+
+## Version Rust (prototype)
+
+Le [guide du prototype Rust](rust-ciel/README.md) détaille les commandes et les tests. Cette version fonctionne hors ligne, indépendamment de Godot. Elle ne lit ni ne modifie les sauvegardes Godot.
+
+Dans le menu en français, choisissez **Commencer** avec Entrée. Sur la place des Tilleuls, déplacez Caramiel avec les flèches ou ZQSD, maintenez Maj pour sprinter et utilisez Échap pour mettre le jeu en pause ou reprendre. Ce premier parcours en 800 × 480 reprend les sprites de Caramiel, la fontaine animée et les collisions de la place.
+
+### Lancer sur Linux PC ou Raspberry Pi ARM64
+
+Sur un PC Linux x86-64 ou un Raspberry Pi 4 sous Raspberry Pi OS **64 bits** avec bureau (Bookworm ou plus récent), utilisez Rust et Cargo (testés en 1.85.1), un éditeur de liens C tel que GCC, SDL2 ≥ 2.0.12, libpng 1.6, libgcc et la glibc. Sous Bookworm, les paquets de rendu sont `libsdl2-2.0-0` et `libpng16-16`.
+
+Depuis la racine du dépôt, exécutez ces commandes sur la machine qui fera tourner le jeu. Cargo compile pour son architecture sans télécharger de dépendances.
+
+```bash
+cd rust-ciel
+cargo test --locked --offline
+cargo run --release --locked --offline
+```
+
+Si vous disposez du ZIP de test précompilé, ouvrez un terminal dans le dossier contenant les exécutables et lancez `./console-ciel-x86_64` sur PC Linux ou `./console-ciel-arm64` sur Raspberry Pi. Ces exécutables utilisent les mêmes bibliothèques système et fonctionnent sans Rust ni Cargo.
+
+### Vérifications
+
+Les cinq tests Rust passent. Le parcours a été rejoué à froid sous Linux x86-64 dans une fenêtre SDL sur écran X11 virtuel, avec des entrées clavier simulées. Les vérifications couvrent le menu, les déplacements, les collisions, la pause, la reprise et la sortie. L’exécutable Linux ARM64 a été compilé et son format vérifié. **L’essai sur un Raspberry Pi physique reste à faire.**
