@@ -4,7 +4,7 @@ const GlassButton = preload('res://scripts/ui/translucent_button.gd')
 signal selected(id)
 signal edited(id)
 
-func configure(profile: Dictionary, item: Dictionary, recent: bool) -> void:
+func configure(profile: Dictionary, recent: bool) -> void:
 	name = 'profile_card_' + str(profile.id)
 	theme_type_variation = 'CardPanel'
 	var column = VBoxContainer.new()
@@ -32,11 +32,8 @@ func configure(profile: Dictionary, item: Dictionary, recent: bool) -> void:
 	icon.name = 'profile_avatar_' + str(profile.id)
 	icon.custom_minimum_size = Vector2(76, 76)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.color = Color(item.get('color', '#527FA3'))
-	icon.variant = int(item.get('variant', {'H':0, 'O':2, 'F':1, 'R':2}.get(item.get('symbol', 'H'), 0)))
 	icon.frame = profile.equipped.frame
 	icon.frame_spec = ShopService.item(profile.equipped.frame)
-	icon.set_local_image(str(profile.get('avatar_image', '')))
 	identity.add_child(icon)
 	var text_column = VBoxContainer.new()
 	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -46,7 +43,7 @@ func configure(profile: Dictionary, item: Dictionary, recent: bool) -> void:
 	var label = _label(str(profile.display_name), 24)
 	label.name = 'profile_name_' + str(profile.id)
 	text_column.add_child(label)
-	text_column.add_child(_label('Photo personnelle' if icon.image_texture != null else 'Avatar CIEL', 14, true))
+	text_column.add_child(_label('Caramiel', 14, true))
 	column.add_child(HSeparator.new())
 	var statistics = HBoxContainer.new()
 	statistics.add_theme_constant_override('separation', 10)
