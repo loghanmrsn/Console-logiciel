@@ -30,6 +30,12 @@ bash ./Lancer_Console_CIEL.sh
 
 Pour ajouter un raccourci au menu du bureau : `bash ./Installer_raccourci.sh`. Godot n’a pas besoin d’être installé. Ce paquet ARM64 est destiné au Raspberry Pi ; il ne convient pas aux PC Linux x86_64.
 
+## Version Rust (prototype)
+
+**[Télécharger le ZIP pour Raspberry Pi ARM64](https://github.com/loghanmrsn/Console-logiciel/releases/download/rust-prototype-e77a4f86/Console-CIEL-Rust-RaspberryPi-ARM64-e77a4f86.zip)** · [Guide du prototype Rust](https://github.com/loghanmrsn/Console-logiciel/blob/rust-caramiel-e705bb06/rust-ciel/README.md)
+
+Explorez la place des Tilleuls avec Caramiel, indépendamment de Godot et de ses sauvegardes. Ce ZIP est réservé au **Raspberry Pi 4 sous Raspberry Pi OS 64 bits avec bureau**. Après extraction, suivez `Console_CIEL_Rust/DEMARRER.txt`. L’essai sur un Raspberry Pi physique reste à faire.
+
 ## Présentation du logiciel
 
 Console CIEL permet d’apprendre en explorant un atelier, une salle réseau et un espace consacré au code et un laboratoire réseau. Le joueur résout des pannes simulées, gagne des points et personnalise son profil. Tout fonctionne localement, sans compte en ligne ni paiement réel.
