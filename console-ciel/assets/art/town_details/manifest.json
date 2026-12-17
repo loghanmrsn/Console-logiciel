@@ -1,6 +1,6 @@
 {
 	"blender_version": "4.3.2",
-	"catalog_sha256": "e144300533eff4ce319cffa48f3c29361285e1d7f541d800241bf0b1b59ccac6",
+	"catalog_sha256": "e56071c03cbba5ae96b82fc217e2047690faa3c54e9fa730bf876ce00165ed26",
 	"eu_star_count": 12.0,
 	"fr_stripe_order": [
 		"blue",
@@ -12,7 +12,8 @@
 	"license": "CC0-1.0 original artwork",
 	"models_sha256": "93853977998e36b6db796891a73514380e420172b726a57185988e73ede3d51f",
 	"packing_generator_sha256": "e1292d999d2121f2717ec1459793fe5d75ae44119c6c558c8d8ba1d8ecbf7b4b",
-	"rig_sha256": "635b136c8bc14b953f6c974ea5c66e60aa29a73ad973dd351fdddd65335f8ee9",
+	"original_rig_sha256": "635b136c8bc14b953f6c974ea5c66e60aa29a73ad973dd351fdddd65335f8ee9",
+	"rig_sha256": "cc9b1c1ff89fad44e1d30e93d122bda5f7e612ba37528a0d2ee49650b9a410aa",
 	"sprites": {
 		"art_display_110x36": {
 			"alpha": "straight",
