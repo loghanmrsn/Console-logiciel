@@ -597,11 +597,6 @@ func _sync_appearance() -> void:
 		var theme_item: Dictionary = shop.item(str(equipment.get("theme", "theme_brume")))
 		_accent = Color(theme_item.get("accent", "#527fa3"))
 		_floor_lit = Color(theme_item.get("secondary", "#e8eef1"))
-		if is_instance_valid(player):
-			var avatar: Dictionary = shop.item(str(equipment.get("avatar", "avatar_default")))
-			player.accent = Color(avatar.get("color", "#527fa3"))
-			player.set_character(preload("res://scripts/services/character_catalog.gd").record(app.profile).appearance)
-			player.queue_redraw()
 	for target in _targets:
 		target.accent = _accent
 		target.queue_redraw()
@@ -844,9 +839,8 @@ func set_bed_pose(pose: String) -> void:
 	elif was_seated:
 		player.position = HotelLayout.checkpoints("hotel_room_206").room206_bed
 	if was_seated != _hotel_seated(): player.reset_physics_interpolation()
-	if is_instance_valid(player.sprite): player.sprite.visible = player.avatar3d == null and not _hotel_seated()
+	if is_instance_valid(player.sprite): player.sprite.visible = not _hotel_seated()
 	set_meta("hide_character_3d",_hotel_seated())
-	if is_instance_valid(player.avatar3d): player.avatar3d.visible=not _hotel_seated()
 	player.controls_enabled = _controls_enabled and not _hotel_seated()
 	if is_instance_valid(hotel_visual):
 		hotel_visual.bed_pose = _bed_pose
