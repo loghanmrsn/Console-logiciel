@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "specification": "Original Blender models, clear central doors and connected pavements; 40 city buildings. Two render pixels per world pixel, straight alpha, 64 MiB combined RGBA+mip budget.",
-  "buildings": 40,
+  "specification": "Place des Tilleuls, commerces et services. Les décalages partent du coin inférieur gauche de la façade.",
+  "buildings": 14,
   "decorations": [
     {
       "building": 0,
@@ -59,7 +59,7 @@
         36
       ],
       "offset": [
-        24,
+        140,
         4
       ]
     },
@@ -83,12 +83,8 @@
         20
       ],
       "offset": [
-        24,
-        4
-      ],
-      "at": [
-        4365,
-        655
+        70,
+        30
       ]
     },
     {
@@ -101,10 +97,6 @@
       "offset": [
         24,
         4
-      ],
-      "at": [
-        4850,
-        665
       ]
     },
     {
@@ -117,10 +109,6 @@
       "offset": [
         24,
         4
-      ],
-      "at": [
-        5325,
-        665
       ]
     },
     {
@@ -143,335 +131,19 @@
         36
       ],
       "offset": [
-        24,
-        4
-      ],
-      "at": [
-        8380,
-        964
+        1150,
+        40
       ]
     },
     {
       "building": 11,
-      "kind": "residence_planter",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 12,
-      "kind": "health_sign",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 13,
-      "kind": "optician_sign",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 14,
-      "kind": "bicycle",
-      "size": [
-        126,
-        42
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 15,
-      "kind": "bar_barrel",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 16,
-      "kind": "cinema_display",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 17,
       "kind": "restaurant_service",
       "size": [
         110,
         36
       ],
       "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 18,
-      "kind": "art_display",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 19,
-      "kind": "tool_cart",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 20,
-      "kind": "association_board",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 21,
-      "kind": "hotel_luggage",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 22,
-      "kind": "garden_planter",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 23,
-      "kind": "canal_display",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 24,
-      "kind": "garage_tools",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 25,
-      "kind": "community_board",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 26,
-      "kind": "stationery_display",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 27,
-      "kind": "organic_stall",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 28,
-      "kind": "laundry_display",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 29,
-      "kind": "coffee_cart",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 30,
-      "kind": "garden_planter",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 31,
-      "kind": "music_display",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 32,
-      "kind": "garden_planter",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 33,
-      "kind": "stationery_display",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 34,
-      "kind": "restaurant_service",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 35,
-      "kind": "residence_planter",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 36,
-      "kind": "bank_terminal",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
-        4
-      ]
-    },
-    {
-      "building": 37,
-      "kind": "butcher_stall",
-      "size": [
-        110,
-        36
-      ],
-      "offset": [
-        24,
+        140,
         4
       ]
     },
@@ -482,9 +154,9 @@
         24,
         20
       ],
-      "at": [
-        4610,
-        655
+      "offset": [
+        475,
+        30
       ]
     },
     {
