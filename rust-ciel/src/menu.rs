@@ -1,6 +1,7 @@
 //! 800 × 480 Brume UI. Reuse Godot's baked glyphs and scalable panel corners.
 use crate::app::{Action, App, Choice, Page, Panel};
 use crate::platform::{Rect, Screen, Texture};
+use crate::ritz::{row, Diagnostic, Door, Stage, Zone, QUIT};
 use crate::storage::MAX_NAME;
 
 type Color = [u8; 3];
@@ -105,8 +106,8 @@ impl<'a> Menu<'a> {
         self.text(48, 111, SMALL, BLUE, "ACCUEIL    /    JEUX");
         self.text(48, 149, TITLE, INK, "Caramiel");
         self.text(48, 185, NORMAL, INK, "Explore la place des Tilleuls.");
-        self.text(48, 215, SMALL, MUTED, "Retrouve ta partie en choisissant");
-        self.text(48, 237, SMALL, MUTED, "ton profil sur cette console.");
+        self.text(48, 215, SMALL, MUTED, "Le Ritz se trouve au nord-ouest");
+        self.text(48, 237, SMALL, MUTED, "de la fontaine, au bout du passage.");
         self.panel(PRIMARY, PLAY);
         self.center(
             154,
@@ -200,10 +201,90 @@ impl<'a> Menu<'a> {
         self.footer("↑ ↓  Choisir          ← →  Modifier et enregistrer          Échap  Retour");
     }
 
-    fn hud(&self) {
+    fn hud(&self, app: &App) {
+        let g = &app.game;
+        let stay = g.stay;
+        if stay.zone != Zone::Place {
+            self.panel(BUTTON, Rect::new(26, 68, 186, 42));
+            self.center(
+                119,
+                89,
+                SMALL,
+                INK,
+                if stay.zone == Zone::Hall {
+                    "Ritz · Grand hall"
+                } else {
+                    "Ritz · Local info"
+                },
+            );
+        }
         self.panel(BUTTON, PAUSE);
         self.center(716, 89, SMALL, INK, "Pause · P");
-        self.footer("Flèches ou ZQSD  Marcher      Maj  Sprint      Échap  Pause      F11  Écran");
+        if let Some(door) = g.nearby() {
+            let label = match door {
+                Door::Enter => "Entrer",
+                Door::Reception => "Réserver la chambre 206",
+                Door::Local => "Local informatique",
+                Door::Hall => "Retour au hall",
+                Door::Leave => "Sortir du Ritz",
+                Door::Terminal if stay.repaired => "Rejouer le diagnostic",
+                Door::Terminal => "Diagnostiquer le serveur",
+            };
+            self.panel(PRIMARY, INTERACT);
+            self.center(400, 91, NORMAL, [255; 3], label);
+        }
+        let hint=match stay.zone {
+            Zone::Place if g.nearby().is_some()=>"Hôtel Ritz     ·     Espace ou bouton pour entrer",
+            Zone::Place=>"Flèches ou ZQSD  Marcher      Maj  Sprint      Échap  Pause      F11  Écran",
+            Zone::Hall if !stay.reserved=>"Réception au comptoir ↑     ·     Chambre 206 gratuite     ·     Espace pour agir",
+            Zone::Hall if !stay.repaired=>"Panne des réservations     ·     ← Local informatique à gauche du comptoir     ·     Espace",
+            Zone::Hall if g.pos.0 < 3080. && g.pos.1 < 3870. => "Chambre 206 confirmée     ·     Descends tout en bas puis va à droite pour sortir",
+            Zone::Hall if g.pos.0 < 3080. => "Chambre 206 confirmée     ·     Sortie à droite →     ·     Espace",
+            Zone::Hall if g.pos.0 > 3320. => "Chambre 206 confirmée     ·     ← Rejoins le tapis puis descends pour sortir",
+            Zone::Hall => "Chambre 206 confirmée     ·     Sortie au sud du comptoir ↓     ·     Espace",
+            Zone::Local if !stay.repaired=>"Poste de contrôle ↑     ·     Espace pour agir     ·     Retour au hall ↓",
+            Zone::Local=>"Service rétabli     ·     Retour au hall ↓     ·     Espace pour agir",
+        };
+        self.footer(hint);
+    }
+
+    fn diagnostic(&self, d: &Diagnostic) {
+        let teal = [42, 78, 83, 255];
+        self.screen.fill(Rect::new(0, 0, 800, 74), teal);
+        self.screen
+            .fill(Rect::new(0, 74, 800, 3), [197, 161, 96, 255]);
+        self.text(
+            38,
+            22,
+            SMALL,
+            [245, 214, 155],
+            "HÔTEL RITZ    /    SERVEUR DE RÉSERVATION",
+        );
+        let title = match d.stage {
+            Stage::Inspect => format!("1   Observer les indices    {}/4", d.seen.count_ones()),
+            Stage::Cause => "2   Identifier la panne".into(),
+            Stage::Repair => "3   Choisir une intervention".into(),
+            Stage::Success => "Service informatique rétabli".into(),
+        };
+        self.text(38, 50, TITLE, [255; 3], &title);
+        self.panel(BUTTON, QUIT);
+        self.center(707, 37, NORMAL, INK, "Quitter");
+        self.text(38, 107, SMALL, if d.error { RED } else { INK }, d.note);
+        for (i, label) in d.choices().iter().enumerate() {
+            let r = row(i);
+            let selected = d.cursor == i;
+            let color = if selected { [255; 3] } else { INK };
+            self.panel(if selected { PRIMARY } else { BUTTON }, r);
+            self.text(r.x + 22, r.y + 25, NORMAL, color, label);
+            if d.stage == Stage::Inspect && i < 4 && d.seen & (1 << i) != 0 {
+                self.text(678, r.y + 25, SMALL, color, "Lu");
+            } else if selected {
+                self.text(678, r.y + 25, NORMAL, color, "→");
+            }
+        }
+        self.footer(
+            "↑ ↓  Choisir          Entrée ou Espace  Valider          Échap  Retour au local",
+        );
     }
 
     fn profiles(&self, app: &App) {
@@ -332,6 +413,10 @@ impl<'a> Menu<'a> {
     }
 
     pub fn draw(&self, app: &App) {
+        if let Some(task) = &app.activity {
+            self.diagnostic(task);
+            return;
+        }
         if let Panel::Create { launch } = app.panel {
             self.create(app, launch);
             return;
@@ -347,7 +432,7 @@ impl<'a> Menu<'a> {
             self.text(64, 27, NORMAL, INK, &p.name);
         }
         if app.page == Page::Play {
-            self.hud();
+            self.hud(app);
             return;
         }
         if !overlay {
@@ -431,6 +516,7 @@ fn characters(shift: bool) -> impl Iterator<Item = (Rect, char)> {
 }
 
 const PLAY: Rect = Rect::new(48, 261, 212, 48);
+const INTERACT: Rect = Rect::new(226, 66, 348, 50);
 const PAUSE: Rect = Rect::new(658, 68, 116, 42);
 const BACK: Rect = Rect::new(660, 6, 124, 44);
 fn nav(i: usize) -> Rect {
@@ -459,7 +545,9 @@ pub fn click(app: &mut App, x: i32, y: i32) {
     }
     match app.panel {
         Panel::None if app.page == Page::Play => {
-            if hit(PAUSE) {
+            if hit(INTERACT) && app.game.nearby().is_some() {
+                app.action(Action::Space);
+            } else if hit(PAUSE) {
                 app.action(Action::PauseKey);
             }
         }
