@@ -1,9 +1,15 @@
+mod app;
+mod menu;
 mod platform;
+mod storage;
 mod world;
+use app::{App, Page, Panel};
+use menu::Menu;
 use platform::{Rect, Screen, Texture};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
-use world::{Game, Page, STEP, V, ZOOM};
+use storage::Store;
+use world::{STEP, V, ZOOM};
 
 struct Art {
     ground: Texture,
@@ -33,14 +39,13 @@ impl Art {
         })
     }
 
-    fn render(&self, s: &Screen, g: &Game) -> bool {
-        let playing = g.page == Page::Play;
-        let view = Rect::new(14, 54, 772, if playing { 390 } else { 308 });
-        let mut camera = g.camera(view.w, view.h);
-        if g.page == Page::Menu {
-            // Centre the preview on the plaza, above the two menu buttons.
-            camera.1 -= 100.;
-        }
+    fn render(&self, s: &Screen, app: &App) -> bool {
+        let g = &app.game;
+        let page = app.page;
+        let modal = app.panel != Panel::None || app.save_failed;
+        let playing = page == Page::Play;
+        let view = Rect::new(14, 54, 772, if playing || modal { 390 } else { 308 });
+        let camera = g.camera(view.w, view.h, page == Page::Menu && !modal);
         let screen_pos = |v: V| {
             let V(x, y) = (v - camera) * ZOOM;
             (
@@ -94,30 +99,12 @@ impl Art {
             draw_player()
         }
         s.clip(None);
-        let overlay = |id: &str, x, y| {
-            let src = self.rect[id];
-            s.draw(&self.ui, src, src.moved(x, y))
-        };
-        overlay(if playing { "game" } else { "menu" }, 0, 0);
-        if !playing {
-            let first = match (g.page, g.quit_selected) {
-                (Page::Pause, true) => "Reprendre0",
-                (Page::Pause, false) => "Reprendre1",
-                (_, true) => "Commencer0",
-                (_, false) => "Commencer1",
-            };
-            overlay(first, 154, 368);
-            overlay(
-                if g.quit_selected {
-                    "Quitter1"
-                } else {
-                    "Quitter0"
-                },
-                400,
-                368,
-            );
+        let mut src = self.rect[if playing { "game" } else { "menu" }];
+        // The modal supplies its own controls. Only reuse the original top bar.
+        if modal {
+            src.h = 54;
         }
-        s.present();
+        s.draw(&self.ui, src, src.moved(0, 0));
         visible
     }
 }
@@ -125,25 +112,39 @@ impl Art {
 fn main() -> Result<(), String> {
     let s = Screen::open()?;
     let art = Art::load(&s)?;
-    let mut game = Game::new();
+    let menu = Menu::load(&s)?;
+    let mut app = App::new(Store::local().map_err(|e| e.to_string())?);
+    let mut first = true;
     let mut last = Instant::now();
     let mut debt = 0.;
     let mut water_visible = true;
     let budget = Duration::from_secs_f64(1. / 30.);
     loop {
         let start = Instant::now();
-        let (dir, fast) = s.input(|event| game.action(event));
-        if game.page == Page::Quit {
+        let (dir, fast, changed) = s.input(|event| app.action(event));
+        if app.page == Page::Quit {
             break;
         }
         debt += (start - last).as_secs_f32().min(0.1);
         last = start;
+        let last_frame = app.game.frame();
         while debt >= STEP {
-            game.tick(dir, fast, water_visible);
+            app.tick(dir, fast, water_visible);
             debt -= STEP;
         }
-        water_visible = art.render(&s, &game);
+        // An idle scene in reduced-motion mode has no animated layers.
+        // Key releases and window exposure still force a redraw.
+        let animate = app.page == Page::Play && (!app.game.reduce_motion || dir != V::default());
+        if first || changed || animate || app.game.frame() != last_frame {
+            water_visible = art.render(&s, &app);
+            menu.draw(&app);
+            s.present();
+            first = false;
+        }
         std::thread::sleep(budget.saturating_sub(start.elapsed()));
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;
