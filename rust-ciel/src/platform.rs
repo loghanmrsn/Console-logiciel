@@ -58,8 +58,22 @@ struct MouseButton {
     x: i32,
     y: i32,
 }
+// Prefix of SDL_TouchFingerEvent. SDL scales normalized touch coordinates
+// to the same logical viewport as mouse positions (including letterboxing).
+#[repr(C)]
+#[derive(Copy, Clone)]
+struct Finger {
+    kind: u32,
+    timestamp: u32,
+    touch_id: i64,
+    finger_id: i64,
+    x: f32,
+    y: f32,
+}
+
 #[repr(C)]
 union Event {
+    finger: Finger,
     mouse: MouseButton,
     text: TextInput,
     // SDL_Event is a 56-byte union with pointer alignment on 64-bit targets.
@@ -271,12 +285,17 @@ impl Screen {
                 changed = true;
                 match e.kind {
                     0x100 => send(Action::Close),
-                    // SDL_RenderSetLogicalSize already maps physical events to
-                    // 800 × 480, including the offset of any letterbox bars.
-                    0x401 => {
-                        if e.mouse.button == 1 {
-                            send(Action::Click(e.mouse.x, e.mouse.y));
-                        }
+                    // Handle downs only. Ignore SDL's synthetic counterparts
+                    // (SDL_TOUCH_MOUSEID and SDL_MOUSE_TOUCHID) in either order.
+                    0x401 if e.mouse.button == 1 && e.mouse.which != u32::MAX => {
+                        send(Action::Click(e.mouse.x, e.mouse.y));
+                    }
+                    0x700 if e.finger.touch_id != -1 => {
+                        let f = e.finger;
+                        send(Action::Click(
+                            (f.x * 800.).floor() as i32,
+                            (f.y * 480.).floor() as i32,
+                        ));
                     }
                     0x303 => {
                         // SDL_TEXTINPUT uses UTF-8 in the active keyboard layout.
@@ -347,4 +366,59 @@ impl Drop for Screen {
             SDL_Quit()
         }
     }
+}
+
+#[test]
+fn simulated_touch_and_its_mouse_copy_type_only_once() {
+    // Use the SDL event queue without creating a real window or requiring X11.
+    extern "C" {
+        fn SDL_PushEvent(event: *mut Event) -> i32;
+    }
+    unsafe { check(SDL_Init(0x4000)).unwrap() }; // SDL_INIT_EVENTS
+    let screen = Screen {
+        window: null_mut(),
+        renderer: null_mut(),
+    };
+    let dir = crate::tests::Scratch::new();
+    let mut app = crate::app::App::new(crate::storage::Store(dir.0.join("saves")), true);
+    let send = |mut e: Event| assert_eq!(unsafe { SDL_PushEvent(&mut e) }, 1);
+    // Jeux, Maj, Z, o, é and Valider. A held press also sends motion and up.
+    for (x, y) in [
+        (240, 405),
+        (80, 440),
+        (130, 230),
+        (670, 230),
+        (232, 386),
+        (690, 445),
+    ] {
+        for kind in [0x700, 0x702, 0x701] {
+            let mut e = Event { storage: [0; 7] };
+            e.finger = Finger {
+                kind,
+                timestamp: 0,
+                touch_id: 1,
+                finger_id: 2,
+                x: x as f32 / 800.,
+                y: y as f32 / 480.,
+            };
+            send(e);
+        }
+        let mut copy = Event { storage: [0; 7] };
+        copy.mouse = MouseButton {
+            kind: 0x401,
+            timestamp: 0,
+            window: 1,
+            which: u32::MAX,
+            button: 1,
+            state: 1,
+            clicks: 1,
+            padding: 0,
+            x,
+            y,
+        };
+        send(copy);
+        screen.input(|action| app.action(action));
+    }
+    assert_eq!(app.page, crate::app::Page::Play);
+    assert_eq!(app.profile().unwrap().name, "Zoé");
 }
