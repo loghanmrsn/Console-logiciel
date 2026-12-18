@@ -39,13 +39,33 @@ impl Art {
         })
     }
 
+    fn preview(&self, s: &Screen) {
+        s.draw(
+            &self.ground,
+            Rect::new(704, 438, 332, 184),
+            Rect::new(420, 109, 332, 184),
+        );
+        let mut water = self.rect["water"];
+        water.w /= 6;
+        water.h /= 4;
+        s.draw(&self.town, water, Rect::new(548, 160, 79, 84));
+        s.draw(
+            &self.walk,
+            Rect::new(0, 0, 49, 49),
+            Rect::new(565, 235, 49, 49),
+        );
+    }
+
     fn render(&self, s: &Screen, app: &App) -> bool {
+        s.clear();
+        // The launcher needs only a static crop of the existing atlas.
+        if app.page == Page::Menu || app.panel != Panel::None || app.save_failed {
+            return false;
+        }
         let g = &app.game;
-        let page = app.page;
-        let modal = app.panel != Panel::None || app.save_failed;
-        let playing = page == Page::Play;
-        let view = Rect::new(14, 54, 772, if playing || modal { 390 } else { 308 });
-        let camera = g.camera(view.w, view.h, page == Page::Menu && !modal);
+        let playing = app.page == Page::Play;
+        let view = Rect::new(14, 54, 772, if playing { 390 } else { 308 });
+        let camera = g.camera(view.w, view.h);
         let screen_pos = |v: V| {
             let V(x, y) = (v - camera) * ZOOM;
             (
@@ -53,7 +73,6 @@ impl Art {
                 view.y + view.h / 2 + y.round() as i32,
             )
         };
-        s.clear();
         s.clip(Some(&view));
         let (x, y) = screen_pos(V(0., 0.));
         s.draw(
@@ -72,7 +91,7 @@ impl Art {
             if obj.image == "-" {
                 continue;
             }
-            if !player_drawn && g.pos.1 < obj.depth {
+            if !player_drawn && g.pos.1 < obj.sort_y() {
                 draw_player();
                 player_drawn = true;
             }
@@ -99,11 +118,7 @@ impl Art {
             draw_player()
         }
         s.clip(None);
-        let mut src = self.rect[if playing { "game" } else { "menu" }];
-        // The modal supplies its own controls. Only reuse the original top bar.
-        if modal {
-            src.h = 54;
-        }
+        let src = self.rect[if playing { "game" } else { "menu" }];
         s.draw(&self.ui, src, src.moved(0, 0));
         visible
     }
@@ -113,7 +128,14 @@ fn main() -> Result<(), String> {
     let s = Screen::open()?;
     let art = Art::load(&s)?;
     let menu = Menu::load(&s)?;
-    let mut app = App::new(Store::local().map_err(|e| e.to_string())?);
+    let mut app = App::new(
+        Store::local().map_err(|e| e.to_string())?,
+        s.compact_screen(),
+    );
+    if app.fullscreen && s.fullscreen(true).is_err() {
+        app.fullscreen = false;
+        app.message = Some("Plein écran indisponible. Mode fenêtré actif.");
+    }
     let mut first = true;
     let mut last = Instant::now();
     let mut debt = 0.;
@@ -122,6 +144,7 @@ fn main() -> Result<(), String> {
     loop {
         let start = Instant::now();
         let (dir, fast, changed) = s.input(|event| app.action(event));
+        app.apply_display(|yes| s.fullscreen(yes));
         if app.page == Page::Quit {
             break;
         }
@@ -138,6 +161,9 @@ fn main() -> Result<(), String> {
         if first || changed || animate || app.game.frame() != last_frame {
             water_visible = art.render(&s, &app);
             menu.draw(&app);
+            if app.page == Page::Menu && app.panel == Panel::None && !app.save_failed {
+                art.preview(&s);
+            }
             s.present();
             first = false;
         }
