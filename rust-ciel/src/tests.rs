@@ -469,3 +469,114 @@ fn azerty_rows_accents_and_controls_share_the_physical_limit() {
         format!("Pi 4{}x", "é".repeat(11))
     );
 }
+
+fn travel(app: &mut App, dir: V, frames: usize) {
+    for _ in 0..frames {
+        app.tick(dir, true, false);
+        assert!(app.game.can_stand(app.game.pos), "{:?}", app.game.pos);
+    }
+    app.tick(V::default(), false, false);
+}
+
+#[test]
+fn ritz_round_trip_from_fountain_repair_replay_and_profile_switch() {
+    use crate::ritz::{Door, Stage, Zone};
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    let (up, left, down, right) = (V(0., -1.), V(-1., 0.), V(0., 1.), V(1., 0.));
+    for (v, n) in [(left, 122), (up, 229), (left, 244), (up, 150)] {
+        travel(&mut app, v, n);
+    }
+    assert_eq!(app.game.nearby(), Some(Door::Enter), "{:?}", app.game.pos);
+    app.action(Click(400, 90));
+    assert_eq!(app.game.stay.zone, Zone::Hall);
+    travel(&mut app, up, 140);
+    assert_eq!(app.game.nearby(), Some(Door::Reception));
+    app.action(Space);
+    travel(&mut app, left, 250);
+    assert_eq!(app.game.nearby(), Some(Door::Local));
+    app.action(Space);
+    assert_eq!(app.game.stay.zone, Zone::Local);
+    travel(&mut app, up, 110);
+    assert_eq!(app.game.nearby(), Some(Door::Terminal));
+    press(&mut app, &[Space, Confirm, Click(400, 220)]);
+    assert_eq!(app.game.stay.clues, 3);
+    let pos = app.game.pos;
+    travel(&mut app, down, 120);
+    assert_eq!(app.game.pos, pos);
+    press(&mut app, &[Click(695, 37), Close]);
+    assert!(app.activity.is_none());
+    let mut app = dir.launch();
+    assert_eq!(app.game.pos, pos);
+    press(
+        &mut app,
+        &[
+            Confirm,
+            Space,
+            Click(80, 280),
+            Click(80, 338),
+            Click(80, 395),
+        ],
+    );
+    assert_eq!(app.activity.as_ref().unwrap().stage, Stage::Cause);
+    app.action(Confirm);
+    assert!(app.activity.as_ref().unwrap().error);
+    press(&mut app, &[Next, Confirm, Confirm]);
+    assert!(app.activity.as_ref().unwrap().error);
+    assert!(!app.game.stay.repaired);
+    press(&mut app, &[Next, Next, Confirm]);
+    assert_eq!(app.activity.as_ref().unwrap().stage, Stage::Success);
+    assert!(app.game.stay.repaired);
+    press(&mut app, &[Next, Confirm]);
+    assert_eq!(app.activity.as_ref().unwrap().seen, 0);
+    app.action(Back);
+    travel(&mut app, down, 120);
+    app.action(Space);
+    travel(&mut app, down, 180);
+    travel(&mut app, right, 173);
+    assert_eq!(app.game.nearby(), Some(Door::Leave));
+    app.action(Space);
+    assert_eq!(app.game.pos, V(900., 430.));
+    travel(&mut app, down, 60);
+    assert!(app.game.pos.1 > 600.);
+    press(&mut app, &[Back, Click(550, 403)]);
+    assert_eq!(app.page, Page::Menu);
+    press(&mut app, &[Next, Confirm, Next, Confirm]);
+    type_name(&mut app, "Alice");
+    assert_eq!(app.game.stay, Default::default());
+    app.action(Close);
+    let mut app = dir.launch();
+    press(&mut app, &[Next, Confirm, Next, Confirm]);
+    assert_eq!(app.profile().unwrap().name, "Zoé");
+    assert!(app.game.stay.repaired);
+    assert_eq!(app.game.stay.zone, Zone::Place);
+}
+
+#[test]
+fn ritz_threshold_is_solid_until_interaction_and_local_requires_reservation() {
+    use crate::ritz::{Door, Zone};
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    app.game.restore(V(830., 340.), Face::Up);
+    travel(&mut app, V(1., -1.), 20);
+    assert_eq!(app.game.pos.1, 340.);
+    app.action(Space);
+    assert_eq!(app.game.stay.zone, Zone::Hall);
+    travel(&mut app, V(0., -1.), 140);
+    travel(&mut app, V(-1., 0.), 250);
+    app.action(Space);
+    assert_eq!(app.game.stay.zone, Zone::Hall);
+    assert_eq!(app.game.pos.0, 2260.);
+    assert_eq!(app.game.nearby(), None);
+    travel(&mut app, V(1., 0.), 200);
+    assert_eq!(app.game.nearby(), Some(Door::Reception));
+    app.action(Close);
+    let file = dir.profile(&app);
+    let invalid = fs::read_to_string(&file)
+        .unwrap()
+        .replace("clues=0", "clues=16");
+    fs::write(&file, &invalid).unwrap();
+    let app = dir.launch();
+    assert_eq!(app.damaged, 1);
+    assert_eq!(fs::read_to_string(file).unwrap(), invalid);
+}
