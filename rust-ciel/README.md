@@ -19,9 +19,10 @@ Si le lancement échoue, vérifier que `dpkg --print-architecture` affiche `arm6
 
 Le lanceur reprend la navigation du prototype Windows. **Jeux** lance Caramiel sur la place des Tilleuls. Les bâtiments restent extérieurs pour cette version ARM64. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
 
-Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans bordure. **F11** ou **Paramètres → Affichage** permet de le modifier. Les boutons fonctionnent à la souris ou au clavier.
+Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans bordure. **F11** ou **Paramètres → Affichage** permet de le modifier. Les menus se pilotent au toucher, à la souris ou au clavier.
 
-- Au premier lancement, choisir **Jeux**, saisir un pseudo au clavier puis valider avec **Entrée**. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre. Les accents français sont acceptés.
+- **Jeux** au premier lancement et **Profils → Créer un profil** ouvrent le même clavier AZERTY intégré. Aucun clavier système à installer. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre.
+- Pour créer **Zoé**, toucher **Maj**, **z**, **o**, **é**, puis **Valider**. La rangée des accents se trouve juste au-dessus des commandes. **Maj** s’applique à la prochaine lettre. **Effacer** retire un caractère et **Retour** annule sans créer de profil. Au clavier physique, utiliser Entrée et Échap pour valider et annuler.
 - Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Jeux**. Le nom actif apparaît en haut à droite du lanceur et à gauche en jeu. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage.
 - Dans **Paramètres**, sélectionner **Réduire les animations** avec ↑ ou ↓ puis modifier avec ← ou →. Le réglage est enregistré immédiatement pour tous les profils. Avec **Oui**, les jets et Caramiel au repos restent fixes. La marche et le sprint restent animés.
 
@@ -54,6 +55,7 @@ Pour récupérer une copie, fermer le jeu, copier tout le dossier en lieu sûr e
 ## Checklist sur le Pi
 
 - [ ] Lancer hors ligne depuis le bureau et vérifier que le menu, les boutons et les indications sont visibles en 800 × 480.
+- [ ] Sans clavier physique, ouvrir **Jeux**, écrire **Zoé**, annuler et vérifier que la liste est vide. Recommencer depuis **Profils**, valider et relancer. Vérifier les accents et l’absence de doubles frappes sur la dalle.
 - [ ] Créer Alice, avancer jusqu’au bassin, le contourner, sprinter avec Maj et mettre en pause. Vérifier la réactivité et l’absence de traversée du bassin ou des bancs.
 - [ ] Choisir **Accueil** depuis la pause, basculer deux fois avec F11 et vérifier les quatre rubriques du lanceur.
 - [ ] Créer Bob depuis **Profils**, marcher ailleurs, activer **Réduire les animations** puis quitter.
@@ -79,7 +81,7 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
   cargo build --release --locked --offline --target aarch64-unknown-linux-gnu
 ```
 
-Le binaire est produit dans `target/aarch64-unknown-linux-gnu/release/console-ciel` par défaut. Les tests emploient des dossiers temporaires isolés. Les tests et le parcours au clavier ont été exécutés sous Linux x86-64 puis en ARM64 émulé avec QEMU (processeur Cortex-A72, fenêtre SDL sur écran X11 virtuel, rendu logiciel). **Le lancement et les performances sur un Raspberry Pi physique restent à vérifier.**
+Le binaire est produit dans `target/aarch64-unknown-linux-gnu/release/console-ciel` par défaut. Les tests emploient des dossiers temporaires isolés. Les tests et le parcours au clavier ont été exécutés sous Linux x86-64 puis en ARM64 émulé avec QEMU (processeur Cortex-A72, fenêtre SDL sur écran X11 virtuel, rendu logiciel). Les appuis tactiles et leurs clics synthétiques ont été simulés dans SDL. **Le lancement, les performances et le tactile sur un Raspberry Pi physique restent à vérifier.**
 
 ## Ressources et suite
 
