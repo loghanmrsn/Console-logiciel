@@ -96,6 +96,7 @@ extern "C" {
     fn SDL_DestroyRenderer(renderer: Handle);
     fn SDL_RenderSetLogicalSize(renderer: Handle, w: i32, h: i32) -> i32;
     fn SDL_CreateTexture(renderer: Handle, format: u32, access: i32, w: i32, h: i32) -> Handle;
+    fn SDL_DestroyTexture(texture: Handle);
     fn SDL_UpdateTexture(texture: Handle, area: *const Rect, pixels: *const u8, pitch: i32) -> i32;
     fn SDL_SetTextureBlendMode(texture: Handle, blend: i32) -> i32;
     fn SDL_SetTextureScaleMode(texture: Handle, mode: i32) -> i32;
@@ -162,7 +163,7 @@ pub struct Screen {
     window: Handle,
     renderer: Handle,
 }
-pub struct Texture(Handle);
+pub struct Texture(Handle, pub Rect);
 
 impl Texture {
     pub fn tint(&self, [r, g, b]: [u8; 3]) {
@@ -222,6 +223,9 @@ impl Screen {
         }
     }
 
+    pub fn release(&self, texture: Texture) {
+        unsafe { SDL_DestroyTexture(texture.0) }
+    }
     pub fn texture(&self, data: &[u8], smooth: bool) -> Result<Texture, String> {
         unsafe {
             let mut png: Png = std::mem::zeroed();
@@ -247,7 +251,7 @@ impl Screen {
             check(SDL_UpdateTexture(t, null(), buf.as_ptr(), 4 * w))?;
             check(SDL_SetTextureBlendMode(t, 1))?;
             check(SDL_SetTextureScaleMode(t, i32::from(smooth)))?;
-            Ok(Texture(t))
+            Ok(Texture(t, Rect::new(0, 0, w, h)))
         }
     }
     pub fn clear(&self) {
