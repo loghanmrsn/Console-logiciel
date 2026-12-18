@@ -19,7 +19,7 @@ Retour annule la création. Le pseudo est limité à 16 caractères.
 Un clavier physique reste utilisable avec Entrée et Échap.
 
 Commandes du lanceur et du jeu
-- Jeux ouvre la place des Tilleuls avec Caramiel. Les bâtiments restent fermés.
+- Jeux ouvre la place des Tilleuls avec Caramiel. Seul le Ritz est ouvert.
 - Marche avec les flèches ou ZQSD. Maintiens Maj pour sprinter.
 - Échap ou P ouvre la pause et enregistre ta position.
 - Dans la pause, sélectionne Accueil pour revenir au lanceur.
@@ -28,6 +28,22 @@ Commandes du lanceur et du jeu
 Les profils Rust restent séparés dans ~/.local/share/console-ciel-rust/
 ou sous $XDG_DATA_HOME si ce dossier est configuré. Les profils Godot
 sont indépendants. Les graphismes sont intégrés dans le programme.
+
+Le Ritz
+- Depuis la fontaine, va au nord-ouest, traverse la route au passage piéton.
+  Devant la porte du Ritz, touche Entrer ou appuie sur Espace.
+- Monte au comptoir, réserve la chambre 206, longe le comptoir vers la gauche.
+  Entre dans le local informatique et monte vers le poste de contrôle.
+- Espace ou le bouton bleu lance le diagnostic. Consulte les quatre indices,
+  choisis la panne et la réparation. Quitter ou Échap revient au local.
+  Après la réussite, Rejouer permet de refaire le diagnostic.
+- Sors en bas du local. Dans le hall, descends jusqu’au mur du bas,
+  puis va à droite, sous le tapis central. Utilise Sortir du Ritz.
+
+Les profils 67586e93 sont lus automatiquement. Après une visite, l’ancien
+programme ne lit pas le format du Ritz. Avant de tester, copie ton dossier
+de profils ou lance le jeu avec un dossier séparé pour faire un essai.
+XDG_DATA_HOME="$HOME/ciel-test-ritz" ./console-ciel-arm64
 
 Dépannage
 Vérifie que dpkg --print-architecture affiche arm64.
