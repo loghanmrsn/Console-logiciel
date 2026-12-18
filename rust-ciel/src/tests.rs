@@ -395,3 +395,77 @@ fn compact_screen_defaults_to_fullscreen_until_an_explicit_choice() {
     assert!(app.message.is_some());
     assert_eq!(fs::read_to_string(path).unwrap(), "future version");
 }
+
+#[test]
+fn virtual_keyboard_cancel_create_and_restart() {
+    let dir = Scratch::new();
+    let mut app = dir.launch();
+    let shift = Click(80, 442);
+    let validate = Click(690, 442);
+    let cancel = Click(720, 26);
+    let zoe = [shift, Click(130, 231), Click(668, 231), Click(232, 386)];
+    app.action(Click(237, 404));
+    press(&mut app, &zoe);
+    assert_eq!(app.input, "Zoé");
+    press(&mut app, &[shift, cancel]);
+    assert!(app.input.is_empty() && !app.shift && dir.launch().profiles.is_empty());
+    assert_eq!(app.panel, Panel::None);
+    press(&mut app, &[Click(400, 405), Click(400, 370)]);
+    assert_eq!(app.panel, Panel::Create { launch: false });
+    press(&mut app, &[Click(55, 230), cancel]);
+    assert_eq!(app.panel, Panel::Profiles);
+    assert!(dir.launch().profiles.is_empty());
+    app.action(Click(400, 370));
+    press(&mut app, &zoe);
+    press(&mut app, &[validate, Close]);
+    let again = dir.launch();
+    assert_eq!(again.profiles.len(), 1);
+    assert_eq!(again.profile().unwrap().name, "Zoé");
+}
+
+#[test]
+fn azerty_rows_accents_and_controls_share_the_physical_limit() {
+    let dir = Scratch::new();
+    let mut app = dir.launch();
+    app.action(Confirm);
+    let maj = Click(75, 442);
+    let delete = Click(515, 442);
+    for (row, letters) in [
+        "1234567890",
+        "azertyuiop",
+        "qsdfghjklm",
+        "wxcvbn-_.'",
+        "àâæçéèêëîïôœùûüÿ",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let n = letters.chars().count();
+        for (i, c) in letters.chars().enumerate() {
+            let key = Click(16 + ((2 * i + 1) * 384 / n) as i32, 179 + row as i32 * 52);
+            app.action(key);
+            assert_eq!(app.input, c.to_string());
+            app.action(delete);
+            if c.is_alphabetic() {
+                press(&mut app, &[maj, key, key]);
+                assert_eq!(app.input, format!("{}{c}", c.to_uppercase()));
+                press(&mut app, &[delete, delete]);
+            }
+        }
+    }
+    press(
+        &mut app,
+        &[Text('P'), Text('i'), Click(250, 440), Click(281, 176)],
+    );
+    assert_eq!(app.input, "Pi 4");
+    for _ in 0..13 {
+        app.action(Click(232, 386));
+    }
+    assert_eq!(app.input, format!("Pi 4{}", "é".repeat(12)));
+    assert!(app.message.is_some());
+    press(&mut app, &[delete, Text('x'), Click(684, 442)]);
+    assert_eq!(
+        app.profile().unwrap().name,
+        format!("Pi 4{}x", "é".repeat(11))
+    );
+}
