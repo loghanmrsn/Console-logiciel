@@ -1,4 +1,4 @@
-//! Keyboard flow. Only the active page receives input. Disk I/O is restricted
+//! Launcher and game input. Only the active page receives input. Disk I/O is restricted
 //! to startup and explicit menu actions, never to the simulation loop.
 use crate::storage::{check_new_name, name_char, Profile, Store, MAX_NAME};
 use crate::world::{Game, V};
@@ -24,13 +24,22 @@ pub enum Choice {
     Play,
     Profiles,
     Settings,
+    Home,
     Quit,
 }
 
+pub const LAUNCHER: &[Choice] = &[
+    Choice::Home,
+    Choice::Play,
+    Choice::Profiles,
+    Choice::Settings,
+    Choice::Quit,
+];
 pub const MENU: &[Choice] = &[
     Choice::Play,
     Choice::Profiles,
     Choice::Settings,
+    Choice::Home,
     Choice::Quit,
 ];
 
@@ -44,12 +53,18 @@ pub enum Action {
     PauseKey,
     Close,
     Discard,
+    Fullscreen,
+    Vertical(bool),
+    Click(i32, i32),
     Text(char),
     Erase,
 }
 
 pub struct App {
     pub game: Game,
+    pub fullscreen: bool,
+    pub change_display: bool,
+    pub display_row: bool,
     pub page: Page,
     pub panel: Panel,
     pub menu: usize,
@@ -64,7 +79,7 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(store: Store) -> Self {
+    pub fn new(store: Store, compact_screen: bool) -> Self {
         let mut game = Game::new();
         let mut message = None;
         game.reduce_motion = store
@@ -103,9 +118,18 @@ impl App {
         };
         Self {
             game,
+            fullscreen: store
+                .fullscreen()
+                .unwrap_or_else(|_| {
+                    message = Some("Réglage d’affichage illisible, fichier conservé.");
+                    None
+                })
+                .unwrap_or(compact_screen),
+            change_display: false,
+            display_row: false,
             page: Page::Menu,
             panel: Panel::None,
-            menu: 0,
+            menu: 1,
             profiles,
             cursor: 0,
             input: String::new(),
@@ -162,7 +186,7 @@ impl App {
         self.game.restore(p.pos, p.face);
         self.active = Some(index);
         self.panel = Panel::None;
-        self.menu = 0;
+        self.menu = 1;
         self.page = if launch && result.is_ok() {
             Page::Play
         } else {
@@ -212,16 +236,51 @@ impl App {
         *index = (*index + step) % len;
     }
 
+    pub fn choices(&self) -> &'static [Choice] {
+        if self.page == Page::Menu {
+            LAUNCHER
+        } else {
+            MENU
+        }
+    }
+
+    pub fn apply_display(&mut self, apply: impl FnOnce(bool) -> Result<(), String>) {
+        if !self.change_display {
+            return;
+        }
+        self.change_display = false;
+        let new = !self.fullscreen;
+        if let Err(e) = apply(new) {
+            eprintln!("Affichage : {e}");
+            self.message = Some("Impossible de changer le mode d’affichage.");
+        } else {
+            self.fullscreen = new;
+            self.message = self
+                .store
+                .set_fullscreen(new)
+                .err()
+                .map(|_| "Mode temporaire. Vérifie display.ciel.");
+        }
+    }
+
     fn menu_action(&mut self, action: Action) {
         use Action::*;
         match action {
-            Previous | Next => Self::navigate(&mut self.menu, MENU.len(), action),
+            Previous | Next => {
+                let n = self.choices().len();
+                Self::navigate(&mut self.menu, n, action)
+            }
             Back | PauseKey if self.page == Page::Pause => self.page = Page::Play,
             Back => self.page = Page::Quit,
-            Confirm | Space => match MENU[self.menu] {
+            Confirm | Space => match self.choices()[self.menu] {
+                Choice::Home => {
+                    self.menu = 1;
+                    self.page = Page::Menu;
+                }
                 Choice::Quit => self.page = Page::Quit,
                 Choice::Profiles => self.show_profiles(),
                 Choice::Settings => {
+                    self.display_row = false;
                     self.panel = Panel::Settings;
                     self.message = None;
                 }
@@ -241,6 +300,20 @@ impl App {
         if self.page == Page::Quit {
             return;
         }
+        if action == Fullscreen {
+            self.change_display = !self.change_display;
+            return;
+        }
+        let action = match action {
+            Vertical(down) if self.panel != Panel::Settings => {
+                if down {
+                    Next
+                } else {
+                    Previous
+                }
+            }
+            a => a,
+        };
         if self.save_failed {
             match action {
                 Confirm => {
@@ -264,6 +337,10 @@ impl App {
             }
             return;
         }
+        if let Click(x, y) = action {
+            crate::menu::click(self, x, y);
+            return;
+        }
         if self.page == Page::Play {
             if matches!(action, Back | PauseKey) {
                 self.game.stop();
@@ -276,6 +353,8 @@ impl App {
         match self.panel {
             Panel::None => self.menu_action(action),
             Panel::Settings => match action {
+                Vertical(_) => self.display_row = !self.display_row,
+                Confirm | Space | Previous | Next if self.display_row => self.change_display = true,
                 Back => {
                     self.panel = Panel::None;
                     self.message = None;
