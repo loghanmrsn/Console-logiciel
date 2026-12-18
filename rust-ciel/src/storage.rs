@@ -322,6 +322,21 @@ impl Store {
         self.commit(SETTINGS, old, encode(value))
     }
 
+    pub fn fullscreen(&self) -> io::Result<Option<bool>> {
+        match read(&self.0.join("display.ciel"))?.as_deref() {
+            None => Ok(None),
+            Some("CIEL DISPLAY 1\nfullscreen=true\n") => Ok(Some(true)),
+            Some("CIEL DISPLAY 1\nfullscreen=false\n") => Ok(Some(false)),
+            _ => Err(invalid()),
+        }
+    }
+
+    pub fn set_fullscreen(&self, value: bool) -> io::Result<()> {
+        let encode = |v: bool| format!("CIEL DISPLAY 1\nfullscreen={v}\n");
+        let old = self.fullscreen()?.map(encode);
+        self.commit("display.ciel", old.as_deref(), &encode(value))
+    }
+
     pub fn session(&self) -> io::Result<Option<u64>> {
         let Some(text) = read(&self.0.join(SESSION))? else {
             return Ok(None);
