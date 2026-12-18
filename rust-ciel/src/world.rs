@@ -1,4 +1,5 @@
 //! Coordinates are the original Godot world units, with the origin at the player's feet.
+use crate::ritz::{Stay, Zone};
 use std::ops::{Add, Mul, Sub};
 
 pub const ZOOM: f32 = 0.68;
@@ -109,6 +110,7 @@ pub enum Face {
 }
 
 pub struct Game {
+    pub stay: Stay,
     pub pos: V,
     pub bodies: Vec<Body>,
     pub face: Face,
@@ -121,12 +123,25 @@ pub struct Game {
 
 impl Game {
     pub fn new() -> Self {
-        let mut bodies: Vec<_> = include_str!("../assets/courtyard.txt")
-            .lines()
-            .map(Body::parse)
-            .collect();
+        Self::in_zone(Zone::Place)
+    }
+    pub fn in_zone(zone: Zone) -> Self {
+        let map = match zone {
+            Zone::Place => include_str!("../assets/courtyard.txt"),
+            Zone::Hall => include_str!("../assets/ritz/building_02.txt"),
+            Zone::Local => include_str!("../assets/ritz/hotel_it.txt"),
+        };
+        let mut bodies: Vec<_> = map.lines().map(Body::parse).collect();
+        // The local is a separate map. Close the gap at its interactive threshold.
+        if zone == Zone::Hall {
+            bodies.push(Body::parse("2238 3500 12 126 3500 - 0 0"));
+        }
         bodies.sort_by(|a, b| a.sort_y().total_cmp(&b.sort_y()));
         Self {
+            stay: Stay {
+                zone,
+                ..Stay::default()
+            },
             pos: START,
             bodies,
             face: Face::Down,
@@ -135,6 +150,20 @@ impl Game {
             walking: false,
             water: 0.,
             reduce_motion: false,
+        }
+    }
+    pub fn resume(&mut self, stay: Stay, pos: V, face: Face) {
+        if self.stay.zone != stay.zone {
+            self.bodies = Self::in_zone(stay.zone).bodies;
+        }
+        self.stay = stay;
+        self.restore(pos, face);
+    }
+    pub fn view(&self) -> (V, f32) {
+        match self.stay.zone {
+            Zone::Place => (V(4520., 3060.), ZOOM),
+            Zone::Hall => (V(6400., 4200.), 0.55),
+            Zone::Local => (V(1400., 900.), 0.8),
         }
     }
     pub fn restore(&mut self, pos: V, face: Face) {
@@ -153,8 +182,9 @@ impl Game {
     pub fn can_stand(&self, pos: V) -> bool {
         // Inner edge of the four perimeter walls, plus the feet. Allow for f32
         // rounding at a tangent when reloading a position against an obstacle.
-        (74.0..=4446.0).contains(&pos.0)
-            && (74.0..=2986.0).contains(&pos.1)
+        let (V(w, h), _) = self.view();
+        (74.0..=w - 74.).contains(&pos.0)
+            && (74.0..=h - 74.).contains(&pos.1)
             && self.bodies.iter().all(|b| {
                 let (normal, reach) = b.contact(pos - b.center);
                 normal.length() + 0.001 >= reach
@@ -162,11 +192,17 @@ impl Game {
     }
 
     pub fn camera(&self, width: i32, height: i32) -> V {
-        let w = width as f32 / (2. * ZOOM);
-        let h = height as f32 / (2. * ZOOM);
+        let (V(map_w, map_h), zoom) = self.view();
+        let offset = if self.stay.zone == Zone::Place {
+            100.
+        } else {
+            0.
+        };
+        let w = width as f32 / (2. * zoom);
+        let h = height as f32 / (2. * zoom);
         V(
-            self.pos.0.clamp(w, 4520. - w),
-            (self.pos.1 - 100.).clamp(h, 3060. - h),
+            self.pos.0.clamp(w, map_w - w),
+            (self.pos.1 - offset).clamp(h, map_h - h),
         )
     }
     pub fn frame(&self) -> i32 {
@@ -181,7 +217,7 @@ impl Game {
         }
     }
     pub fn tick(&mut self, input: V, sprint: bool, water_visible: bool) {
-        if water_visible && !self.reduce_motion {
+        if self.stay.zone == Zone::Place && water_visible && !self.reduce_motion {
             self.water = (self.water + STEP) % 2.;
         }
         let before = self.pos;
