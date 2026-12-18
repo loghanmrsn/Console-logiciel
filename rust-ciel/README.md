@@ -1,67 +1,87 @@
-# Console CIEL · Caramiel sur la place
+# Console CIEL · Caramiel et les profils
 
-Premier parcours Linux natif dans `rust-ciel/`. Référence Godot 4.6.3 sur `work` au commit `e705bb0614a91224d70671f7f5a32189f9c3c23a`. Le jeu Rust intègre les images et les collisions au binaire. Il fonctionne hors ligne, sans Godot et sans ouvrir de profil ou de sauvegarde.
+Ce prototype Rust/SDL2 fonctionne hors ligne en 800 × 480. Il reprend la place des Tilleuls, sa fontaine, les collisions et les sprites de Caramiel. Les profils et les réglages sont propres à Rust. Le jeu ne lit ni ne modifie les sauvegardes Godot.
 
 ## Jouer sur Raspberry Pi 4
 
-Depuis le bureau de Raspberry Pi OS **64 bits** (Bookworm ou plus récent), avec SDL2 ≥ 2.0.12 et libpng 1.6. Les bibliothèques nécessaires sont `libSDL2-2.0.so.0`, `libpng16.so.16`, `libgcc_s.so.1` et la glibc. Sous Bookworm, les deux premières sont fournies par les paquets `libsdl2-2.0-0` et `libpng16-16`.
+Utiliser Raspberry Pi OS **64 bits** avec bureau (Bookworm ou plus récent). Dans le dossier extrait du paquet de test **Profils**, ouvrir un terminal et lancer le jeu.
 
 ```bash
-cd ~/Téléchargements
-unzip Console_CIEL_Rust_Place_e705bb06.zip
-cd Console_CIEL_Rust
 chmod +x console-ciel-arm64
 ./console-ciel-arm64
 ```
 
-En cas de difficulté, vérifier que `dpkg --print-architecture` indique `arm64` et que `ldd ./console-ciel-arm64` trouve les bibliothèques. Pour diagnostiquer un souci de pilote graphique, essayer `SDL_RENDER_DRIVER=software ./console-ciel-arm64`. Sur PC Linux x86-64, utiliser le second exécutable `./console-ciel-x86_64`.
+Le binaire embarque ses ressources. Rust et Godot ne sont pas nécessaires pour jouer. Le ZIP de la première préversion GitHub `rust-prototype-e77a4f86` précède ce lot et ne contient pas encore les profils.
+
+Si le lancement échoue, vérifier que `dpkg --print-architecture` affiche `arm64` et que `ldd ./console-ciel-arm64` trouve SDL2 ≥ 2.0.12, libpng 1.6, libgcc et la glibc. Les paquets graphiques sont `libsdl2-2.0-0` et `libpng16-16` sur Bookworm (`libpng16-16t64` sur Trixie). Une fois les bibliothèques présentes, le jeu fonctionne sans réseau. En cas de problème de pilote, essayer `SDL_RENDER_DRIVER=software ./console-ciel-arm64`.
+
+## Profils et paramètres
+
+- Au premier lancement, choisir **Commencer**, saisir un pseudo au clavier puis valider avec **Entrée**. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre. Les accents français sont acceptés.
+- Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Commencer**. Le nom actif est affiché en haut à gauche. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage.
+- Dans **Paramètres**, utiliser ← ou → pour changer **Réduire les animations**. Le réglage est enregistré immédiatement pour tous les profils. Avec **Oui**, les jets et Caramiel au repos restent fixes. La marche et le sprint restent animés.
 
 | Action | Clavier |
 | --- | --- |
-| Changer de bouton | ← ou → |
-| Confirmer | Entrée ou Espace |
-| Marcher | Flèches ou ZQSD |
-| Sprinter | Maintenir Maj en marchant |
+| Choisir et valider | Flèches puis Entrée |
+| Effacer un caractère, annuler ou revenir | Retour arrière, Échap |
+| Marcher et sprinter | Flèches ou ZQSD, maintenir Maj pour accélérer |
 | Pause et reprise | Échap ou P |
 | Fermer | Quitter puis Entrée, ou Échap au menu initial |
 
+## Sauvegardes locales
+
+Les fichiers texte UTF-8 portent une signature et une version (1). Ils se trouvent dans `$XDG_DATA_HOME/console-ciel-rust/`, ou par défaut dans `~/.local/share/console-ciel-rust/`.
+
+| Fichier | Contenu |
+| --- | --- |
+| `profil-<id>.ciel` | Identifiant aléatoire, pseudo, position et direction |
+| `session.ciel` | Identifiant du dernier profil choisi |
+| `settings.ciel` | Réduction des animations, commune à la console |
+
+La position est enregistrée à la pause, avant de pouvoir changer de profil, et à la fermeture normale de la fenêtre. Aucune écriture à chaque image. Avant d’éteindre le Pi, mettre en pause et quitter proprement. Une coupure brutale peut perdre les déplacements depuis le dernier enregistrement.
+
+Une écriture passe par un fichier temporaire synchronisé, puis un renommage dans le même dossier. Le fichier précédent est conservé en `.bak`. Une version inconnue, un profil illisible ou une position impossible sont signalés et le fichier est conservé. Si la session est absente, sélectionner un profil. Si elle est invalide, la sélection reste temporaire. Si l’écriture échoue en jeu, Entrée réessaie, Échap reprend la partie et F10 permet de quitter en abandonnant les derniers déplacements.
+
+Pour récupérer une copie, fermer le jeu, copier tout le dossier en lieu sûr et déplacer le fichier défectueux hors de ce dossier. S’il existe une copie `.bak` valide, la **copier** sous le nom original, sans le suffixe `.bak`, puis relancer. Ne jamais associer le fichier d’un joueur à l’identifiant d’un autre.
+
+## Checklist sur le Pi
+
+- [ ] Lancer hors ligne depuis le bureau et vérifier que le menu, les boutons et les indications sont visibles en 800 × 480.
+- [ ] Créer Alice, avancer jusqu’au bassin, le contourner, sprinter avec Maj et mettre en pause. Vérifier la réactivité et l’absence de traversée du bassin ou des bancs.
+- [ ] Créer Bob depuis **Profils**, marcher ailleurs, activer **Réduire les animations** puis quitter.
+- [ ] Relancer. Vérifier le nom et la position de Bob, puis sélectionner Alice et retrouver sa propre position. Vérifier que la fontaine reste fixe avec les deux profils.
+- [ ] Rétablir les animations, reprendre le jeu et comparer la fluidité sur le même trajet. Vérifier aussi la reprise après une nouvelle fermeture.
+
+Pour un essai sans toucher aux profils habituels, lancer `XDG_DATA_HOME="$HOME/ciel-essai" ./console-ciel-arm64` à chaque démarrage du test.
+
 ## Compiler et tester les sources
 
-Dans le dossier contenant Cargo.toml, avec Rust et Cargo (testé avec 1.85.1), un éditeur de liens C et les bibliothèques ci-dessus. Aucune dépendance Cargo à télécharger.
+Depuis `rust-ciel/` ou le dossier `sources/` du paquet, avec Rust et Cargo 1.85.1, un éditeur de liens C et les bibliothèques ci-dessus. Il n’y a aucune dépendance Cargo à télécharger.
 
 ```bash
+cargo fmt --check
 cargo test --locked --offline
 cargo run --release --locked --offline
 ```
 
-Depuis une machine de compilation croisée disposant de la cible Rust, de GCC AArch64 et des bibliothèques ARM64 dans son chemin de recherche, utiliser également
+En compilation croisée depuis Linux, préparer la cible Rust, GCC AArch64 et les bibliothèques ARM64. Adapter le nom de l’éditeur de liens et le chemin des bibliothèques au système de compilation.
 
 ```bash
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
   cargo build --release --locked --offline --target aarch64-unknown-linux-gnu
 ```
 
-## Contrôle qualité à rejouer
+Le binaire est produit dans `target/aarch64-unknown-linux-gnu/release/console-ciel` par défaut. Les tests emploient des dossiers temporaires isolés. Les tests et le parcours au clavier ont été exécutés sous Linux x86-64 puis en ARM64 émulé avec QEMU (processeur Cortex-A72, fenêtre SDL sur écran X11 virtuel, rendu logiciel). **Le lancement et les performances sur un Raspberry Pi physique restent à vérifier.**
 
-1. Fermer le jeu et le relancer. Vérifier le menu français en 800 × 480. Passer sur Quitter, revenir sur Commencer puis valider.
-2. Maintenir ↑ une seconde. Les pieds du chat s'arrêtent au sud du bassin. Continuer à pousser sans traverser. Les jets bougent.
-3. Partir environ 0,7 s vers la gauche puis remonter vers le banc. Vérifier le défilement et l'arrêt au banc. Tapoter D, revenir avec Maj + S, vérifier les quatre orientations.
-4. Mettre en pause, reprendre à la même position puis quitter par le menu.
+## Ressources et suite
 
-En développement, les appuis très courts pouvaient disparaître entre deux images. La boucle conserve désormais les pressions jusqu'au traitement des entrées. Après correction, le parcours a été rejoué à froid dans la fenêtre SDL sous Linux x86-64, écran X11 virtuel et rendu logiciel, via événements clavier XTest. Quatre pressions de D de 3 ms ont produit quatre déplacements observables. Les cinq tests Rust couvrent aussi les quatre approches de la fontaine, le glissement, le banc, le panneau, la limite de carte, les animations, la pause et la reprise. Binaire ARM64 compilé et contrôlé au format ELF. Aucun essai physique sur Raspberry Pi, aucune comparaison de performances.
+Les sprites et le sol reprennent `console-ciel/assets/art/character/walk.png` et `console-ciel/assets/art/town_ground/courtyard.png` de la référence Godot 4.6.3, commit `e705bb06`. Les 93 formes de collision, le zoom de 0,68 et la suspension de l’animation de l’eau hors champ sont conservés. Le rendu est plafonné à 30 images/s et la simulation utilise un pas de 1/60 s.
 
-## Ressources et choix technique
+Les outils dans `tools/` servent uniquement à préparer les ressources. `menu_atlas.gd` précalcule les glyphes et les panneaux du thème Brume. Aucun générateur n’est requis pour compiler ou jouer. Voir [les crédits](assets/LICENSES.md).
 
-- `assets/walk.png` et `assets/courtyard.png` sont des copies exactes de `console-ciel/assets/art/character/walk.png` et `console-ciel/assets/art/town_ground/courtyard.png`. Les sprites de 49 × 49 sont lus sans lissage.
-- `tools/export.gd` et `tools/atlas.gd` ont servi uniquement à extraire les éléments de la scène Godot et de son thème. Les fichiers fournis suffisent pour jouer et recompiler. Le menu est limité à ce parcours. Les textes et boutons sont précalculés. La fontaine reprend 24 images de l'animation Godot, à 12 images/s, suspendue hors champ. Les 93 formes statiques sont dans `assets/courtyard.txt`. Voir les crédits dans `assets/LICENSES.md`.
-- Simulation à pas fixe de 60 Hz. Le rendu vise au maximum 30 images/s. Le zoom est de 0,68 et la caméra suit les pieds avec le décalage d'origine. Le point de départ est placé au sud de la fontaine pour cet essai.
-- Aucun début de portage Rust trouvé. SDL2 et Bevy permettent de réutiliser les images et de tester la logique Rust. SDL2 permet en plus de rejouer directement les entrées dans une fenêtre Linux avec un rendu logiciel de secours, sans pile de rendu supplémentaire à valider sur le Pi. Le critère décisif a été de pouvoir recompiler hors ligne avec les seules bibliothèques système et la chaîne Rust.
-- Méthodes consultées en lecture seule — [Game Loop](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) pour rejouer après correction, [Council](https://github.com/0xNyk/council-of-high-intelligence) pour comparer les options, [Agency Agents](https://github.com/msitarzewski/agency-agents) pour séparer développement et contrôle qualité et [Chat on Steroids](https://github.com/totec448-spec/chat-on-steroids) pour la reprise.
+Ordre proposé pour les prochains lots, après validation sur le Pi :
 
-## Point de reprise
-
-**Objectif atteint** — Lancer, choisir Commencer, marcher avec Caramiel et contourner la fontaine. Les bâtiments et le panneau sont des décors à ce stade. Les PNJ, les véhicules et les changements de salle restent à porter.
-
-**À porter ensuite** — Profils, sauvegarde locale, paramètres, manette, boutique sans tenues, missions et outils pédagogiques.
-
-**Prochaine commande** — Sur le Pi, dans le dossier décompressé, exécuter `./console-ciel-arm64` et refaire le contrôle ci-dessus. Après validation, prochain petit jalon proposé — consulter le panneau des missions avec Espace puis le refermer, sans récompenses ni écriture de sauvegarde.
+1. Missions et récompenses enregistrées par profil, sans double attribution.
+2. Boutique sans tenues, avec points et achats propres à chaque profil.
+3. Outils pédagogiques CIEL, en reprenant les exercices et leur progression.
