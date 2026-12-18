@@ -278,49 +278,64 @@ impl<'a> Menu<'a> {
     }
 
     fn create(&self, app: &App, launch: bool) {
-        self.panel(CARD, Rect::new(114, 95, 572, 288));
-        self.text(145, 135, TITLE, INK, "Créer un profil");
-        self.text(145, 179, NORMAL, MUTED, "Pseudo");
-        self.text(
-            577,
-            179,
-            SMALL,
-            MUTED,
-            &format!("{} / {MAX_NAME}", app.input.chars().count()),
-        );
-        self.panel(FOCUS, Rect::new(144, 201, 512, 56));
-        if app.input.is_empty() {
-            self.text(165, 229, NORMAL, MUTED, "Tape ton pseudo");
-        } else {
-            self.text(165, 229, NORMAL, INK, &app.input);
+        self.text(22, 30, TITLE, BLUE, "Créer un profil");
+        self.panel(BUTTON, BACK);
+        self.center(722, 28, NORMAL, INK, "←  Retour");
+        self.panel(FOCUS, Rect::new(18, 60, 764, 54));
+        let count = app.input.chars().count();
+        let name = if count == 0 { "Ton pseudo" } else { &app.input };
+        self.text(37, 87, TITLE, if count == 0 { MUTED } else { INK }, name);
+        if count > 0 && count < MAX_NAME {
+            self.screen.fill(
+                Rect::new(40 + self.width(TITLE, name), 74, 2, 26),
+                [56, 107, 149, 255],
+            );
         }
-        self.screen.fill(
-            Rect::new(162 + self.width(NORMAL, &app.input), 217, 2, 24),
-            [56, 107, 149, 255],
-        );
+        self.center(725, 87, NORMAL, BLUE, &format!("{count} / {MAX_NAME}"));
+        let hint = if app.shift {
+            "Maj active pour la prochaine lettre."
+        } else if launch {
+            "Valider crée ton profil et lance Caramiel."
+        } else {
+            "Valider crée ton profil et le sélectionne."
+        };
         self.text(
-            145,
-            281,
+            24,
+            132,
             SMALL,
-            MUTED,
-            "Lettres, chiffres, espaces, points, tirets et apostrophes.",
+            if app.message.is_some() { RED } else { MUTED },
+            app.message.unwrap_or(hint),
         );
-        self.panel(PRIMARY, Rect::new(144, 311, 512, 48));
-        self.center(
-            400,
-            335,
-            NORMAL,
-            [255; 3],
-            if launch {
-                "Entrée   Créer et jouer"
-            } else {
-                "Entrée   Créer et sélectionner"
-            },
-        );
-        self.footer("Retour arrière  Effacer          Échap  Annuler");
+        self.screen
+            .fill(Rect::new(0, 150, 800, 330), [221, 231, 241, 255]);
+        for (r, c) in characters(app.shift) {
+            self.panel(BUTTON, r);
+            self.center(
+                r.x + r.w / 2,
+                r.y + r.h / 2,
+                TITLE,
+                INK,
+                c.encode_utf8(&mut [0; 4]),
+            );
+        }
+        for (r, label, action) in CONTROLS {
+            let active = action == Action::Confirm || (action == Action::Shift && app.shift);
+            self.panel(if active { PRIMARY } else { BUTTON }, r);
+            self.center(
+                r.x + r.w / 2,
+                r.y + r.h / 2,
+                NORMAL,
+                if active { [255; 3] } else { BLUE },
+                label,
+            );
+        }
     }
 
     pub fn draw(&self, app: &App) {
+        if let Panel::Create { launch } = app.panel {
+            self.create(app, launch);
+            return;
+        }
         let overlay = app.panel != Panel::None || app.save_failed;
         if app.page == Page::Menu || overlay {
             self.text(26, 30, TITLE, BLUE, "Console CIEL");
@@ -373,8 +388,7 @@ impl<'a> Menu<'a> {
         match app.panel {
             Panel::Settings => self.settings(app),
             Panel::Profiles => self.profiles(app),
-            Panel::Create { launch } => self.create(app, launch),
-            Panel::None => {}
+            Panel::Create { .. } | Panel::None => {}
         }
         if let Some(msg) = app.message {
             self.screen.fill(Rect::new(0, 439, 800, 41), BG);
@@ -383,9 +397,42 @@ impl<'a> Menu<'a> {
     }
 }
 
+// A single geometry for drawing and hit testing, in SDL logical pixels.
+const ROWS: [&str; 5] = [
+    "1234567890",
+    "azertyuiop",
+    "qsdfghjklm",
+    "wxcvbn-_.'",
+    "àâæçéèêëîïôœùûüÿ",
+];
+const CONTROLS: [(Rect, &str, Action); 4] = [
+    (Rect::new(18, 416, 132, 52), "↑  Maj", Action::Shift),
+    (Rect::new(158, 416, 272, 52), "Espace", Action::Text(' ')),
+    (Rect::new(438, 416, 154, 52), "Effacer", Action::Erase),
+    (Rect::new(600, 416, 182, 52), "Valider", Action::Confirm),
+];
+
+fn characters(shift: bool) -> impl Iterator<Item = (Rect, char)> {
+    ROWS.iter().enumerate().flat_map(move |(row, letters)| {
+        let n = letters.chars().count() as i32;
+        letters.chars().enumerate().map(move |(col, c)| {
+            let col = col as i32;
+            let x = 768 * col / n;
+            let width = 768 * (col + 1) / n - x - 4;
+            let r = Rect::new(18 + x, 156 + row as i32 * 52, width, 46);
+            let c = if shift {
+                c.to_uppercase().next().unwrap_or(c)
+            } else {
+                c
+            };
+            (r, c)
+        })
+    })
+}
+
 const PLAY: Rect = Rect::new(48, 261, 212, 48);
 const PAUSE: Rect = Rect::new(658, 68, 116, 42);
-const BACK: Rect = Rect::new(666, 8, 112, 40);
+const BACK: Rect = Rect::new(660, 6, 124, 44);
 fn nav(i: usize) -> Rect {
     Rect::new(18 + i as i32 * 154, 380, 148, 50)
 }
@@ -437,8 +484,10 @@ pub fn click(app: &mut App, x: i32, y: i32) {
             }
         }
         Panel::Create { .. } => {
-            if hit(Rect::new(144, 311, 512, 48)) {
-                app.action(Action::Confirm);
+            if let Some((_, _, key)) = CONTROLS.iter().find(|(r, _, _)| hit(*r)) {
+                app.action(*key);
+            } else if let Some((_, c)) = characters(app.shift).find(|(r, _)| hit(*r)) {
+                app.action(Action::Text(c));
             }
         }
         Panel::Profiles => {
