@@ -1,0 +1,408 @@
+//! Versioned UTF-8 records in a Rust-only XDG directory. Names never form paths.
+use crate::world::{Face, Game, START, V};
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, ErrorKind, Read, Write};
+use std::os::unix::fs::OpenOptionsExt;
+use std::path::{Path, PathBuf};
+
+const SETTINGS: &str = "settings.ciel";
+const NORMAL_MOTION: &str = "CIEL SETTINGS 1\nreduce_motion=false\n";
+const REDUCED_MOTION: &str = "CIEL SETTINGS 1\nreduce_motion=true\n";
+const SESSION: &str = "session.ciel";
+const PROFILE: &str = "CIEL PROFILE 1";
+const MAX_BYTES: u64 = 1024;
+pub const MAX_NAME: usize = 16;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Profile {
+    pub id: u64,
+    pub name: String,
+    pub pos: V,
+    pub face: Face,
+}
+
+fn invalid() -> io::Error {
+    io::Error::new(
+        ErrorKind::InvalidData,
+        "Format ou contenu de sauvegarde invalide",
+    )
+}
+
+fn random_id() -> io::Result<u64> {
+    let mut bytes = [0; 8];
+    File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+    Ok(u64::from_ne_bytes(bytes))
+}
+
+pub fn name_char(c: char) -> bool {
+    matches!(c, 'a'..='z' | 'A'..='Z' | '0'..='9' | ' ' | '-' | '_' | '.' | '\'' | '’' |
+        'À'..='Ö' | 'Ø'..='ö' | 'ø'..='ÿ' | 'Œ' | 'œ' | 'Ÿ')
+}
+
+fn valid_name(name: &str) -> bool {
+    name.trim() == name
+        && (1..=MAX_NAME).contains(&name.chars().count())
+        && name.chars().all(name_char)
+        && name.chars().any(char::is_alphanumeric)
+}
+
+// Same two lists as Godot's data/pseudo_blacklist.json, applied on creation only.
+pub fn check_new_name(name: &str, profiles: &[Profile]) -> Result<(), &'static str> {
+    if !valid_name(name) {
+        return Err("Saisis un pseudo avec au moins une lettre ou un chiffre.");
+    }
+    if profiles
+        .iter()
+        .any(|p| p.name.to_lowercase() == name.to_lowercase())
+    {
+        return Err("Ce pseudo existe déjà. Choisis-en un autre.");
+    }
+    let folded: String = name
+        .to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'à' | 'á' | 'â' | 'ä' | 'ã' | 'å' => 'a',
+            'è' | 'é' | 'ê' | 'ë' => 'e',
+            'ì' | 'í' | 'î' | 'ï' => 'i',
+            'ò' | 'ó' | 'ô' | 'ö' | 'õ' => 'o',
+            'ù' | 'ú' | 'û' | 'ü' => 'u',
+            'ç' => 'c',
+            'ñ' => 'n',
+            _ => c,
+        })
+        .collect();
+    let words = folded.split(|c: char| !c.is_ascii_alphanumeric());
+    let compact = words.clone().collect::<String>();
+    let blocked = |word: &str| {
+        matches!(
+            word.trim_matches(|c: char| c.is_ascii_digit()),
+            "admin"
+                | "administrateur"
+                | "moderateur"
+                | "connard"
+                | "connasse"
+                | "encule"
+                | "salope"
+                | "putain"
+                | "pute"
+                | "fdp"
+                | "merde"
+                | "fuck"
+                | "shit"
+                | "bitch"
+        )
+    };
+    if matches!(
+        compact.trim_matches(|c: char| c.is_ascii_digit()),
+        "administrator" | "moderator" | "superadmin" | "root" | "hitler" | "adolfhitler" | "nazi"
+    ) || blocked(&compact)
+        || words.into_iter().any(blocked)
+    {
+        return Err("Ce pseudo n'est pas autorisé.");
+    }
+    Ok(())
+}
+
+impl Profile {
+    fn encode(&self) -> String {
+        let face = match self.face {
+            Face::Down => "down",
+            Face::Up => "up",
+            Face::Left => "left",
+            Face::Right => "right",
+        };
+        format!(
+            "{PROFILE}\nid={:016x}\nname={}\nx={}\ny={}\nface={face}\n",
+            self.id, self.name, self.pos.0, self.pos.1
+        )
+    }
+
+    fn decode(text: &str, game: &Game) -> io::Result<Self> {
+        let mut lines = text.lines();
+        let mut field = |key: &str| {
+            lines
+                .next()
+                .and_then(|line| line.strip_prefix(key))
+                .ok_or_else(invalid)
+        };
+        if field("")? != PROFILE {
+            return Err(invalid());
+        }
+        let id = u64::from_str_radix(field("id=")?, 16).map_err(|_| invalid())?;
+        let name = field("name=")?.to_owned();
+        let x = field("x=")?.parse().map_err(|_| invalid())?;
+        let y = field("y=")?.parse().map_err(|_| invalid())?;
+        let face = match field("face=")? {
+            "up" => Face::Up,
+            "down" => Face::Down,
+            "left" => Face::Left,
+            "right" => Face::Right,
+            _ => return Err(invalid()),
+        };
+        let p = Self {
+            id,
+            name,
+            pos: V(x, y),
+            face,
+        };
+        // Require an exact round trip, including the final newline. Never drop
+        // unknown fields from a newer document when saving an older profile.
+        if !valid_name(&p.name) || !game.can_stand(p.pos) || p.encode() != text {
+            return Err(invalid());
+        }
+        Ok(p)
+    }
+}
+
+fn filename(id: u64) -> String {
+    format!("profil-{id:016x}.ciel")
+}
+
+fn read(path: &Path) -> io::Result<Option<String>> {
+    match fs::symlink_metadata(path) {
+        Err(err) if err.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(err) => return Err(err),
+        Ok(meta) if !meta.is_file() || meta.len() > MAX_BYTES => return Err(invalid()),
+        _ => {}
+    }
+    let mut text = String::new();
+    File::open(path)?
+        .take(MAX_BYTES + 1)
+        .read_to_string(&mut text)?;
+    if text.len() as u64 > MAX_BYTES {
+        return Err(invalid());
+    }
+    Ok(Some(text))
+}
+
+// A temporary file in the same directory keeps the old file readable until
+// the final rename. The writer callback lets tests simulate a partial write.
+fn replace(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>) -> io::Result<()> {
+    let tmp = path.with_extension(format!("{:016x}.tmp", random_id()?));
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&tmp)?;
+    let result = write(&mut file)
+        .and_then(|_| file.sync_all())
+        .and_then(|_| fs::rename(&tmp, path));
+    if result.is_err() {
+        let _ = fs::remove_file(tmp);
+    }
+    result
+}
+
+pub struct Store(pub PathBuf);
+
+impl Store {
+    pub fn local() -> io::Result<Self> {
+        let absolute = |key| {
+            std::env::var_os(key)
+                .map(PathBuf::from)
+                .filter(|p| p.is_absolute())
+        };
+        let root = absolute("XDG_DATA_HOME")
+            .or_else(|| absolute("HOME").map(|p| p.join(".local/share")))
+            .ok_or_else(|| io::Error::other("Dossier personnel introuvable"))?;
+        Ok(Self(root.join("console-ciel-rust")))
+    }
+
+    // Only replace the exact record previously validated by the caller.
+    // flock serializes writers from two running instances on Linux.
+    fn commit(&self, name: &str, old: Option<&str>, new: &str) -> io::Result<()> {
+        use std::os::fd::AsRawFd;
+        extern "C" {
+            fn flock(fd: i32, operation: i32) -> i32;
+        }
+        fs::create_dir_all(&self.0)?;
+        let dir = File::open(&self.0)?;
+        // LOCK_EX | LOCK_NB. Dropping dir releases the lock, even on failure.
+        if unsafe { flock(dir.as_raw_fd(), 2 | 4) } != 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let path = self.0.join(name);
+        if read(&path)?.as_deref() != old {
+            return Err(io::Error::other(
+                "Fichier modifié ou manquant. Original préservé.",
+            ));
+        }
+        if old == Some(new) {
+            return Ok(());
+        }
+        if let Some(previous) = old {
+            replace(&path.with_extension("ciel.bak"), |f| {
+                f.write_all(previous.as_bytes())
+            })?;
+        }
+        replace(&path, |f| f.write_all(new.as_bytes()))?;
+        dir.sync_all()
+    }
+
+    pub fn profiles(&self, game: &Game) -> io::Result<(Vec<Profile>, usize)> {
+        let mut profiles = Vec::new();
+        let mut errors = 0;
+        let entries = match fs::read_dir(&self.0) {
+            Err(e) if e.kind() == ErrorKind::NotFound => return Ok((profiles, errors)),
+            result => result?,
+        };
+        for entry in entries {
+            let entry = entry?;
+            let file = entry.file_name();
+            let name = file.to_string_lossy();
+            if !name.starts_with("profil-") || !name.ends_with(".ciel") {
+                continue;
+            }
+            let result =
+                read(&entry.path()).and_then(|s| Profile::decode(&s.ok_or_else(invalid)?, game));
+            match result {
+                Ok(profile) if filename(profile.id) == name => profiles.push(profile),
+                _ => {
+                    errors += 1;
+                    eprintln!("Profil illisible, conservé : {:?}", entry.path());
+                }
+            }
+        }
+        profiles.sort_by_cached_key(|p| p.name.to_lowercase());
+        Ok((profiles, errors))
+    }
+
+    pub fn create(&self, name: String) -> io::Result<Profile> {
+        if !valid_name(&name) {
+            return Err(invalid());
+        }
+        let p = Profile {
+            id: random_id()?,
+            name,
+            pos: START,
+            face: Face::Down,
+        };
+        self.commit(&filename(p.id), None, &p.encode())?;
+        Ok(p)
+    }
+
+    pub fn save(&self, p: &Profile, game: &Game) -> io::Result<Profile> {
+        if !game.can_stand(game.pos) {
+            return Err(invalid());
+        }
+        let updated = Profile {
+            pos: game.pos,
+            face: game.face,
+            ..p.clone()
+        };
+        self.commit(&filename(p.id), Some(&p.encode()), &updated.encode())?;
+        Ok(updated)
+    }
+
+    pub fn verify(&self, p: &Profile) -> io::Result<()> {
+        if read(&self.0.join(filename(p.id)))?.as_deref() != Some(&p.encode()) {
+            return Err(invalid());
+        }
+        Ok(())
+    }
+
+    pub fn reduce_motion(&self) -> io::Result<Option<bool>> {
+        match read(&self.0.join(SETTINGS))?.as_deref() {
+            None => Ok(None),
+            Some(NORMAL_MOTION) => Ok(Some(false)),
+            Some(REDUCED_MOTION) => Ok(Some(true)),
+            _ => Err(invalid()),
+        }
+    }
+
+    pub fn set_reduce_motion(&self, value: bool) -> io::Result<()> {
+        let encode = |reduced| {
+            if reduced {
+                REDUCED_MOTION
+            } else {
+                NORMAL_MOTION
+            }
+        };
+        let old = self.reduce_motion()?.map(encode);
+        self.commit(SETTINGS, old, encode(value))
+    }
+
+    pub fn session(&self) -> io::Result<Option<u64>> {
+        let Some(text) = read(&self.0.join(SESSION))? else {
+            return Ok(None);
+        };
+        let hex = text
+            .strip_prefix("CIEL SESSION 1\nactive=")
+            .and_then(|s| s.strip_suffix('\n'))
+            .ok_or_else(invalid)?;
+        let id = u64::from_str_radix(hex, 16).map_err(|_| invalid())?;
+        if format!("{id:016x}") != hex {
+            return Err(invalid());
+        }
+        Ok(Some(id))
+    }
+
+    pub fn select(&self, id: u64) -> io::Result<()> {
+        let session = |id| format!("CIEL SESSION 1\nactive={id:016x}\n");
+        let old = self.session()?.map(session);
+        self.commit(SESSION, old.as_deref(), &session(id))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tests::Scratch;
+
+    #[test]
+    fn interrupted_write_never_truncates_the_live_file() {
+        let dir = Scratch::new();
+        let file = dir.0.join(SESSION);
+        fs::write(&file, "previous").unwrap();
+        let error = replace(&file, |out| {
+            out.write_all(b"half")?;
+            Err(io::Error::other("disk full"))
+        })
+        .unwrap_err();
+        assert_eq!(error.to_string(), "disk full");
+        assert_eq!(fs::read_to_string(file).unwrap(), "previous");
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn profile_parser_rejects_truncation_new_versions_and_impossible_states() {
+        let game = Game::new();
+        let good = Profile {
+            id: 1,
+            name: "Anaïs".into(),
+            pos: START,
+            face: Face::Left,
+        }
+        .encode();
+        for bad in [
+            good.trim_end().to_owned(),
+            good.replace("PROFILE 1", "PROFILE 2"),
+            good.replace("Anaïs", " ../x"),
+            good.replace("left", "up\nextra=1"),
+            good.replace("1780", "1600"),
+            good.replace("2610", "NaN"),
+            good.replace("2610", "-1"),
+            good.replace("left", "sideways"),
+        ] {
+            assert!(Profile::decode(&bad, &game).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn stale_instance_cannot_overwrite_a_newer_save_or_its_backup() {
+        let dir = Scratch::new();
+        let store = Store(dir.0.clone());
+        let original = store.create("Lou".into()).unwrap();
+        let mut game = Game::new();
+        game.pos.0 += 38.;
+        let saved = store.save(&original, &game).unwrap();
+        game.pos.0 += 70.;
+        assert!(store.save(&original, &game).is_err());
+        let path = dir.0.join(filename(original.id));
+        assert_eq!(read(&path).unwrap().unwrap(), saved.encode());
+        assert_eq!(
+            read(&path.with_extension("ciel.bak")).unwrap().unwrap(),
+            original.encode()
+        );
+    }
+}
