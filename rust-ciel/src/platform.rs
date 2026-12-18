@@ -1,6 +1,7 @@
 //! Linux SDL 2 and libpng 1.6 subset. No Cargo registry or build scripts required.
 //! All native handles stay on the main thread. SDL owns textures via the renderer.
-use crate::world::{Action, V};
+use crate::app::Action;
+use crate::world::V;
 use std::ffi::{c_char, c_int, c_void, CStr};
 use std::ptr::{null, null_mut};
 type Handle = *mut c_void;
@@ -36,7 +37,16 @@ struct KeyEvent {
     key: i32,
 }
 #[repr(C)]
+#[derive(Copy, Clone)]
+struct TextInput {
+    kind: u32,
+    timestamp: u32,
+    window: u32,
+    text: [u8; 32],
+}
+#[repr(C)]
 union Event {
+    text: TextInput,
     // SDL_Event is a 56-byte union with pointer alignment on Linux 64-bit.
     storage: [u64; 7],
     kind: u32,
@@ -56,6 +66,10 @@ extern "C" {
     fn SDL_UpdateTexture(texture: Handle, area: *const Rect, pixels: *const u8, pitch: i32) -> i32;
     fn SDL_SetTextureBlendMode(texture: Handle, blend: i32) -> i32;
     fn SDL_SetTextureScaleMode(texture: Handle, mode: i32) -> i32;
+    fn SDL_StartTextInput();
+    fn SDL_SetTextureColorMod(texture: Handle, r: u8, g: u8, b: u8) -> i32;
+    fn SDL_SetRenderDrawBlendMode(renderer: Handle, mode: i32) -> i32;
+    fn SDL_RenderFillRect(renderer: Handle, rect: *const Rect) -> i32;
     fn SDL_SetRenderDrawColor(renderer: Handle, r: u8, g: u8, b: u8, a: u8) -> i32;
     fn SDL_RenderClear(renderer: Handle) -> i32;
     fn SDL_RenderCopy(renderer: Handle, texture: Handle, src: *const Rect, dst: *const Rect)
@@ -117,6 +131,14 @@ pub struct Screen {
 }
 pub struct Texture(Handle);
 
+impl Texture {
+    pub fn tint(&self, [r, g, b]: [u8; 3]) {
+        unsafe {
+            SDL_SetTextureColorMod(self.0, r, g, b);
+        }
+    }
+}
+
 impl Screen {
     pub fn open() -> Result<Self, String> {
         unsafe {
@@ -126,14 +148,7 @@ impl Screen {
                 renderer: null_mut(),
             };
             let center = 0x2fff0000;
-            s.window = SDL_CreateWindow(
-                b"Console CIEL\0".as_ptr().cast(),
-                center,
-                center,
-                800,
-                480,
-                0x04,
-            );
+            s.window = SDL_CreateWindow(c"Console CIEL".as_ptr(), center, center, 800, 480, 0x04);
             if s.window.is_null() {
                 return Err(error());
             }
@@ -142,6 +157,8 @@ impl Screen {
                 return Err(error());
             }
             check(SDL_RenderSetLogicalSize(s.renderer, 800, 480))?;
+            check(SDL_SetRenderDrawBlendMode(s.renderer, 1))?;
+            SDL_StartTextInput();
             Ok(s)
         }
     }
@@ -179,6 +196,12 @@ impl Screen {
             SDL_RenderClear(self.renderer);
         }
     }
+    pub fn fill(&self, area: Rect, [r, g, b, a]: [u8; 4]) {
+        unsafe {
+            SDL_SetRenderDrawColor(self.renderer, r, g, b, a);
+            SDL_RenderFillRect(self.renderer, &area);
+        }
+    }
     pub fn clip(&self, area: Option<&Rect>) {
         unsafe {
             SDL_RenderSetClipRect(self.renderer, area.map_or(null(), |r| r));
@@ -192,29 +215,43 @@ impl Screen {
     pub fn present(&self) {
         unsafe { SDL_RenderPresent(self.renderer) }
     }
-    pub fn input(&self, mut send: impl FnMut(Action)) -> (V, bool) {
+    pub fn input(&self, mut send: impl FnMut(Action)) -> (V, bool, bool) {
         unsafe {
             let mut e = Event { storage: [0; 7] };
             // A press and release may both arrive between two rendered frames.
             let mut pressed = [false; 512]; // SDL_NUM_SCANCODES
+            let mut changed = false;
             while SDL_PollEvent(&mut e) != 0 {
+                changed = true;
                 match e.kind {
                     0x100 => send(Action::Close),
+                    0x303 => {
+                        // SDL_TEXTINPUT uses UTF-8 in the active keyboard layout.
+                        let bytes = e.text.text;
+                        let len = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
+                        if let Ok(text) = std::str::from_utf8(&bytes[..len]) {
+                            for c in text.chars() {
+                                send(Action::Text(c));
+                            }
+                        }
+                    }
                     0x300 => {
                         let key = &*((&e as *const Event).cast::<KeyEvent>());
-                        if key.repeat != 0 {
+                        if key.repeat != 0 && key.key != 8 {
                             continue;
                         }
                         if let Some(slot) = pressed.get_mut(key.scancode as usize) {
                             *slot = true;
                         }
                         match key.key {
-                            13 | 32 | 1073741912 => send(Action::Confirm),
+                            13 | 1073741912 => send(Action::Confirm),
+                            32 => send(Action::Space),
+                            8 => send(Action::Erase),
+                            1073741891 => send(Action::Discard), // F10, only after a failed save
                             27 => send(Action::Back),
                             112 => send(Action::PauseKey),
-                            1073741903..=1073741906 | 9 | 113 | 100 | 115 | 122 => {
-                                send(Action::Select)
-                            }
+                            1073741904 | 1073741906 | 113 | 122 => send(Action::Previous),
+                            1073741903 | 1073741905 | 9 | 100 | 115 => send(Action::Next),
                             _ => (),
                         }
                     }
@@ -237,6 +274,7 @@ impl Screen {
                     (down(81, b's') - down(82, b'z')) as f32,
                 ),
                 held(225) || held(229),
+                changed,
             )
         }
     }
