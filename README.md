@@ -32,7 +32,7 @@ Pour ajouter un raccourci au menu du bureau : `bash ./Installer_raccourci.sh`. G
 
 ## Version Rust (prototype)
 
-**[Télécharger le ZIP pour Raspberry Pi ARM64](https://github.com/loghanmrsn/Console-logiciel/releases/download/rust-prototype-e77a4f86/Console-CIEL-Rust-RaspberryPi-ARM64-e77a4f86.zip)** · [Guide du prototype Rust](https://github.com/loghanmrsn/Console-logiciel/blob/rust-caramiel-e705bb06/rust-ciel/README.md)
+**[Télécharger le ZIP pour Raspberry Pi ARM64](https://github.com/loghanmrsn/Console-logiciel/releases/download/rust-lanceur-arm64-346e3347/Console-CIEL-Rust-RaspberryPi-ARM64-346e3347.zip)** · [Guide du prototype Rust](https://github.com/loghanmrsn/Console-logiciel/blob/rust-caramiel-e705bb06/rust-ciel/README.md)
 
 Explorez la place des Tilleuls avec Caramiel, indépendamment de Godot et de ses sauvegardes. Ce ZIP est réservé au **Raspberry Pi 4 sous Raspberry Pi OS 64 bits avec bureau**. Après extraction, suivez `Console_CIEL_Rust/DEMARRER.txt`. L’essai sur un Raspberry Pi physique reste à faire.
 
