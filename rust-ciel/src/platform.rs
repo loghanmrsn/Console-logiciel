@@ -1,4 +1,4 @@
-//! Linux SDL 2 and libpng 1.6 subset. No Cargo registry or build scripts required.
+//! SDL 2 and libpng 1.6 subset for Linux. No Cargo registry or build scripts required.
 //! All native handles stay on the main thread. SDL owns textures via the renderer.
 use crate::app::Action;
 use crate::world::V;
@@ -14,7 +14,7 @@ pub struct Rect {
     pub h: i32,
 }
 impl Rect {
-    pub fn new(x: i32, y: i32, w: i32, h: i32) -> Self {
+    pub const fn new(x: i32, y: i32, w: i32, h: i32) -> Self {
         Self { x, y, w, h }
     }
     pub fn moved(self, x: i32, y: i32) -> Self {
@@ -45,9 +45,24 @@ struct TextInput {
     text: [u8; 32],
 }
 #[repr(C)]
+#[derive(Copy, Clone)]
+struct MouseButton {
+    kind: u32,
+    timestamp: u32,
+    window: u32,
+    which: u32,
+    button: u8,
+    state: u8,
+    clicks: u8,
+    padding: u8,
+    x: i32,
+    y: i32,
+}
+#[repr(C)]
 union Event {
+    mouse: MouseButton,
     text: TextInput,
-    // SDL_Event is a 56-byte union with pointer alignment on Linux 64-bit.
+    // SDL_Event is a 56-byte union with pointer alignment on 64-bit targets.
     storage: [u64; 7],
     kind: u32,
 }
@@ -58,6 +73,10 @@ extern "C" {
     fn SDL_GetError() -> *const c_char;
     fn SDL_CreateWindow(title: *const c_char, x: i32, y: i32, w: i32, h: i32, flags: u32)
         -> Handle;
+    fn SDL_SetWindowFullscreen(window: Handle, flags: u32) -> i32;
+    fn SDL_SetWindowMinimumSize(window: Handle, w: i32, h: i32);
+    fn SDL_GetDisplayBounds(display: i32, rect: *mut Rect) -> i32;
+    fn SDL_GetWindowDisplayIndex(window: Handle) -> i32;
     fn SDL_DestroyWindow(window: Handle);
     fn SDL_CreateRenderer(window: Handle, index: i32, flags: u32) -> Handle;
     fn SDL_DestroyRenderer(renderer: Handle);
@@ -148,10 +167,18 @@ impl Screen {
                 renderer: null_mut(),
             };
             let center = 0x2fff0000;
-            s.window = SDL_CreateWindow(c"Console CIEL".as_ptr(), center, center, 800, 480, 0x04);
+            s.window = SDL_CreateWindow(
+                c"Console CIEL".as_ptr(),
+                center,
+                center,
+                800,
+                480,
+                0x04 | 0x20,
+            );
             if s.window.is_null() {
                 return Err(error());
             }
+            SDL_SetWindowMinimumSize(s.window, 480, 288);
             s.renderer = SDL_CreateRenderer(s.window, -1, 0);
             if s.renderer.is_null() {
                 return Err(error());
@@ -162,6 +189,25 @@ impl Screen {
             Ok(s)
         }
     }
+    pub fn fullscreen(&self, enabled: bool) -> Result<(), String> {
+        unsafe {
+            check(SDL_SetWindowFullscreen(
+                self.window,
+                if enabled { 0x1001 } else { 0 },
+            ))
+        }
+    }
+    // On the Pi panel, avoid losing the bottom controls to desktop decorations.
+    pub fn compact_screen(&self) -> bool {
+        let mut bounds = Rect::default();
+        unsafe {
+            let display = SDL_GetWindowDisplayIndex(self.window);
+            display >= 0
+                && SDL_GetDisplayBounds(display, &mut bounds) == 0
+                && (bounds.w <= 800 || bounds.h <= 480)
+        }
+    }
+
     pub fn texture(&self, data: &[u8], smooth: bool) -> Result<Texture, String> {
         unsafe {
             let mut png: Png = std::mem::zeroed();
@@ -225,6 +271,13 @@ impl Screen {
                 changed = true;
                 match e.kind {
                     0x100 => send(Action::Close),
+                    // SDL_RenderSetLogicalSize already maps physical events to
+                    // 800 × 480, including the offset of any letterbox bars.
+                    0x401 => {
+                        if e.mouse.button == 1 {
+                            send(Action::Click(e.mouse.x, e.mouse.y));
+                        }
+                    }
                     0x303 => {
                         // SDL_TEXTINPUT uses UTF-8 in the active keyboard layout.
                         let bytes = e.text.text;
@@ -248,10 +301,13 @@ impl Screen {
                             32 => send(Action::Space),
                             8 => send(Action::Erase),
                             1073741891 => send(Action::Discard), // F10, only after a failed save
+                            1073741892 => send(Action::Fullscreen),
+                            1073741905 => send(Action::Vertical(true)),
+                            1073741906 => send(Action::Vertical(false)),
                             27 => send(Action::Back),
                             112 => send(Action::PauseKey),
-                            1073741904 | 1073741906 | 113 | 122 => send(Action::Previous),
-                            1073741903 | 1073741905 | 9 | 100 | 115 => send(Action::Next),
+                            1073741904 | 113 | 122 => send(Action::Previous),
+                            1073741903 | 9 | 100 | 115 => send(Action::Next),
                             _ => (),
                         }
                     }
