@@ -56,6 +56,7 @@ pub enum Action {
     Fullscreen,
     Vertical(bool),
     Click(i32, i32),
+    Shift,
     Text(char),
     Erase,
 }
@@ -71,6 +72,7 @@ pub struct App {
     pub profiles: Vec<Profile>,
     pub cursor: usize,
     pub input: String,
+    pub shift: bool,
     pub message: Option<&'static str>,
     pub damaged: usize,
     pub save_failed: bool,
@@ -133,6 +135,7 @@ impl App {
             profiles,
             cursor: 0,
             input: String::new(),
+            shift: false,
             message,
             damaged,
             save_failed: false,
@@ -217,6 +220,7 @@ impl App {
                 }
                 self.profiles.insert(index, p);
                 self.input.clear();
+                self.shift = false;
                 self.show_profiles();
                 self.select(index, launch);
             }
@@ -391,6 +395,7 @@ impl App {
                 _ => {}
             },
             Panel::Create { launch } => match action {
+                Shift => self.shift = !self.shift,
                 Text(c) => {
                     if self.input.is_empty() && c == ' ' {
                         return;
@@ -401,6 +406,9 @@ impl App {
                         self.message = Some("Limite de 16 caractères atteinte.");
                     } else {
                         self.input.push(c);
+                        if c.is_alphabetic() {
+                            self.shift = false;
+                        }
                         self.message = None;
                     }
                 }
@@ -411,6 +419,7 @@ impl App {
                 Confirm => self.create(launch),
                 Back => {
                     self.input.clear();
+                    self.shift = false;
                     self.message = None;
                     self.panel = if launch { Panel::None } else { Panel::Profiles };
                 }
