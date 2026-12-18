@@ -1,0 +1,24 @@
+name: Joindre le lanceur ARM64 346e3347 à la prépublication
+on:
+  push:
+    branches: [rust-caramiel-e705bb06]
+    paths: [.github/workflows/lanceur-arm64-346e3347.yml]
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'loghanmrsn/Console-logiciel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Vérifier le ZIP testé et le joindre au brouillon 487931282
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: loghanmrsn/Console-logiciel
+          ZIP: Console-CIEL-Rust-RaspberryPi-ARM64-346e3347.zip
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://raw.githubusercontent.com/loghanmrsn/Console-logiciel/e6c304242f5ee00eb242f6bb1cb7f178b5370e8d/rust-ciel/distributions/$ZIP" -o "$ZIP"
+          echo "123a403a0582e6a23b50c5046faec92938952b29f138abb7825d494099b43088  $ZIP" | sha256sum -c -
+          gh api "repos/$GH_REPO/releases/487931282" | jq -e '.draft and .tag_name == "rust-lanceur-arm64-346e3347" and .target_commitish == "346e334713e927660b705952da9ab0851fb545da" and (.assets | length == 0)'
+          gh release upload rust-lanceur-arm64-346e3347 "$ZIP" --repo "$GH_REPO"
