@@ -1,5 +1,6 @@
 //! Launcher and game input. Only the active page receives input. Disk I/O is restricted
 //! to startup and explicit menu actions, never to the simulation loop.
+use crate::ritz::Diagnostic;
 use crate::storage::{check_new_name, name_char, Profile, Store, MAX_NAME};
 use crate::world::{Game, V};
 
@@ -63,6 +64,7 @@ pub enum Action {
 
 pub struct App {
     pub game: Game,
+    pub activity: Option<Diagnostic>,
     pub fullscreen: bool,
     pub change_display: bool,
     pub display_row: bool,
@@ -105,7 +107,7 @@ impl App {
                 let found = profiles.iter().position(|p| p.id == id);
                 if let Some(i) = found {
                     let p = &profiles[i];
-                    game.restore(p.pos, p.face);
+                    game.resume(p.stay, p.pos, p.face);
                 } else {
                     message = Some("Dernier profil absent ou invalide. Choisis un autre profil.");
                 }
@@ -120,6 +122,7 @@ impl App {
         };
         Self {
             game,
+            activity: None,
             fullscreen: store
                 .fullscreen()
                 .unwrap_or_else(|_| {
@@ -149,7 +152,7 @@ impl App {
     }
 
     pub fn tick(&mut self, movement: V, sprint: bool, water_visible: bool) {
-        if self.page == Page::Play {
+        if self.page == Page::Play && self.activity.is_none() {
             self.game.tick(movement, sprint, water_visible);
         }
     }
@@ -157,7 +160,10 @@ impl App {
     fn save(&mut self) -> bool {
         let Some(i) = self.active else { return true };
         let profile = &self.profiles[i];
-        if profile.pos == self.game.pos && profile.face == self.game.face {
+        if profile.pos == self.game.pos
+            && profile.face == self.game.face
+            && profile.stay == self.game.stay
+        {
             return true;
         }
         match self.store.save(profile, &self.game) {
@@ -167,6 +173,10 @@ impl App {
             }
             Err(e) => {
                 eprintln!("Sauvegarde du profil {:016x} impossible : {e}", profile.id);
+                self.activity = None;
+                self.game.stop();
+                self.page = Page::Pause;
+                self.menu = 0;
                 self.save_failed = true;
                 false
             }
@@ -186,7 +196,7 @@ impl App {
             return;
         }
         let result = self.store.select(p.id);
-        self.game.restore(p.pos, p.face);
+        self.game.resume(p.stay, p.pos, p.face);
         self.active = Some(index);
         self.panel = Panel::None;
         self.menu = 1;
@@ -341,12 +351,27 @@ impl App {
             }
             return;
         }
+        if let Some(task) = &mut self.activity {
+            let before = self.game.stay;
+            if task.handle(action, &mut self.game.stay) {
+                self.activity = None;
+            }
+            if before != self.game.stay {
+                self.save();
+            }
+            return;
+        }
         if let Click(x, y) = action {
             crate::menu::click(self, x, y);
             return;
         }
         if self.page == Page::Play {
-            if matches!(action, Back | PauseKey) {
+            if matches!(action, Space | Confirm) {
+                if let Some(door) = self.game.nearby() {
+                    self.activity = self.game.interact(door);
+                    self.save();
+                }
+            } else if matches!(action, Back | PauseKey) {
                 self.game.stop();
                 self.page = Page::Pause;
                 self.menu = 0;
