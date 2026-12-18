@@ -1,18 +1,21 @@
 mod app;
 mod menu;
 mod platform;
+mod ritz;
 mod storage;
 mod world;
 use app::{App, Page, Panel};
 use menu::Menu;
 use platform::{Rect, Screen, Texture};
+use ritz::Zone;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 use storage::Store;
-use world::{STEP, V, ZOOM};
+use world::{STEP, V};
 
 struct Art {
     ground: Texture,
+    room: Option<((Zone, bool), Texture)>,
     walk: Texture,
     town: Texture,
     ui: Texture,
@@ -31,6 +34,7 @@ impl Art {
             })
             .collect();
         Ok(Self {
+            room: None,
             ground: s.texture(include_bytes!("../assets/courtyard.png"), true)?,
             walk: s.texture(include_bytes!("../assets/walk.png"), false)?,
             town: s.texture(include_bytes!("../assets/town.png"), false)?,
@@ -56,18 +60,44 @@ impl Art {
         );
     }
 
-    fn render(&self, s: &Screen, app: &App) -> bool {
+    fn render(&mut self, s: &Screen, app: &App) -> Result<bool, String> {
         s.clear();
-        // The launcher needs only a static crop of the existing atlas.
-        if app.page == Page::Menu || app.panel != Panel::None || app.save_failed {
-            return false;
+        let zone = app.game.stay.zone;
+        let online = zone == Zone::Local && app.game.stay.repaired;
+        let key = (zone, online);
+        if self
+            .room
+            .as_ref()
+            .is_some_and(|(z, _)| *z != key || app.page == Page::Menu)
+        {
+            s.release(self.room.take().unwrap().1);
+        }
+        if app.page == Page::Menu
+            || app.panel != Panel::None
+            || app.save_failed
+            || app.activity.is_some()
+        {
+            return Ok(false);
         }
         let g = &app.game;
+        let (extent, zoom) = g.view();
+        if self.room.is_none() {
+            let data: Option<&[u8]> = match zone {
+                Zone::Place => None,
+                Zone::Hall => Some(include_bytes!("../assets/ritz/building_02.png")),
+                Zone::Local if online => Some(include_bytes!("../assets/ritz/hotel_online.png")),
+                Zone::Local => Some(include_bytes!("../assets/ritz/hotel_it.png")),
+            };
+            if let Some(bytes) = data {
+                self.room = Some((key, s.texture(bytes, true)?));
+            }
+        }
+        let ground = self.room.as_ref().map_or(&self.ground, |(_, t)| t);
         let playing = app.page == Page::Play;
         let view = Rect::new(14, 54, 772, if playing { 390 } else { 308 });
         let camera = g.camera(view.w, view.h);
         let screen_pos = |v: V| {
-            let V(x, y) = (v - camera) * ZOOM;
+            let V(x, y) = (v - camera) * zoom;
             (
                 view.x + view.w / 2 + x.round() as i32,
                 view.y + view.h / 2 + y.round() as i32,
@@ -76,9 +106,14 @@ impl Art {
         s.clip(Some(&view));
         let (x, y) = screen_pos(V(0., 0.));
         s.draw(
-            &self.ground,
-            Rect::new(0, 0, 1507, 1020),
-            Rect::new(x, y, 3074, 2081),
+            ground,
+            ground.1,
+            Rect::new(
+                x,
+                y,
+                (extent.0 * zoom).round() as i32,
+                (extent.1 * zoom).round() as i32,
+            ),
         );
         let draw_player = || {
             let (x, y) = screen_pos(g.pos);
@@ -118,15 +153,18 @@ impl Art {
             draw_player()
         }
         s.clip(None);
-        let src = self.rect[if playing { "game" } else { "menu" }];
+        let mut src = self.rect[if playing { "game" } else { "menu" }];
+        if zone != Zone::Place {
+            src.h = 54;
+        }
         s.draw(&self.ui, src, src.moved(0, 0));
-        visible
+        Ok(visible)
     }
 }
 
 fn main() -> Result<(), String> {
     let s = Screen::open()?;
-    let art = Art::load(&s)?;
+    let mut art = Art::load(&s)?;
     let menu = Menu::load(&s)?;
     let mut app = App::new(
         Store::local().map_err(|e| e.to_string())?,
@@ -157,9 +195,11 @@ fn main() -> Result<(), String> {
         }
         // An idle scene in reduced-motion mode has no animated layers.
         // Key releases and window exposure still force a redraw.
-        let animate = app.page == Page::Play && (!app.game.reduce_motion || dir != V::default());
+        let animate = app.page == Page::Play
+            && app.activity.is_none()
+            && (!app.game.reduce_motion || dir != V::default());
         if first || changed || animate || app.game.frame() != last_frame {
-            water_visible = art.render(&s, &app);
+            water_visible = art.render(&s, &app)?;
             menu.draw(&app);
             if app.page == Page::Menu && app.panel == Panel::None && !app.save_failed {
                 art.preview(&s);
