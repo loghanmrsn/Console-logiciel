@@ -65,6 +65,16 @@ impl Body {
         }
     }
 
+    // The fountain sprite extends far below the centre of its footprint.
+    // Keep the original blit anchor but sort by the waterline, not the shadow.
+    pub fn sort_y(&self) -> f32 {
+        if self.image == "water" {
+            self.center.1 - 40.
+        } else {
+            self.depth
+        }
+    }
+
     fn contact(&self, d: V) -> (V, f32) {
         let V(x, y) = self.half;
         if y == 0. {
@@ -115,7 +125,7 @@ impl Game {
             .lines()
             .map(Body::parse)
             .collect();
-        bodies.sort_by(|a, b| a.depth.total_cmp(&b.depth));
+        bodies.sort_by(|a, b| a.sort_y().total_cmp(&b.sort_y()));
         Self {
             pos: START,
             bodies,
@@ -151,12 +161,12 @@ impl Game {
             })
     }
 
-    pub fn camera(&self, width: i32, height: i32, preview: bool) -> V {
+    pub fn camera(&self, width: i32, height: i32) -> V {
         let w = width as f32 / (2. * ZOOM);
         let h = height as f32 / (2. * ZOOM);
         V(
             self.pos.0.clamp(w, 4520. - w),
-            (self.pos.1 - if preview { 200. } else { 100. }).clamp(h, 3060. - h),
+            (self.pos.1 - 100.).clamp(h, 3060. - h),
         )
     }
     pub fn frame(&self) -> i32 {
@@ -193,20 +203,24 @@ impl Game {
             let goal = dir * (SPEED * if sprint { 1.1 } else { 1. });
             self.velocity = self.velocity + (goal - self.velocity).capped(2400. * STEP);
             self.pos = self.pos + self.velocity * STEP;
-            // The second projection at two adjacent props can push the feet
-            // slightly back through the first. Never leave an unsaveable pose.
-            let uncorrected = self.pos;
-            for b in &self.bodies {
-                b.resolve(&mut self.pos);
-            }
-            if self.pos != uncorrected {
-                let first = self.pos;
+            // Slide along the normal rather than rejecting a diagonal step.
+            // At a junction, a second surface may push back through the first.
+            // Keep the legal tangent component instead of freezing both axes.
+            let desired = self.pos;
+            for _ in 0..4 {
+                let prior = self.pos;
                 for b in &self.bodies {
                     b.resolve(&mut self.pos);
                 }
-                if self.pos != first && !self.can_stand(self.pos) {
-                    self.pos = before;
+                if prior == self.pos {
+                    break;
                 }
+            }
+            if self.pos != desired && !self.can_stand(self.pos) {
+                self.pos = [V(desired.0, before.1), V(before.0, desired.1)]
+                    .into_iter()
+                    .find(|p| self.can_stand(*p))
+                    .unwrap_or(before);
             }
             self.velocity = (self.pos - before) * (1. / STEP);
         } else {
@@ -267,11 +281,11 @@ mod tests {
     }
 
     #[test]
-    fn preview_keeps_saved_character_on_screen_at_the_map_edges() {
+    fn pause_keeps_saved_character_on_screen_at_the_map_edges() {
         let mut g = Game::new();
         for y in [74., 2986.] {
             g.pos = V(2200., y);
-            let cam = g.camera(772, 308, true);
+            let cam = g.camera(772, 308);
             let feet = 154. + (y - cam.1) * ZOOM;
             assert!((42.0..306.0).contains(&feet));
         }
