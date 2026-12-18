@@ -65,6 +65,15 @@ impl Body {
         }
     }
 
+    fn contact(&self, d: V) -> (V, f32) {
+        let V(x, y) = self.half;
+        if y == 0. {
+            (d, x + RADIUS)
+        } else {
+            (d - V(d.0.clamp(-x, x), d.1.clamp(-y, y)), RADIUS)
+        }
+    }
+
     // Project the feet out along the contact normal, retaining tangential motion.
     // The maximum step (286/60) is smaller than the radius, even at full sprint.
     fn resolve(&self, point: &mut V) {
@@ -73,11 +82,7 @@ impl Body {
         if d.0.abs() >= x + RADIUS || d.1.abs() >= (if y == 0. { x } else { y }) + RADIUS {
             return;
         }
-        let (normal, reach) = if y == 0. {
-            (d, x + RADIUS)
-        } else {
-            (d - V(d.0.clamp(-x, x), d.1.clamp(-y, y)), RADIUS)
-        };
+        let (normal, reach) = self.contact(d);
         let distance = normal.length();
         if distance < reach && distance > 0. {
             *point = *point + normal * ((reach - distance) / distance)
@@ -85,21 +90,6 @@ impl Body {
     }
 }
 
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub enum Page {
-    Menu,
-    Play,
-    Pause,
-    Quit,
-}
-#[derive(Copy, Clone)]
-pub enum Action {
-    Select,
-    Confirm,
-    Back,
-    PauseKey,
-    Close,
-}
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Face {
     Down,
@@ -109,12 +99,11 @@ pub enum Face {
 }
 
 pub struct Game {
-    pub page: Page,
-    pub quit_selected: bool,
     pub pos: V,
     pub bodies: Vec<Body>,
     pub face: Face,
     pub water: f32,
+    pub reduce_motion: bool,
     velocity: V,
     phase: f32,
     walking: bool,
@@ -128,8 +117,6 @@ impl Game {
             .collect();
         bodies.sort_by(|a, b| a.depth.total_cmp(&b.depth));
         Self {
-            page: Page::Menu,
-            quit_selected: false,
             pos: START,
             bodies,
             face: Face::Down,
@@ -137,37 +124,39 @@ impl Game {
             velocity: V::default(),
             walking: false,
             water: 0.,
+            reduce_motion: false,
         }
     }
-    pub fn action(&mut self, action: Action) {
-        use Action::*;
-        use Page::*;
-        self.page = match (self.page, action) {
-            (_, Close) | (Menu, Back) => Quit,
-            (Play, Back | PauseKey) => Pause,
-            (Pause, Back | PauseKey) => Play,
-            (Menu | Pause, Confirm) => {
-                if self.quit_selected {
-                    Quit
-                } else {
-                    Play
-                }
-            }
-            (Menu | Pause, Select) => {
-                self.quit_selected = !self.quit_selected;
-                return;
-            }
-            _ => return,
-        };
-        self.quit_selected = false;
-        self.velocity = V::default();
+    pub fn restore(&mut self, pos: V, face: Face) {
+        self.pos = pos;
+        self.face = face;
+        self.water = 0.;
+        self.stop();
     }
-    pub fn camera(&self, width: i32, height: i32) -> V {
+
+    pub fn stop(&mut self) {
+        self.velocity = V::default();
+        self.walking = false;
+        self.phase = 0.;
+    }
+
+    pub fn can_stand(&self, pos: V) -> bool {
+        // Inner edge of the four perimeter walls, plus the feet. Allow for f32
+        // rounding at a tangent when reloading a position against an obstacle.
+        (74.0..=4446.0).contains(&pos.0)
+            && (74.0..=2986.0).contains(&pos.1)
+            && self.bodies.iter().all(|b| {
+                let (normal, reach) = b.contact(pos - b.center);
+                normal.length() + 0.001 >= reach
+            })
+    }
+
+    pub fn camera(&self, width: i32, height: i32, preview: bool) -> V {
         let w = width as f32 / (2. * ZOOM);
         let h = height as f32 / (2. * ZOOM);
         V(
             self.pos.0.clamp(w, 4520. - w),
-            (self.pos.1 - 100.).clamp(h, 3060. - h),
+            (self.pos.1 - if preview { 200. } else { 100. }).clamp(h, 3060. - h),
         )
     }
     pub fn frame(&self) -> i32 {
@@ -182,10 +171,7 @@ impl Game {
         }
     }
     pub fn tick(&mut self, input: V, sprint: bool, water_visible: bool) {
-        if self.page != Page::Play {
-            return;
-        }
-        if water_visible {
+        if water_visible && !self.reduce_motion {
             self.water = (self.water + STEP) % 2.;
         }
         let before = self.pos;
@@ -207,9 +193,19 @@ impl Game {
             let goal = dir * (SPEED * if sprint { 1.1 } else { 1. });
             self.velocity = self.velocity + (goal - self.velocity).capped(2400. * STEP);
             self.pos = self.pos + self.velocity * STEP;
-            for _ in 0..2 {
+            // The second projection at two adjacent props can push the feet
+            // slightly back through the first. Never leave an unsaveable pose.
+            let uncorrected = self.pos;
+            for b in &self.bodies {
+                b.resolve(&mut self.pos);
+            }
+            if self.pos != uncorrected {
+                let first = self.pos;
                 for b in &self.bodies {
                     b.resolve(&mut self.pos);
+                }
+                if self.pos != first && !self.can_stand(self.pos) {
+                    self.pos = before;
                 }
             }
             self.velocity = (self.pos - before) * (1. / STEP);
@@ -220,6 +216,10 @@ impl Game {
         if self.walking != walking {
             self.phase = 0.;
             self.walking = walking
+        }
+        if self.reduce_motion && !walking {
+            self.phase = 0.;
+            return;
         }
         let rate = if walking {
             (self.velocity.length() / SPEED).clamp(0.35, 1.1)
@@ -233,39 +233,67 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn playing() -> Game {
-        let mut g = Game::new();
-        g.action(Action::Confirm);
-        g
-    }
     fn walk(g: &mut Game, v: V, n: usize) {
         for _ in 0..n {
             g.tick(v, true, true)
         }
     }
     #[test]
-    fn cold_start_pause_resume_exit() {
-        let mut g = Game::new();
-        g.action(Action::PauseKey);
-        assert_eq!(g.page, Page::Menu);
-        walk(&mut g, V(1., 0.), 30);
-        assert_eq!(g.pos, START);
-        g.action(Action::Confirm);
-        walk(&mut g, V(0., -1.), 30);
-        g.action(Action::Back);
-        let at = g.pos;
-        walk(&mut g, V(1., 0.), 30);
-        assert_eq!(at, g.pos);
-        g.action(Action::Back);
-        assert_eq!(g.page, Page::Play);
-        g.action(Action::Back);
-        g.action(Action::Select);
-        g.action(Action::Confirm);
-        assert_eq!(g.page, Page::Quit);
+    fn rejects_invalid_spawns_but_accepts_contact() {
+        let g = Game::new();
+        assert!(g.can_stand(START));
+        assert!(g.can_stand(V(2610., 1705.)));
+        for p in [
+            V(2610., 1600.),
+            V(2820., 1849.),
+            V(0., 0.),
+            V(f32::NAN, 100.),
+            V(100., f32::INFINITY),
+        ] {
+            assert!(!g.can_stand(p), "{p:?}");
+        }
     }
+
+    #[test]
+    fn contact_between_facade_and_post_is_saveable_and_can_be_left() {
+        let mut g = Game::new();
+        g.pos = V(925., 2770.);
+        for _ in 0..90 {
+            g.tick(V(-1., -1.), true, false);
+            assert!(g.can_stand(g.pos), "{:?}", g.pos);
+        }
+        walk(&mut g, V(1., 0.), 12);
+        assert!(g.pos.0 > 925.);
+    }
+
+    #[test]
+    fn preview_keeps_saved_character_on_screen_at_the_map_edges() {
+        let mut g = Game::new();
+        for y in [74., 2986.] {
+            g.pos = V(2200., y);
+            let cam = g.camera(772, 308, true);
+            let feet = 154. + (y - cam.1) * ZOOM;
+            assert!((42.0..306.0).contains(&feet));
+        }
+    }
+
+    #[test]
+    fn sprint_increases_speed_and_stop_resets_momentum() {
+        let mut walk = Game::new();
+        let mut run = Game::new();
+        for _ in 0..60 {
+            walk.tick(V(1., 0.), false, true);
+            run.tick(V(1., 0.), true, true);
+        }
+        assert!((run.pos.0 - walk.pos.0) > 20.);
+        run.stop();
+        assert_eq!(run.velocity, V::default());
+        assert_eq!(run.frame(), 0);
+    }
+
     #[test]
     fn fountain_from_all_sides() {
-        let mut g = playing();
+        let mut g = Game::new();
         assert_eq!(g.bodies.len(), 93);
         for d in [V(1., 0.), V(-1., 0.), V(0., 1.), V(0., -1.)] {
             let center = V(2610., 1600.);
@@ -277,7 +305,7 @@ mod tests {
     }
     #[test]
     fn slide_around_basin_and_hit_bench() {
-        let mut g = playing();
+        let mut g = Game::new();
         walk(&mut g, V(0., -1.), 50);
         walk(&mut g, V(1., -1.), 48);
         assert!(g.pos.0 > 2715. && g.pos.1 < 1600.);
@@ -290,7 +318,7 @@ mod tests {
     }
     #[test]
     fn panel_and_perimeter() {
-        let mut g = playing();
+        let mut g = Game::new();
         g.pos = V(2820., 1610.);
         walk(&mut g, V(0., -1.), 60);
         assert_eq!(g.pos.1, 1552.);
@@ -300,7 +328,7 @@ mod tests {
     }
     #[test]
     fn speed_stop_blink_and_water() {
-        let mut g = playing();
+        let mut g = Game::new();
         for _ in 0..60 {
             g.tick(V(1., 1.), false, false)
         }
