@@ -11,8 +11,14 @@ chmod +x console-ciel-arm64
 Le premier lancement passe en plein écran sur une dalle 800 × 480.
 F11 change de mode. Le choix reste enregistré dans Paramètres.
 
-Utilise les flèches et Entrée ou les boutons à l’écran.
-- Profils → Créer un profil, puis saisis un pseudo et valide avec Entrée.
+Le clavier AZERTY intégré s’ouvre au premier lancement de Jeux et
+dans Profils → Créer un profil. Touche les boutons ou clique dessus.
+Pour écrire Zoé, appuie sur Maj, z, o, é puis Valider.
+Maj s’applique à la prochaine lettre. Effacer retire le dernier caractère.
+Retour annule la création. Le pseudo est limité à 16 caractères.
+Un clavier physique reste utilisable avec Entrée et Échap.
+
+Commandes du lanceur et du jeu
 - Jeux ouvre la place des Tilleuls avec Caramiel. Les bâtiments restent fermés.
 - Marche avec les flèches ou ZQSD. Maintiens Maj pour sprinter.
 - Échap ou P ouvre la pause et enregistre ta position.
@@ -33,4 +39,5 @@ Si le pilote graphique pose problème, essaie cette commande.
 SDL_RENDER_DRIVER=software ./console-ciel-arm64
 
 Après installation des dépendances, le jeu fonctionne hors ligne.
-Validation sous QEMU ARM64. Essai sur Raspberry Pi physique à faire.
+Validation sous QEMU ARM64 et événements tactiles simulés dans SDL.
+Essai sur Raspberry Pi et écran tactile physiques à faire.
