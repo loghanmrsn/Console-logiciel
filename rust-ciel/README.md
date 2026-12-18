@@ -1,10 +1,10 @@
-# Console CIEL · Caramiel et les profils
+# Console CIEL · Lanceur et Caramiel sur Raspberry Pi 4
 
 Ce prototype Rust/SDL2 fonctionne hors ligne en 800 × 480. Il reprend la place des Tilleuls, sa fontaine, les collisions et les sprites de Caramiel. Les profils et les réglages sont propres à Rust. Le jeu ne lit ni ne modifie les sauvegardes Godot.
 
 ## Jouer sur Raspberry Pi 4
 
-Utiliser Raspberry Pi OS **64 bits** avec bureau (Bookworm ou plus récent). Dans le dossier extrait du paquet de test **Profils**, ouvrir un terminal et lancer le jeu.
+Utiliser Raspberry Pi OS **64 bits** avec bureau (Bookworm ou plus récent). Extraire le ZIP puis ouvrir un terminal dans `Console_CIEL_Rust/`.
 
 ```bash
 chmod +x console-ciel-arm64
@@ -15,17 +15,22 @@ Le binaire embarque ses ressources. Rust et Godot ne sont pas nécessaires pour 
 
 Si le lancement échoue, vérifier que `dpkg --print-architecture` affiche `arm64` et que `ldd ./console-ciel-arm64` trouve SDL2 ≥ 2.0.12, libpng 1.6, libgcc et la glibc. Les paquets graphiques sont `libsdl2-2.0-0` et `libpng16-16` sur Bookworm (`libpng16-16t64` sur Trixie). Une fois les bibliothèques présentes, le jeu fonctionne sans réseau. En cas de problème de pilote, essayer `SDL_RENDER_DRIVER=software ./console-ciel-arm64`.
 
-## Profils et paramètres
+## Accueil, Jeux, Profils et Paramètres
 
-- Au premier lancement, choisir **Commencer**, saisir un pseudo au clavier puis valider avec **Entrée**. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre. Les accents français sont acceptés.
-- Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Commencer**. Le nom actif est affiché en haut à gauche. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage.
-- Dans **Paramètres**, utiliser ← ou → pour changer **Réduire les animations**. Le réglage est enregistré immédiatement pour tous les profils. Avec **Oui**, les jets et Caramiel au repos restent fixes. La marche et le sprint restent animés.
+Le lanceur reprend la navigation du prototype Windows. **Jeux** lance Caramiel sur la place des Tilleuls. Les bâtiments restent extérieurs pour cette version ARM64. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
+
+Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans bordure. **F11** ou **Paramètres → Affichage** permet de le modifier. Les boutons fonctionnent à la souris ou au clavier.
+
+- Au premier lancement, choisir **Jeux**, saisir un pseudo au clavier puis valider avec **Entrée**. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre. Les accents français sont acceptés.
+- Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Jeux**. Le nom actif apparaît en haut à droite du lanceur et à gauche en jeu. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage.
+- Dans **Paramètres**, sélectionner **Réduire les animations** avec ↑ ou ↓ puis modifier avec ← ou →. Le réglage est enregistré immédiatement pour tous les profils. Avec **Oui**, les jets et Caramiel au repos restent fixes. La marche et le sprint restent animés.
 
 | Action | Clavier |
 | --- | --- |
 | Choisir et valider | Flèches puis Entrée |
 | Effacer un caractère, annuler ou revenir | Retour arrière, Échap |
 | Marcher et sprinter | Flèches ou ZQSD, maintenir Maj pour accélérer |
+| Mode fenêtré ou plein écran | F11 |
 | Pause et reprise | Échap ou P |
 | Fermer | Quitter puis Entrée, ou Échap au menu initial |
 
@@ -37,6 +42,7 @@ Les fichiers texte UTF-8 portent une signature et une version (1). Ils se trouve
 | --- | --- |
 | `profil-<id>.ciel` | Identifiant aléatoire, pseudo, position et direction |
 | `session.ciel` | Identifiant du dernier profil choisi |
+| `display.ciel` | Mode d’affichage commun à la console |
 | `settings.ciel` | Réduction des animations, commune à la console |
 
 La position est enregistrée à la pause, avant de pouvoir changer de profil, et à la fermeture normale de la fenêtre. Aucune écriture à chaque image. Avant d’éteindre le Pi, mettre en pause et quitter proprement. Une coupure brutale peut perdre les déplacements depuis le dernier enregistrement.
@@ -49,6 +55,7 @@ Pour récupérer une copie, fermer le jeu, copier tout le dossier en lieu sûr e
 
 - [ ] Lancer hors ligne depuis le bureau et vérifier que le menu, les boutons et les indications sont visibles en 800 × 480.
 - [ ] Créer Alice, avancer jusqu’au bassin, le contourner, sprinter avec Maj et mettre en pause. Vérifier la réactivité et l’absence de traversée du bassin ou des bancs.
+- [ ] Choisir **Accueil** depuis la pause, basculer deux fois avec F11 et vérifier les quatre rubriques du lanceur.
 - [ ] Créer Bob depuis **Profils**, marcher ailleurs, activer **Réduire les animations** puis quitter.
 - [ ] Relancer. Vérifier le nom et la position de Bob, puis sélectionner Alice et retrouver sa propre position. Vérifier que la fontaine reste fixe avec les deux profils.
 - [ ] Rétablir les animations, reprendre le jeu et comparer la fluidité sur le même trajet. Vérifier aussi la reprise après une nouvelle fermeture.
