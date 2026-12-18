@@ -23,7 +23,7 @@ impl Scratch {
         Self(path)
     }
     fn launch(&self) -> App {
-        App::new(Store(self.0.join("saves")))
+        App::new(Store(self.0.join("saves")), false)
     }
     fn profile(&self, app: &App) -> PathBuf {
         self.0.join(format!(
@@ -279,4 +279,119 @@ fn invalid_preferences_are_not_overwritten() {
         "CIEL SETTINGS 2\nreduce_motion=true\n"
     );
     assert_eq!(app.profile().unwrap().name, "Zoé");
+}
+
+#[test]
+fn legacy_profile_on_facade_loads_and_can_move_away() {
+    let dir = Scratch::new();
+    let app = first_player(&dir);
+    let path = dir.profile(&app);
+    let old = format!(
+        "CIEL PROFILE 1\nid={:016x}\nname=Zoé\nx=2360\ny=530\nface=up\n",
+        app.profile().unwrap().id
+    );
+    fs::write(&path, &old).unwrap();
+    let mut app = dir.launch();
+    assert_eq!(app.damaged, 0);
+    assert_eq!(app.game.pos, V(2360., 530.));
+    assert_eq!(fs::read_to_string(path).unwrap(), old);
+    app.action(Confirm);
+    walk(&mut app, V(0., 1.));
+    assert!(app.game.pos.1 > 600.);
+}
+
+#[test]
+fn display_shortcut_and_settings_only_persist_successful_changes() {
+    let dir = Scratch::new();
+    let mut app = dir.launch();
+    app.action(Fullscreen);
+    app.apply_display(|yes| {
+        assert!(yes);
+        Ok(())
+    });
+    let mut app = dir.launch();
+    assert!(app.fullscreen);
+    press(&mut app, &[Click(541, 401), Vertical(true), Confirm]);
+    app.apply_display(|yes| {
+        assert!(!yes);
+        Err("échec SDL".into())
+    });
+    assert!(dir.launch().fullscreen);
+    app.action(Click(441, 285));
+    app.apply_display(|_| Ok(()));
+    assert!(!dir.launch().fullscreen);
+}
+
+#[test]
+fn fountain_foreground_and_sprint_contacts() {
+    let mut game = crate::world::Game::new();
+    let fountain = game.bodies.iter().find(|b| b.image == "water").unwrap();
+    assert!(fountain.sort_y() <= 1600.);
+    assert!(fountain.sort_y() > 1495.);
+    for sign in [-1., 1.] {
+        game.restore(V(2610., 1705.), Face::Up);
+        for _ in 0..45 {
+            game.tick(V(sign, -1.), true, true);
+            assert!(game.can_stand(game.pos));
+        }
+        assert!((game.pos.0 - 2610.).abs() > 105.);
+    }
+}
+
+#[test]
+fn launcher_keyboard_and_mouse_keep_profiles_separate() {
+    let dir = Scratch::new();
+    let mut app = dir.launch();
+    assert_eq!(app.page, Page::Menu);
+    press(&mut app, &[Previous, Confirm, Next, Confirm, Confirm]);
+    type_name(&mut app, "Alice");
+    app.action(Confirm);
+    assert_eq!(app.page, Page::Play);
+    walk(&mut app, V(0., -1.));
+    let alice = app.game.pos;
+    press(&mut app, &[PauseKey, Next, Next, Next, Confirm]);
+    assert_eq!(app.page, Page::Menu);
+    assert_eq!(app.profile().unwrap().pos, alice);
+    // In the launcher, movement must not advance the game.
+    walk(&mut app, V(1., 0.));
+    assert_eq!(app.game.pos, alice);
+    press(&mut app, &[Click(400, 405), Click(400, 311)]);
+    type_name(&mut app, "Bob");
+    app.action(Click(242, 405));
+    assert_eq!(app.page, Page::Play);
+    assert_eq!(app.game.pos, START);
+    walk(&mut app, V(1., 0.));
+    let bob = app.game.pos;
+    press(&mut app, &[Click(710, 86), Click(550, 408), Close]);
+    assert_eq!(app.page, Page::Quit);
+    let mut again = dir.launch();
+    assert_eq!(again.page, Page::Menu);
+    assert_eq!(again.profile().unwrap().name, "Bob");
+    assert_eq!(again.game.pos, bob);
+    press(&mut again, &[Next, Confirm, Previous, Confirm, Confirm]);
+    assert_eq!(again.profile().unwrap().name, "Alice");
+    assert_eq!(again.game.pos, alice);
+    assert_ne!(alice, bob);
+}
+
+#[test]
+fn compact_screen_defaults_to_fullscreen_until_an_explicit_choice() {
+    let dir = Scratch::new();
+    let launch = || App::new(Store(dir.0.join("saves")), true);
+    let mut app = launch();
+    assert!(app.fullscreen);
+    app.action(Fullscreen);
+    app.apply_display(|mode| {
+        assert!(!mode);
+        Ok(())
+    });
+    assert!(!launch().fullscreen);
+    let path = dir.0.join("saves/display.ciel");
+    fs::write(&path, "future version").unwrap();
+    let mut app = launch();
+    assert!(app.message.is_some());
+    app.action(Fullscreen);
+    app.apply_display(|_| Ok(()));
+    assert!(app.message.is_some());
+    assert_eq!(fs::read_to_string(path).unwrap(), "future version");
 }
