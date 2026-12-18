@@ -1,0 +1,36 @@
+Console CIEL Rust · Lanceur Raspberry Pi 4
+Raspberry Pi OS 64 bits avec bureau, Bookworm ou plus récent
+
+1. Extrais le ZIP dans ton dossier personnel.
+2. Ouvre le dossier Console_CIEL_Rust, puis un terminal dans ce dossier.
+3. Lance ces deux commandes.
+
+chmod +x console-ciel-arm64
+./console-ciel-arm64
+
+Le premier lancement passe en plein écran sur une dalle 800 × 480.
+F11 change de mode. Le choix reste enregistré dans Paramètres.
+
+Utilise les flèches et Entrée ou les boutons à l’écran.
+- Profils → Créer un profil, puis saisis un pseudo et valide avec Entrée.
+- Jeux ouvre la place des Tilleuls avec Caramiel. Les bâtiments restent fermés.
+- Marche avec les flèches ou ZQSD. Maintiens Maj pour sprinter.
+- Échap ou P ouvre la pause et enregistre ta position.
+- Dans la pause, sélectionne Accueil pour revenir au lanceur.
+- Quitte normalement avant de couper le courant.
+
+Les profils Rust restent séparés dans ~/.local/share/console-ciel-rust/
+ou sous $XDG_DATA_HOME si ce dossier est configuré. Les profils Godot
+sont indépendants. Les graphismes sont intégrés dans le programme.
+
+Dépannage
+Vérifie que dpkg --print-architecture affiche arm64.
+En cas de bibliothèque absente, utilise ldd ./console-ciel-arm64.
+Sur Bookworm, les paquets graphiques sont libsdl2-2.0-0 et libpng16-16.
+Sur Trixie, utilise libsdl2-2.0-0 et libpng16-16t64.
+Si le pilote graphique pose problème, essaie cette commande.
+
+SDL_RENDER_DRIVER=software ./console-ciel-arm64
+
+Après installation des dépendances, le jeu fonctionne hors ligne.
+Validation sous QEMU ARM64. Essai sur Raspberry Pi physique à faire.
