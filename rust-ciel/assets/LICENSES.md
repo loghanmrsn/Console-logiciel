@@ -47,3 +47,5 @@ Les géométries de `assets/campus3d/{corridor,network,cyber,fire_exit_door}.glb
 Le panneau de missions et l’internat de la place sont des modèles originaux créés avec Blender. Leur source est dans `tools/build_square_annex.py`.
 
 Parc des Cimes et vêtements de randonnée : géométrie originale du projet. Les empiècements utilisent une matière originale lue dans Blender avec [MakeClothes](https://github.com/makehumancommunity/community-plugins-makeclothes/tree/2041055fe454476d0a6d707b921fadd6837dd54f). Pour reconstruire les personnages, ajouter `--makeclothes /chemin/du/checkout` à la commande du générateur.
+
+- **Ateliers Rust** (`ateliers/`) · Scènes originales de la tour, des pièces, du studio et de la façade réalisées avec Blender 4.3.2. Géométrie et rendus PNG sous CC0 1.0, générés localement avec `tools/ateliers.py`.
