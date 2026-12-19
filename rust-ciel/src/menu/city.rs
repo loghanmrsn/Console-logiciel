@@ -1,0 +1,302 @@
+use super::*;
+use crate::{
+    activities::{Task::*, QUIT},
+    rooms::{Interaction, Zone::*, ENTRANCES},
+    world::V,
+};
+
+const TEAL: [u8; 4] = [36, 79, 85, 255];
+const GOLD: [u8; 4] = [238, 190, 103, 255];
+
+impl Menu<'_> {
+    fn paragraph(&self, text: &str, mut y: i32, size: i32, color: Color) {
+        let mut line = String::new();
+        for word in text.split_whitespace() {
+            if self.width(size, &line) + self.width(size, word) > 708 {
+                self.text(42, y, size, color, &line);
+                line.clear();
+                y += 31;
+            }
+            line.push_str(word);
+            line.push(' ');
+        }
+        self.text(42, y, size, color, &line);
+    }
+    // Draw the three storefronts over the blank south wall of A, behind the player.
+    pub(crate) fn shops(&self, project: &dyn Fn(V) -> (i32, i32)) {
+        for e in ENTRANCES
+            .iter()
+            .filter(|e| matches!(e.room, Hardware | Storage | Ethernet))
+        {
+            let (x, y) = project(V(e.outside.0, 1250.));
+            if !(-160..960).contains(&x) || !(45..570).contains(&y) {
+                continue;
+            }
+            let tint = match e.room {
+                Hardware => TEAL,
+                Storage => [69, 84, 124, 255],
+                _ => [133, 79, 58, 255],
+            };
+            self.screen
+                .fill(Rect::new(x - 123, y - 82, 246, 82), [226, 220, 204, 255]);
+            for i in [-1, 1] {
+                self.screen.fill(
+                    Rect::new(x + 73 * i - 37, y - 47, 74, 40),
+                    [128, 159, 166, 255],
+                );
+                self.screen.fill(
+                    Rect::new(x + 73 * i - 34, y - 44, 68, 31),
+                    [188, 211, 213, 255],
+                );
+                self.screen
+                    .fill(Rect::new(x + 73 * i, y - 44, 3, 31), [237, 232, 218, 255]);
+                self.screen
+                    .fill(Rect::new(x + 24 * i - 20, y - 52, 39, 52), tint);
+                self.screen.fill(
+                    Rect::new(x + 24 * i - 17, y - 47, 34, 41),
+                    [71, 101, 115, 255],
+                );
+                self.screen
+                    .fill(Rect::new(x + 10 * i - 1, y - 29, 3, 13), GOLD);
+            }
+            self.screen.fill(Rect::new(x - 122, y - 81, 244, 30), tint);
+            self.center(
+                x,
+                y - 66,
+                SMALL,
+                [255; 3],
+                &format!("CIEL   /   {}", e.room.map().name),
+            );
+        }
+    }
+
+    pub(super) fn hud(&self, app: &App) {
+        let g = &app.game;
+        let zone = g.stay.zone;
+        let spot = g.nearby();
+        let m = zone.map();
+        let camera = g.camera(772, 390);
+        let s = self.screen;
+        let view = Rect::new(14, 54, 772, 386);
+        s.clip(Some(&view));
+        for pt in zone.spots() {
+            let V(dx, dy) = (pt.at - camera) * m.zoom;
+            let (x, y) = (400 + dx.round() as i32, 249 + dy.round() as i32);
+            if !(-70..870).contains(&x) || !(32..450).contains(&y) {
+                continue;
+            }
+            if spot.as_ref() == Some(pt) && zone == School {
+                continue;
+            }
+            let label = match pt.interaction {
+                Interaction::Start(t) if t.bit() != 0 && g.stay.progress & t.bit() != 0 => "Validé",
+                Interaction::Start(Guide) => "Surveillante",
+                Interaction::Start(_) => pt.label,
+                Interaction::Travel(..) => continue,
+            };
+            let width = self.width(SMALL, label) + 24;
+            let top = if zone == School { y - 134 } else { y - 66 };
+            let V(px, py) = (g.pos - camera) * m.zoom;
+            if Rect::new(x - width / 2, top, width, 33).overlaps(Rect::new(
+                378 + px as i32,
+                207 + py as i32,
+                44,
+                44,
+            )) {
+                continue;
+            }
+            s.fill(Rect::new(x - width / 2, top, width, 28), TEAL);
+            s.fill(Rect::new(x - 5, top + 28, 10, 5), GOLD);
+            self.center(x, top + 14, SMALL, [255; 3], label);
+        }
+        s.clip(None);
+        if zone != Place {
+            let title = hud_rect(app, Rect::new(26, 68, 186, 42));
+            self.panel(BUTTON, title);
+            self.center(119, title.y + 21, SMALL, INK, m.name);
+        } else {
+            self.panel(BUTTON, PLAN);
+            self.center(716, 141, SMALL, INK, "Plan");
+        }
+        let pause = hud_rect(app, PAUSE);
+        self.panel(BUTTON, pause);
+        self.center(716, pause.y + 21, SMALL, INK, "Pause · P");
+        if let Some(p) = spot {
+            let interact = hud_rect(app, INTERACT);
+            self.panel(PRIMARY, interact);
+            self.center(400, interact.y + 25, NORMAL, [255; 3], p.label);
+            if let Interaction::Travel(target, ..) = p.interaction {
+                if zone == Place {
+                    self.footer(&format!(
+                        "{}     ·     Espace ou bouton pour entrer",
+                        target.map().name
+                    ));
+                    return;
+                }
+            }
+        }
+        let hint=match zone{
+            Place=>"Flèches ou ZQSD  Marcher     Maj  Sprint     Espace  Entrer     Échap  Pause",
+            School=>"Parle à la surveillante près du bureau ↑     ·     Espace     ·     Sortie ↓",
+            Passage=>"← Accueil      ↑ CIEL, 2TNE, FED      ↓ Réunion, Cyber      Espace  Entrer",
+            Workshop=>"← City CIEL     ·     Espace  Examiner     ·     Sortie au sud ↓",
+            Cyber=>"Couloir à droite →     ·     Espace  Examiner     ·     Accueil ↓",
+            Corridor=>"Porte sécurisée sur la droite →     ·     Salle cyber ↓",
+            Lab=>"Tableau ↑     ·     IPv4 à gauche, IPv6 au centre, routage à droite     ·     Sortie ↓",
+            Hardware|Storage|Ethernet=>{
+                self.footer(&format!("Approche un poste   ·   Espace   ·   {} / 6 missions CIEL   ·   Sortie ↓",(g.stay.progress&63).count_ones()));return;
+            }
+            Hall=>"Hôtel Ritz     ·     Visite libre     ·     Sortie au sud du tapis ↓",
+            A=>"Façade sud dans la ville pour les boutiques CIEL     ·     Sortie en bas à gauche",
+            _=>"Espace ou bouton pour agir      ·      Sortie au sud ↓      ·      Échap  Pause",
+        };
+        self.footer(hint);
+    }
+    fn plan(&self, app: &App) {
+        let s = self.screen;
+        s.fill(Rect::new(36, 112, 728, 257), [218, 229, 221, 255]);
+        let xy = |p: V| (36 + (p.0 * 0.16) as i32, 112 + (p.1 * 0.083) as i32);
+        for x in [1900., 3300.] {
+            s.fill(
+                Rect::new(xy(V(x, 0.)).0 - 7, 180, 14, 125),
+                [167, 182, 183, 255],
+            );
+        }
+        s.fill(Rect::new(38, 297, 723, 12), [167, 182, 183, 255]);
+        for e in ENTRANCES {
+            let (x, y) = xy(e.outside);
+            let name = match e.room {
+                Hardware => "Info",
+                Storage => "Serveurs",
+                Ethernet => "Réseau",
+                A => "A",
+                Hall => "Ritz",
+                School => "Lycée",
+                Ctf => "CTF",
+                _ => "",
+            };
+            s.fill(Rect::new(x - 10, y - 7, 20, 14), TEAL);
+            if !name.is_empty() {
+                let label_y = if matches!(e.room, Hardware | Ethernet | Storage) {
+                    y + 18
+                } else {
+                    y - 17
+                };
+                self.center(x, label_y, SMALL, INK, name);
+            }
+        }
+        self.center(452, 246, SMALL, BLUE, "Fontaine");
+        let (x, y) = xy(app.game.pos);
+        s.fill(Rect::new(x - 7, y - 7, 14, 14), [182, 65, 41, 255]);
+        self.text(40, 405, NORMAL, RED, "Caramiel en rouge");
+    }
+    pub(super) fn activity(&self, d: &Activity, app: &App) {
+        let s = self.screen;
+        s.fill(Rect::new(0, 0, 800, 69), TEAL);
+        s.fill(Rect::new(0, 69, 800, 3), GOLD);
+        self.text(
+            30,
+            19,
+            SMALL,
+            [250, 214, 155],
+            app.game.stay.zone.map().name,
+        );
+        self.text(
+            30,
+            46,
+            TITLE,
+            [255; 3],
+            if d.won { "Mission réussie" } else { d.title },
+        );
+        self.panel(BUTTON, QUIT);
+        self.center(711, 35, NORMAL, INK, "Quitter");
+        if d.won || matches!(d.task, Guide | Info(_)) || d.locked {
+            self.panel(CARD, Rect::new(20, 93, 760, 270));
+            self.paragraph(d.description(), 137, NORMAL, INK);
+        } else {
+            self.center(400, 93, SMALL, INK, d.description());
+        }
+        let buttons = d.buttons();
+        if d.task == Plan {
+            self.plan(app);
+        }
+        if !d.won && matches!(d.task, Port | Link | Wires) {
+            let n = match d.task {
+                Port => 1,
+                Link => 2,
+                _ => 3,
+            };
+            if d.task != Wires {
+                s.fill(Rect::new(21, 253, 758, 113), TEAL);
+                self.text(40, 275, SMALL, [255; 3], "SWITCH ETHERNET");
+            }
+            for (i, cable) in d.cables.iter().enumerate() {
+                if let Some(socket) = cable {
+                    let a = buttons[i].rect;
+                    let b = buttons[n + socket].rect;
+                    let x = a.x + a.w / 2;
+                    let end = b.x + b.w / 2;
+                    let y = 200 + i as i32 * 19;
+                    let color = [
+                        [49, 112, 180, 255],
+                        [43, 143, 105, 255],
+                        [204, 143, 46, 255],
+                    ][i];
+                    s.fill(Rect::new(x - 3, 175, 6, y - 172), color);
+                    s.fill(
+                        Rect::new(x.min(end) - 3, y - 3, (x - end).abs() + 6, 6),
+                        color,
+                    );
+                    s.fill(Rect::new(end - 3, y, 6, 305 - y), color);
+                }
+            }
+        }
+        for (i, b) in buttons.iter().enumerate() {
+            let r = b.rect;
+            let focus = d.cursor == i;
+            self.panel(
+                if b.active {
+                    PRIMARY
+                } else if focus {
+                    FOCUS
+                } else {
+                    BUTTON
+                },
+                r,
+            );
+            if focus {
+                s.fill(
+                    Rect::new(r.x + 8, r.y + 10, 5, r.h - 20),
+                    [211, 151, 62, 255],
+                );
+            }
+            let size = if self.width(NORMAL, &b.text) > r.w - 36 {
+                SMALL
+            } else {
+                NORMAL
+            };
+            self.center(
+                r.x + r.w / 2,
+                r.y + r.h / 2,
+                size,
+                if b.active { [255; 3] } else { INK },
+                &b.text,
+            );
+            if d.task == Ram && !d.won && i < 3 {
+                s.fill(Rect::new(r.x + 24, r.y - 17, r.w - 48, 20), TEAL);
+                for k in 0..15 {
+                    if k != 5 + i as i32 {
+                        s.fill(Rect::new(r.x + 31 + 12 * k, r.y - 8, 8, 9), GOLD);
+                    }
+                }
+            }
+        }
+        if d.message.is_empty() {
+            self.footer(
+                "Flèches  Choisir     ·     Espace ou Entrée  Valider     ·     Échap  Retour",
+            );
+        } else {
+            self.center(400, 460, SMALL, if d.error { RED } else { BLUE }, d.message);
+        }
+    }
+}
