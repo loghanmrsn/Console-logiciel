@@ -17,11 +17,13 @@ macro_rules! maps {
         pub enum Zone { $($zone,)+ }
         impl Zone {
             pub fn map(self) -> &'static Map {
-                match self { $(Self::$zone => &Map {
+                // One address per room, even when LLVM inlines map() in multiple units.
+                static MAPS:&[Map]=&[$(Map {
                     id:$id, name:$name,size:V($w,$h),zoom:$z,
                     walls:include_str!(concat!("../assets/",$path,$id,".txt")),
                     art:include_bytes!(concat!("../assets/",$path,$id,".png")),
-                },)+ }
+                },)+];
+                &MAPS[self as usize]
             }
             pub fn parse(id:&str) -> Option<Self> {
                 match id {$($id=>Some(Self::$zone),)+ _=>None}
