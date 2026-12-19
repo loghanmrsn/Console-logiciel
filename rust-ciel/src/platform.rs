@@ -106,6 +106,15 @@ extern "C" {
     fn SDL_RenderFillRect(renderer: Handle, rect: *const Rect) -> i32;
     fn SDL_SetRenderDrawColor(renderer: Handle, r: u8, g: u8, b: u8, a: u8) -> i32;
     fn SDL_RenderClear(renderer: Handle) -> i32;
+    fn SDL_RenderCopyEx(
+        renderer: Handle,
+        texture: Handle,
+        src: *const Rect,
+        dst: *const Rect,
+        angle: f64,
+        center: *const c_void,
+        flip: i32,
+    ) -> i32;
     fn SDL_RenderCopy(renderer: Handle, texture: Handle, src: *const Rect, dst: *const Rect)
         -> i32;
     fn SDL_RenderSetClipRect(renderer: Handle, rect: *const Rect) -> i32;
@@ -271,6 +280,11 @@ impl Screen {
             SDL_RenderSetClipRect(self.renderer, area.map_or(null(), |r| r));
         }
     }
+    pub fn upside_down(&self, t: &Texture, src: Rect, dst: Rect) {
+        unsafe {
+            SDL_RenderCopyEx(self.renderer, t.0, &src, &dst, 180., null(), 0);
+        }
+    }
     pub fn draw(&self, t: &Texture, src: Rect, dst: Rect) {
         unsafe {
             SDL_RenderCopy(self.renderer, t.0, &src, &dst);
@@ -329,8 +343,10 @@ impl Screen {
                             1073741906 => send(Action::Vertical(false)),
                             27 => send(Action::Back),
                             112 => send(Action::PauseKey),
-                            1073741904 | 113 | 122 => send(Action::Previous),
-                            1073741903 | 9 | 100 | 115 => send(Action::Next),
+                            1073741904 => send(Action::Cursor(false)),
+                            113 | 122 => send(Action::Previous),
+                            1073741903 => send(Action::Cursor(true)),
+                            9 | 100 | 115 => send(Action::Next),
                             _ => (),
                         }
                     }
@@ -431,7 +447,55 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
     app.game.restore(V(560., 1310.), crate::world::Face::Up);
     tap(&mut app, 400, 90);
     assert_eq!(app.game.stay.zone, crate::rooms::Zone::Hardware);
-    tap(&mut app, 400, 90);
-    assert_eq!(app.game.stay.zone, crate::rooms::Zone::Place);
-    assert_eq!(app.game.pos, V(560., 1356.));
+
+    use crate::{
+        rooms::Zone,
+        tests::{HTML_STEPS, RAM_STEPS},
+        world::Face,
+    };
+    for (zone, x, y, steps) in [
+        (Zone::Hardware, 376., 532., RAM_STEPS),
+        (Zone::Web, 400., 555., HTML_STEPS),
+    ] {
+        if zone == Zone::Web {
+            app.game.restore(V(3690., 994.), Face::Up);
+            tap(&mut app, 400, 90);
+        }
+        assert_eq!(app.game.stay.zone, zone);
+        app.game.restore(V(x, y), Face::Up);
+        tap(&mut app, 400, 90);
+        for _ in 0..2 {
+            for (i, &(x, y)) in steps.iter().enumerate() {
+                tap(&mut app, x, y);
+                let a = app.activity.as_ref().unwrap();
+                if zone == Zone::Hardware && (i == 12 || i == 16) {
+                    assert!(a.error && !a.won);
+                    let b = a.bench.as_ref().unwrap();
+                    assert!(!b.checked && !b.slots[0].seated());
+                    if i == 12 {
+                        assert_eq!(b.slots[0].part, crate::bench::Part::Empty);
+                    }
+                }
+                if zone == Zone::Web && i == 2 {
+                    assert!(a.message.contains("</h1>") && !a.won);
+                }
+            }
+            assert!(app.activity.as_ref().unwrap().won);
+            tap(&mut app, 620, 405);
+            assert!(!app.activity.as_ref().unwrap().won);
+        }
+        tap(&mut app, 710, 35);
+        assert!(app.activity.is_none());
+        app.game.restore(V(700., 815.), Face::Down);
+        tap(&mut app, 400, 90);
+        assert_eq!(app.game.stay.zone, Zone::Place);
+        assert_eq!(
+            app.game.pos,
+            if zone == Zone::Web {
+                V(3690., 1053.)
+            } else {
+                V(560., 1356.)
+            }
+        );
+    }
 }
