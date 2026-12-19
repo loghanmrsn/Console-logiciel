@@ -1,5 +1,5 @@
 //! Coordinates are the original Godot world units, with the origin at the player's feet.
-use crate::ritz::{Stay, Zone};
+use crate::rooms::{Stay, Zone};
 use std::ops::{Add, Mul, Sub};
 
 pub const ZOOM: f32 = 0.68;
@@ -29,7 +29,7 @@ impl Mul<f32> for V {
     }
 }
 impl V {
-    fn length(self) -> f32 {
+    pub fn length(self) -> f32 {
         self.0.hypot(self.1)
     }
     fn capped(self, max: f32) -> Self {
@@ -126,11 +126,7 @@ impl Game {
         Self::in_zone(Zone::Place)
     }
     pub fn in_zone(zone: Zone) -> Self {
-        let map = match zone {
-            Zone::Place => include_str!("../assets/courtyard.txt"),
-            Zone::Hall => include_str!("../assets/ritz/building_02.txt"),
-            Zone::Local => include_str!("../assets/ritz/hotel_it.txt"),
-        };
+        let map = zone.map().walls;
         let mut bodies: Vec<_> = map.lines().map(Body::parse).collect();
         // The local is a separate map. Close the gap at its interactive threshold.
         if zone == Zone::Hall {
@@ -160,11 +156,8 @@ impl Game {
         self.restore(pos, face);
     }
     pub fn view(&self) -> (V, f32) {
-        match self.stay.zone {
-            Zone::Place => (V(4520., 3060.), ZOOM),
-            Zone::Hall => (V(6400., 4200.), 0.55),
-            Zone::Local => (V(1400., 900.), 0.8),
-        }
+        let m = self.stay.zone.map();
+        (m.size, m.zoom)
     }
     pub fn restore(&mut self, pos: V, face: Face) {
         self.pos = pos;
@@ -183,8 +176,13 @@ impl Game {
         // Inner edge of the four perimeter walls, plus the feet. Allow for f32
         // rounding at a tangent when reloading a position against an obstacle.
         let (V(w, h), _) = self.view();
-        (74.0..=w - 74.).contains(&pos.0)
-            && (74.0..=h - 74.).contains(&pos.1)
+        let (x, y) = if self.stay.zone == Zone::A {
+            (54., 60.)
+        } else {
+            (74., 74.)
+        };
+        (x..=w - x).contains(&pos.0)
+            && (y..=h - y + if self.stay.zone == Zone::A { 6. } else { 0. }).contains(&pos.1)
             && self.bodies.iter().all(|b| {
                 let (normal, reach) = b.contact(pos - b.center);
                 normal.length() + 0.001 >= reach
