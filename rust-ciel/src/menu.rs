@@ -1,6 +1,10 @@
 //! 800 × 480 Brume UI. Reuse Godot's baked glyphs and scalable panel corners.
 use crate::app::{Action, App, Choice, Page, Panel};
 use crate::platform::{Rect, Screen, Texture};
+mod city;
+mod workshop;
+use crate::activities::{Activity, Task};
+use crate::rooms::Zone;
 use crate::storage::MAX_NAME;
 
 type Color = [u8; 3];
@@ -21,6 +25,7 @@ const BG: [u8; 4] = [243, 245, 247, 255];
 pub struct Menu<'a> {
     screen: &'a Screen,
     atlas: Texture,
+    parts: Texture,
     widths: Vec<i32>,
 }
 
@@ -35,6 +40,7 @@ impl<'a> Menu<'a> {
         Ok(Self {
             screen,
             atlas,
+            parts: screen.texture(include_bytes!("../assets/ateliers/tour.png"), false)?,
             widths,
         })
     }
@@ -105,8 +111,14 @@ impl<'a> Menu<'a> {
         self.text(48, 111, SMALL, BLUE, "ACCUEIL    /    JEUX");
         self.text(48, 149, TITLE, INK, "Caramiel");
         self.text(48, 185, NORMAL, INK, "Explore la place des Tilleuls.");
-        self.text(48, 215, SMALL, MUTED, "Retrouve ta partie en choisissant");
-        self.text(48, 237, SMALL, MUTED, "ton profil sur cette console.");
+        self.text(48, 215, SMALL, MUTED, "Boutiques au sud du bâtiment A");
+        self.text(
+            48,
+            237,
+            SMALL,
+            MUTED,
+            "Studio web au nord-est. Voir le plan.",
+        );
         self.panel(PRIMARY, PLAY);
         self.center(
             154,
@@ -198,12 +210,6 @@ impl<'a> Menu<'a> {
             "F11 bascule l’affichage, même en jeu.",
         );
         self.footer("↑ ↓  Choisir          ← →  Modifier et enregistrer          Échap  Retour");
-    }
-
-    fn hud(&self) {
-        self.panel(BUTTON, PAUSE);
-        self.center(716, 89, SMALL, INK, "Pause · P");
-        self.footer("Flèches ou ZQSD  Marcher      Maj  Sprint      Échap  Pause      F11  Écran");
     }
 
     fn profiles(&self, app: &App) {
@@ -332,6 +338,21 @@ impl<'a> Menu<'a> {
     }
 
     pub fn draw(&self, app: &App) {
+        if app.escort > 0 {
+            self.center(
+                400,
+                28,
+                TITLE,
+                BLUE,
+                "Louise Michel   ·   Vers les ateliers",
+            );
+            self.footer("Avec la surveillante     ·     Espace ou toucher pour passer");
+            return;
+        }
+        if let Some(task) = &app.activity {
+            self.activity(task, app);
+            return;
+        }
         if let Panel::Create { launch } = app.panel {
             self.create(app, launch);
             return;
@@ -347,7 +368,7 @@ impl<'a> Menu<'a> {
             self.text(64, 27, NORMAL, INK, &p.name);
         }
         if app.page == Page::Play {
-            self.hud();
+            self.hud(app);
             return;
         }
         if !overlay {
@@ -431,6 +452,17 @@ fn characters(shift: bool) -> impl Iterator<Item = (Rect, char)> {
 }
 
 const PLAY: Rect = Rect::new(48, 261, 212, 48);
+// Keep the northern doors and the character visible. Clicks and rendering
+// use the same transform even on a letterboxed touchscreen.
+fn hud_rect(app: &App, r: Rect) -> Rect {
+    if app.game.stay.zone != Zone::Place && app.game.pos.1 < 235. {
+        r.moved(r.x, r.y + 307)
+    } else {
+        r
+    }
+}
+const PLAN: Rect = Rect::new(658, 120, 116, 43);
+const INTERACT: Rect = Rect::new(226, 66, 348, 50);
 const PAUSE: Rect = Rect::new(658, 68, 116, 42);
 const BACK: Rect = Rect::new(660, 6, 124, 44);
 fn nav(i: usize) -> Rect {
@@ -459,7 +491,16 @@ pub fn click(app: &mut App, x: i32, y: i32) {
     }
     match app.panel {
         Panel::None if app.page == Page::Play => {
-            if hit(PAUSE) {
+            if hit(hud_rect(app, INTERACT)) && app.game.nearby().is_some() {
+                app.action(Action::Space);
+            } else if hit(PLAN) && app.game.stay.zone == Zone::Place {
+                app.game.stop();
+                app.activity = Some(Activity::new(
+                    Task::Plan,
+                    "Plan de la ville",
+                    app.game.stay.progress,
+                ));
+            } else if hit(hud_rect(app, PAUSE)) {
                 app.action(Action::PauseKey);
             }
         }

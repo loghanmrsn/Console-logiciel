@@ -469,3 +469,391 @@ fn azerty_rows_accents_and_controls_share_the_physical_limit() {
         format!("Pi 4{}x", "é".repeat(11))
     );
 }
+
+fn travel(app: &mut App, dir: V, frames: usize) {
+    for _ in 0..frames {
+        app.tick(dir, true, false);
+        assert!(app.game.can_stand(app.game.pos), "{:?}", app.game.pos);
+    }
+    app.tick(V::default(), false, false);
+}
+
+use crate::activities::{Task, Task::*};
+use crate::rooms::{Interaction, Zone, Zone::*, ENTRANCES};
+
+#[test]
+fn ritz_is_now_free_to_visit_from_the_fountain() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    let (up, left, down) = (V(0., -1.), V(-1., 0.), V(0., 1.));
+    for (v, n) in [(left, 122), (up, 229), (left, 244), (up, 150)] {
+        travel(&mut app, v, n);
+    }
+    app.action(Click(400, 90));
+    assert_eq!(app.game.stay.zone, Hall);
+    travel(&mut app, up, 140);
+    app.action(Space);
+    assert!(!app.game.stay.reserved && app.activity.is_none());
+    travel(&mut app, down, 170);
+    app.action(Space);
+    travel(&mut app, down, 50);
+    assert_eq!(app.game.stay.zone, Place);
+    assert!(app.game.pos.1 > 600.);
+}
+
+#[test]
+fn legacy_hotel_guest_can_leave_with_reservation_intact() {
+    let dir = Scratch::new();
+    let app = first_player(&dir);
+    let file = dir.profile(&app);
+    let record=format!("CIEL PROFILE 3\nid={:016x}\nname=Zoé\nx=700\ny=390\nface=up\nroom=hotel_it\nreserved=true\nclues=15\nrepaired=true\n",app.profile().unwrap().id);
+    fs::write(&file, &record).unwrap();
+    let mut app = dir.launch();
+    assert_eq!(fs::read_to_string(&file).unwrap(), record);
+    press(&mut app, &[Confirm, Space]);
+    assert!(app.activity.is_none());
+    travel(&mut app, V(0., 1.), 110);
+    app.action(Space);
+    assert_eq!(app.game.stay.zone, Hall);
+    assert!(dir.launch().game.stay.repaired);
+    let bad = record.replace("clues=15", "clues=16");
+    fs::write(&file, &bad).unwrap();
+    assert_eq!(dir.launch().damaged, 1);
+    assert_eq!(fs::read_to_string(file).unwrap(), bad);
+}
+
+#[test]
+fn all_facades_stop_sprint_and_every_return_is_walkable() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    for e in ENTRANCES {
+        let toward = if e.room == A { 1. } else { -1. };
+        assert!(app.game.can_stand(e.landing), "{:?}", e.room);
+        app.game.restore(e.landing, Face::Up);
+        travel(&mut app, V(0., toward), 40);
+        assert!(
+            app.game.nearby().is_some(),
+            "{:?} {:?}",
+            e.room,
+            app.game.pos
+        );
+        travel(&mut app, V(1., toward), 10);
+        assert_eq!(app.game.nearby().unwrap().label, "Entrer");
+        app.action(Click(400, 90));
+        assert_eq!(app.game.stay.zone, e.room);
+        travel(&mut app, V(0., 1.), 40);
+        assert_eq!(app.game.nearby().unwrap().label, "Sortir");
+        app.action(Space);
+        assert_eq!(app.game.pos, e.landing);
+        travel(&mut app, V(0., -toward), 10);
+        assert_eq!(app.game.stay.zone, Place);
+        assert!((app.game.pos - e.landing).length() > 10., "{:?}", e.room);
+        assert!(!app.save_failed);
+    }
+}
+
+fn tap(app: &mut App, i: usize) {
+    let a = app.activity.as_ref().unwrap();
+    let r = a.buttons()[i].rect;
+    app.action(Click(r.x + r.w / 2, r.y + r.h / 2));
+}
+// Coordinates in the logical SDL window, deliberately independent from the hit boxes.
+pub const RAM_STEPS: &[(i32, i32)] = &[
+    (55, 355),
+    (250, 220),
+    (225, 194),
+    (472, 194),
+    (350, 194),
+    (660, 155),
+    (225, 278),
+    (472, 278),
+    (350, 278),
+    (660, 155),
+    (660, 319),
+    (650, 295),
+    (350, 194), // reversed
+    (380, 445),
+    (350, 194),
+    (225, 194),
+    (640, 444), // missing right latch
+    (472, 194),
+    (650, 355),
+    (350, 278),
+    (225, 278),
+    (472, 278),
+    (640, 444),
+    (640, 444),
+    (55, 355),
+    (478, 358),
+];
+pub const HTML_STEPS: &[(i32, i32)] = &[
+    (505, 453),
+    (40, 250),
+    (702, 451), // mismatched close
+    (296, 160),
+    (505, 453),
+    (40, 250),
+    (702, 451),
+];
+fn solve(app: &mut App, t: Task) {
+    let steps: &[usize] = match t {
+        Ram | Ssd | Heading | WebLink => {
+            let taps: &[(i32, i32)] = match t {
+                Ram => RAM_STEPS,
+                Ssd => &[
+                    (55, 355),
+                    (250, 220),
+                    (200, 356),
+                    (660, 155),
+                    (660, 319),
+                    (650, 295),
+                    (200, 356),
+                    (640, 444),
+                    (640, 444),
+                    (55, 355),
+                    (478, 358),
+                ],
+                Heading => HTML_STEPS,
+                _ => &[(100, 352), (702, 451)],
+            };
+            for &(x, y) in taps {
+                app.action(Click(x, y));
+            }
+            &[]
+        }
+        Disk => &[2, 4, 4, 2, 4],
+        Backup => &[0, 2, 3],
+        Port => &[0, 1, 5],
+        Link => &[0, 2, 1, 3, 6],
+        Wires => &[0, 5, 1, 4, 2, 3, 6],
+        Ip4 => &[0, 0, 1, 2, 2, 2, 3],
+        Ip6 => &[0, 0, 0, 1, 2, 2, 3],
+        Routing => &[0, 0, 1, 1, 1, 2, 3],
+        _ => panic!(),
+    };
+    for &i in steps {
+        tap(app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().won, "{t:?}");
+    assert!(!app.save_failed);
+}
+fn station(app: &mut App, z: Zone, t: Task) {
+    let spot = z
+        .spots()
+        .iter()
+        .find(|p| p.interaction == Interaction::Start(t))
+        .unwrap();
+    app.game.go(z, spot.at, Face::Up);
+    app.action(Space);
+    assert_eq!(app.activity.as_ref().unwrap().task, t);
+}
+
+#[test]
+fn all_six_simulations_retry_replay_and_two_profiles_on_disk() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    for (z, t) in [
+        (Hardware, Ram),
+        (Hardware, Ssd),
+        (Storage, Disk),
+        (Storage, Backup),
+        (Ethernet, Port),
+        (Ethernet, Link),
+    ] {
+        station(&mut app, z, t);
+        if matches!(t, Ram | Ssd) {
+            app.action(Click(250, 220));
+        } else {
+            let run = app.activity.as_ref().unwrap().buttons().len() - 2;
+            tap(&mut app, run);
+        }
+        assert!(app.activity.as_ref().unwrap().error);
+        assert_eq!(app.game.stay.progress & t.bit(), 0);
+        solve(&mut app, t);
+        tap(&mut app, 0);
+        assert!(!app.activity.as_ref().unwrap().won);
+        solve(&mut app, t);
+        app.action(Back);
+    }
+    assert_eq!(app.game.stay.progress, 63);
+    press(&mut app, &[Back, Next, Confirm, Next, Confirm]);
+    type_name(&mut app, "Alice");
+    app.action(Confirm);
+    assert_eq!(app.game.stay.progress, 0);
+    station(&mut app, Storage, Backup);
+    for i in [1, 2, 3] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().error);
+    solve(&mut app, Backup);
+    app.action(Close);
+    let mut again = dir.launch();
+    assert_eq!(again.game.stay.progress, Backup.bit());
+    assert_eq!(again.game.stay.zone, Storage);
+    press(&mut again, &[Next, Confirm, Next, Confirm]);
+    assert_eq!(again.profile().unwrap().name, "Zoé");
+    assert_eq!(again.game.stay.progress, 63);
+    assert_eq!(again.game.stay.zone, Ethernet);
+    assert_eq!(dir.launch().game.stay.progress, 63);
+}
+
+#[test]
+fn school_guide_rooms_three_network_stations_and_secure_door() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    station(&mut app, School, Guide);
+    tap(&mut app, 1);
+    assert_eq!(app.game.stay.zone, School);
+    press(&mut app, &[Space, Confirm]);
+    travel(&mut app, V::default(), 165);
+    assert_eq!(app.game.stay.zone, Passage);
+    for z in [Passage, Workshop, Cyber, Tne, Meeting, Fed, Lab, Corridor] {
+        for &p in z.spots() {
+            app.game.go(z, p.at, Face::Up);
+            assert_eq!(app.game.nearby(), Some(p));
+            app.action(Click(400, if p.at.1 < 235. { 397 } else { 90 }));
+            match p.interaction {
+                Interaction::Travel(dest, _, _) => assert_eq!(app.game.stay.zone, dest),
+                Interaction::Start(t) => {
+                    assert_eq!(app.activity.as_ref().unwrap().task, t);
+                    app.action(Back);
+                }
+            }
+        }
+    }
+    station(&mut app, Lab, Ip6);
+    assert!(app.activity.as_ref().unwrap().locked);
+    app.action(Back);
+    for t in [Ip4, Ip6, Routing] {
+        station(&mut app, Lab, t);
+        solve(&mut app, t);
+        app.action(Back);
+    }
+    station(&mut app, Corridor, Wires);
+    solve(&mut app, Wires);
+    tap(&mut app, 0);
+    assert_eq!(app.game.stay.zone, Passage);
+    assert_eq!(dir.launch().game.stay.progress, 0xfc0);
+}
+
+// Search on a grid finer than the narrowest wall, not just at teleport anchors.
+#[test]
+fn doorways_and_stations_connect_to_the_walkable_floor() {
+    use crate::world::Game;
+    use std::collections::{HashSet, VecDeque};
+    fn check(zone: Zone, start: V, targets: Vec<V>) {
+        let g = Game::in_zone(zone);
+        let mut q = VecDeque::from([(0, 0)]);
+        let mut visited = HashSet::new();
+        let mut remaining = targets;
+        while let Some((x, y)) = q.pop_front() {
+            if !visited.insert((x, y)) {
+                continue;
+            }
+            let p = start + V(x as f32 * 20., y as f32 * 20.);
+            if !g.can_stand(p) {
+                continue;
+            }
+            remaining.retain(|&t| (p - t).length() > 45.);
+            if remaining.is_empty() {
+                return;
+            }
+            q.extend([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]);
+        }
+        panic!("{zone:?} unreachable: {remaining:?}");
+    }
+    check(Place, START, ENTRANCES.iter().map(|e| e.outside).collect());
+    for e in ENTRANCES {
+        let mut targets = vec![e.exit];
+        targets.extend(e.room.spots().iter().map(|p| p.at));
+        check(e.room, e.spawn, targets);
+    }
+    for (z, pos) in [
+        (Passage, V(500., 350.)),
+        (Workshop, V(1300., 1600.)),
+        (Lab, V(1000., 1370.)),
+        (Tne, V(1200., 1400.)),
+        (Meeting, V(900., 1100.)),
+        (Cyber, V(1000., 1210.)),
+        (Fed, V(1200., 1500.)),
+        (Corridor, V(500., 1550.)),
+    ] {
+        check(z, pos, z.spots().iter().map(|s| s.at).collect());
+    }
+}
+
+#[test]
+fn studio_and_tower_are_profile_local_across_restarts() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    for (zone, task) in [(Hardware, Ram), (Web, Heading)] {
+        station(&mut app, zone, task);
+        solve(&mut app, task);
+        app.action(Back);
+    }
+    press(&mut app, &[Back, Next, Confirm, Next, Confirm]);
+    type_name(&mut app, "Alice");
+    app.action(Confirm);
+    assert_eq!(app.game.stay.progress, 0);
+    station(&mut app, Web, WebLink);
+    solve(&mut app, WebLink);
+    app.action(Close);
+    let mut again = dir.launch();
+    assert_eq!(again.game.stay.progress, WebLink.bit());
+    press(&mut again, &[Next, Confirm, Next, Confirm]);
+    assert_eq!(again.profile().unwrap().name, "Zoé");
+    assert_eq!(again.game.stay.progress, Ram.bit() | Heading.bit());
+    assert_eq!(dir.launch().game.stay.progress, Ram.bit() | Heading.bit());
+}
+#[test]
+fn a_pre_studio_save_is_relocated_only_when_needed() {
+    let dir = Scratch::new();
+    let app = first_player(&dir);
+    let file = dir.profile(&app);
+    let record=format!("CIEL PROFILE 4\nid={:016x}\nname=Zoé\nx=3690\ny=875\nface=up\nroom=courtyard\nreserved=false\nclues=0\nrepaired=false\nprogress=31\n",app.profile().unwrap().id);
+    fs::write(&file, &record).unwrap();
+    let app = dir.launch();
+    assert_eq!(app.game.pos, V(3690., 1053.));
+    assert!(app.game.can_stand(app.game.pos));
+    assert_eq!(app.game.stay.progress, 31);
+    assert_eq!(fs::read_to_string(file).unwrap(), record);
+}
+
+#[test]
+fn disk_swap_never_ejects_a_healthy_drive() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    station(&mut app, Storage, Disk);
+    for i in [0, 4] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().error);
+    for i in [2, 4, 4, 1] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().error);
+    assert_eq!(dir.launch().game.stay.progress, 0);
+    for i in [2, 4] {
+        tap(&mut app, i);
+    }
+    assert_eq!(dir.launch().game.stay.progress, Disk.bit());
+}
+#[test]
+fn editor_keyboard_navigation_and_wrong_text_can_be_repaired() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    station(&mut app, Web, Heading);
+    app.action(Text(' ')); // SDL copy of the opening key
+    press(
+        &mut app,
+        &[Erase, Text('1'), Cursor(true), Next, Text('d'), Confirm],
+    );
+    assert!(app.activity.as_ref().unwrap().error);
+    app.action(Erase);
+    for _ in 0..13 {
+        app.action(Cursor(true));
+    }
+    press(&mut app, &[Erase, Text('1'), Confirm]);
+    assert!(app.activity.as_ref().unwrap().won);
+    assert_eq!(dir.launch().game.stay.progress, Heading.bit());
+}

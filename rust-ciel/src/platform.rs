@@ -96,6 +96,7 @@ extern "C" {
     fn SDL_DestroyRenderer(renderer: Handle);
     fn SDL_RenderSetLogicalSize(renderer: Handle, w: i32, h: i32) -> i32;
     fn SDL_CreateTexture(renderer: Handle, format: u32, access: i32, w: i32, h: i32) -> Handle;
+    fn SDL_DestroyTexture(texture: Handle);
     fn SDL_UpdateTexture(texture: Handle, area: *const Rect, pixels: *const u8, pitch: i32) -> i32;
     fn SDL_SetTextureBlendMode(texture: Handle, blend: i32) -> i32;
     fn SDL_SetTextureScaleMode(texture: Handle, mode: i32) -> i32;
@@ -105,6 +106,15 @@ extern "C" {
     fn SDL_RenderFillRect(renderer: Handle, rect: *const Rect) -> i32;
     fn SDL_SetRenderDrawColor(renderer: Handle, r: u8, g: u8, b: u8, a: u8) -> i32;
     fn SDL_RenderClear(renderer: Handle) -> i32;
+    fn SDL_RenderCopyEx(
+        renderer: Handle,
+        texture: Handle,
+        src: *const Rect,
+        dst: *const Rect,
+        angle: f64,
+        center: *const c_void,
+        flip: i32,
+    ) -> i32;
     fn SDL_RenderCopy(renderer: Handle, texture: Handle, src: *const Rect, dst: *const Rect)
         -> i32;
     fn SDL_RenderSetClipRect(renderer: Handle, rect: *const Rect) -> i32;
@@ -162,7 +172,7 @@ pub struct Screen {
     window: Handle,
     renderer: Handle,
 }
-pub struct Texture(Handle);
+pub struct Texture(Handle, pub Rect);
 
 impl Texture {
     pub fn tint(&self, [r, g, b]: [u8; 3]) {
@@ -222,6 +232,9 @@ impl Screen {
         }
     }
 
+    pub fn release(&self, texture: Texture) {
+        unsafe { SDL_DestroyTexture(texture.0) }
+    }
     pub fn texture(&self, data: &[u8], smooth: bool) -> Result<Texture, String> {
         unsafe {
             let mut png: Png = std::mem::zeroed();
@@ -247,7 +260,7 @@ impl Screen {
             check(SDL_UpdateTexture(t, null(), buf.as_ptr(), 4 * w))?;
             check(SDL_SetTextureBlendMode(t, 1))?;
             check(SDL_SetTextureScaleMode(t, i32::from(smooth)))?;
-            Ok(Texture(t))
+            Ok(Texture(t, Rect::new(0, 0, w, h)))
         }
     }
     pub fn clear(&self) {
@@ -265,6 +278,11 @@ impl Screen {
     pub fn clip(&self, area: Option<&Rect>) {
         unsafe {
             SDL_RenderSetClipRect(self.renderer, area.map_or(null(), |r| r));
+        }
+    }
+    pub fn upside_down(&self, t: &Texture, src: Rect, dst: Rect) {
+        unsafe {
+            SDL_RenderCopyEx(self.renderer, t.0, &src, &dst, 180., null(), 0);
         }
     }
     pub fn draw(&self, t: &Texture, src: Rect, dst: Rect) {
@@ -325,8 +343,10 @@ impl Screen {
                             1073741906 => send(Action::Vertical(false)),
                             27 => send(Action::Back),
                             112 => send(Action::PauseKey),
-                            1073741904 | 113 | 122 => send(Action::Previous),
-                            1073741903 | 9 | 100 | 115 => send(Action::Next),
+                            1073741904 => send(Action::Cursor(false)),
+                            113 | 122 => send(Action::Previous),
+                            1073741903 => send(Action::Cursor(true)),
+                            9 | 100 | 115 => send(Action::Next),
                             _ => (),
                         }
                     }
@@ -383,14 +403,7 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
     let mut app = crate::app::App::new(crate::storage::Store(dir.0.join("saves")), true);
     let send = |mut e: Event| assert_eq!(unsafe { SDL_PushEvent(&mut e) }, 1);
     // Jeux, Maj, Z, o, é and Valider. A held press also sends motion and up.
-    for (x, y) in [
-        (240, 405),
-        (80, 440),
-        (130, 230),
-        (670, 230),
-        (232, 386),
-        (690, 445),
-    ] {
+    let tap = |app: &mut crate::app::App, x: i32, y: i32| {
         for kind in [0x700, 0x702, 0x701] {
             let mut e = Event { storage: [0; 7] };
             e.finger = Finger {
@@ -418,7 +431,71 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
         };
         send(copy);
         screen.input(|action| app.action(action));
+    };
+    for (x, y) in [
+        (240, 405),
+        (80, 440),
+        (130, 230),
+        (670, 230),
+        (232, 386),
+        (690, 445),
+    ] {
+        tap(&mut app, x, y);
     }
     assert_eq!(app.page, crate::app::Page::Play);
     assert_eq!(app.profile().unwrap().name, "Zoé");
+    app.game.restore(V(560., 1310.), crate::world::Face::Up);
+    tap(&mut app, 400, 90);
+    assert_eq!(app.game.stay.zone, crate::rooms::Zone::Hardware);
+
+    use crate::{
+        rooms::Zone,
+        tests::{HTML_STEPS, RAM_STEPS},
+        world::Face,
+    };
+    for (zone, x, y, steps) in [
+        (Zone::Hardware, 376., 532., RAM_STEPS),
+        (Zone::Web, 400., 555., HTML_STEPS),
+    ] {
+        if zone == Zone::Web {
+            app.game.restore(V(3690., 994.), Face::Up);
+            tap(&mut app, 400, 90);
+        }
+        assert_eq!(app.game.stay.zone, zone);
+        app.game.restore(V(x, y), Face::Up);
+        tap(&mut app, 400, 90);
+        for _ in 0..2 {
+            for (i, &(x, y)) in steps.iter().enumerate() {
+                tap(&mut app, x, y);
+                let a = app.activity.as_ref().unwrap();
+                if zone == Zone::Hardware && (i == 12 || i == 16) {
+                    assert!(a.error && !a.won);
+                    let b = a.bench.as_ref().unwrap();
+                    assert!(!b.checked && !b.slots[0].seated());
+                    if i == 12 {
+                        assert_eq!(b.slots[0].part, crate::bench::Part::Empty);
+                    }
+                }
+                if zone == Zone::Web && i == 2 {
+                    assert!(a.message.contains("</h1>") && !a.won);
+                }
+            }
+            assert!(app.activity.as_ref().unwrap().won);
+            tap(&mut app, 620, 405);
+            assert!(!app.activity.as_ref().unwrap().won);
+        }
+        tap(&mut app, 710, 35);
+        assert!(app.activity.is_none());
+        app.game.restore(V(700., 815.), Face::Down);
+        tap(&mut app, 400, 90);
+        assert_eq!(app.game.stay.zone, Zone::Place);
+        assert_eq!(
+            app.game.pos,
+            if zone == Zone::Web {
+                V(3690., 1053.)
+            } else {
+                V(560., 1356.)
+            }
+        );
+    }
 }

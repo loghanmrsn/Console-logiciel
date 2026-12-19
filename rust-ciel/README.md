@@ -17,13 +17,13 @@ Si le lancement échoue, vérifier que `dpkg --print-architecture` affiche `arm6
 
 ## Accueil, Jeux, Profils et Paramètres
 
-Le lanceur reprend la navigation du prototype Windows. **Jeux** lance Caramiel sur la place des Tilleuls. Les bâtiments restent extérieurs pour cette version ARM64. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
+Le lanceur reprend la navigation du prototype Windows. **Jeux** lance Caramiel sur la place des Tilleuls. Le bouton Plan situe les boutiques CIEL, le lycée, le Ritz et Sudo Hack. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
 
 Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans bordure. **F11** ou **Paramètres → Affichage** permet de le modifier. Les menus se pilotent au toucher, à la souris ou au clavier.
 
 - **Jeux** au premier lancement et **Profils → Créer un profil** ouvrent le même clavier AZERTY intégré. Aucun clavier système à installer. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre.
 - Pour créer **Zoé**, toucher **Maj**, **z**, **o**, **é**, puis **Valider**. La rangée des accents se trouve juste au-dessus des commandes. **Maj** s’applique à la prochaine lettre. **Effacer** retire un caractère et **Retour** annule sans créer de profil. Au clavier physique, utiliser Entrée et Échap pour valider et annuler.
-- Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Jeux**. Le nom actif apparaît en haut à droite du lanceur et à gauche en jeu. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage.
+- Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Jeux**. Le nom actif apparaît en haut à droite du lanceur et à gauche en jeu. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage jouable.
 - Dans **Paramètres**, sélectionner **Réduire les animations** avec ↑ ou ↓ puis modifier avec ← ou →. Le réglage est enregistré immédiatement pour tous les profils. Avec **Oui**, les jets et Caramiel au repos restent fixes. La marche et le sprint restent animés.
 
 | Action | Clavier |
@@ -35,18 +35,44 @@ Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans 
 | Pause et reprise | Échap ou P |
 | Fermer | Quitter puis Entrée, ou Échap au menu initial |
 
+## Ville et activités
+
+**18 entrées sur la carte.** Approcher une porte, toucher Entrer ou appuyer sur Espace. Les sorties ramènent sur le trottoir. Les dix commerces et lieux publics de quartier sont visitables, ainsi que le hall du Ritz, le bâtiment A, le hall Sudo Hack, le lycée, la maison du web designer et les trois boutiques. L’internat reste en travaux. Une ancienne partie dans le local du Ritz peut ressortir par le bas. La réservation et le diagnostic du Ritz restent archivés.
+
+Les boutiques se trouvent sur le côté sud du bâtiment A, à l’ouest de la fontaine. Chaque boutique propose deux postes. Utiliser Espace, puis les boutons ou les flèches et Entrée. Échap quitte un exercice. Après la correction, Rejouer conserve la validation.
+
+| Lieu | Poste gauche | Poste droit |
+| --- | --- | --- |
+| Informatique | Remplacer deux barrettes et vérifier les 16 Go | Remplacer le SSD et démarrer sur le disque de 1 To |
+| Serveurs | Isoler et remplacer le disque en panne puis tester la baie | Restaurer une copie isolée puis contrôler son contenu simulé |
+| Réseau | Déplacer le cordon du PC sur le switch Ethernet | Relier PC et serveur au même VLAN |
+| Studio web, au nord-est | Corriger le titre avec Nora | Réparer le lien vers la section Projets |
+
+**Tour éteinte.** Le vendeur fournit les pièces. Touche la fiche à gauche, puis le panneau. Libère les deux loquets de chaque barrette et dépose chaque ancienne pièce sur le tapis. Ouvre le kit, sélectionne une pièce puis touche son emplacement. Compare le repère orange de l’encoche et du support. Utilise Retourner si nécessaire. Appuie aux deux extrémités, vérifie les loquets, remets le panneau, rebranche et démarre avec ON. Au clavier, déplace le cadre jaune avec les flèches et confirme avec Entrée. Les sauvegardes du PC en réparation et la restauration du SSD sont simulées.
+
+**Studio web.** Touche le code pour déplacer le curseur, puis utilise Effacer et le clavier AZERTY ou le clavier physique. Tester ou Entrée actualise l’aperçu. Le mini-éditeur accepte un titre ou un lien simple sur deux lignes (55 caractères). Le rendu local ne lance aucun script et ne suit aucune URL. Le niveau du titre et la cible du lien sont vérifiés en Rust.
+
+**Louise Michel.** Au nord de la fontaine, rejoindre la surveillante de l’accueil. Accepter le trajet ou choisir Rien. La porte à gauche du couloir revient à l’accueil. En haut se trouvent BAC PRO CIEL, 2TNE et BTS FED. En bas se trouvent la salle de réunion et la salle cyber. Examiner les postes et le matériel. Dans BAC PRO CIEL, la porte de gauche mène au tableau et aux trois configurations de City CIEL (IPv4, IPv6, routage). Dans la salle cyber, la porte de droite mène au couloir sécurisé et au câblage. La sortie du bas revient à l’accueil.
+
+### Origine et limites
+
+- Ce lot prolonge Ville `39319918`, issu de la base ARM64 `5c054f1c`. L’accueil, le bâtiment A et le hall Sudo Hack reprennent les rendus et obstacles Rust de `7c2a6918`. Le hall du Ritz reste celui de la base ARM64.
+- Aucun lancement de Godot. Les autres salles sont composées à partir de `school_layout.gd`, `school_ateliers.gd` et du mobilier WebP d’origine dans `assets/art/school_realism`. Les sols, éclairages, portes et l’animation d’accompagnement sont redessinés en 2D. Les seuils en retrait sont simplifiés. Le modèle de PNJ est celui du chat.
+- Le couloir compact de Godot ne proposait plus que l’atelier 1 et la sortie. Les accès 2, 3 et 5 reprennent les abscisses des points de retour. La porte cyber (4) a été replacée au sud, faute de coordonnées actives dans ce couloir. Les textes sont adaptés au petit écran. Les configurations du laboratoire reprennent les valeurs du catalogue avec des champs à choix cycliques. L’économie de points et les prérequis du scénario hôtel ne sont pas portés.
+- Les trois boutiques et les intérieurs des dix façades décoratives sont des ajouts. Les salles de visite libre ne lancent pas les anciens chapitres ni les épreuves Sudo Hack. Le fichier `tools/rooms.mjs` sert uniquement à préparer les décors depuis le dépôt avec Node et ImageMagick. Toutes les images requises par le jeu et la compilation sont incluses.
+
 ## Sauvegardes locales
 
-Les fichiers texte UTF-8 portent une signature et une version (1). Ils se trouvent dans `$XDG_DATA_HOME/console-ciel-rust/`, ou par défaut dans `~/.local/share/console-ciel-rust/`.
+Les fichiers texte UTF-8 portent une signature et une version. Les profils AZERTY v1, Ritz v3 et Ville v4 restent lisibles, validations comprises. La v5 est utilisée dans le studio ou dès la validation d’un exercice web. Ville ne peut pas lire un profil v5. Une ancienne position sous le nouveau bâtiment est replacée devant sa porte. Pour garder la possibilité de revenir à l’ancienne version, copier le dossier avant de jouer ou utiliser le dossier d’essai indiqué plus bas. Ils se trouvent dans `$XDG_DATA_HOME/console-ciel-rust/`, ou par défaut dans `~/.local/share/console-ciel-rust/`.
 
 | Fichier | Contenu |
 | --- | --- |
-| `profil-<id>.ciel` | Identifiant aléatoire, pseudo, position et direction |
+| `profil-<id>.ciel` | Identifiant aléatoire, pseudo, position, direction et pièce, validations CIEL, fils connectés et historique Ritz |
 | `session.ciel` | Identifiant du dernier profil choisi |
 | `display.ciel` | Mode d’affichage commun à la console |
 | `settings.ciel` | Réduction des animations, commune à la console |
 
-La position est enregistrée à la pause, avant de pouvoir changer de profil, et à la fermeture normale de la fenêtre. Aucune écriture à chaque image. Avant d’éteindre le Pi, mettre en pause et quitter proprement. Une coupure brutale peut perdre les déplacements depuis le dernier enregistrement.
+La position est enregistrée à la pause, avant de pouvoir changer de profil, et à la fermeture normale de la fenêtre. Les transitions, les fils de la porte et chaque mission réussie sont enregistrés. Une tentative non terminée reprend au début de l’exercice. Aucune écriture à chaque image. Avant d’éteindre le Pi, mettre en pause et quitter proprement. Une coupure brutale peut perdre les déplacements depuis le dernier enregistrement.
 
 Une écriture passe par un fichier temporaire synchronisé, puis un renommage dans le même dossier. Le fichier précédent est conservé en `.bak`. Une version inconnue, un profil illisible ou une position impossible sont signalés et le fichier est conservé. Si la session est absente, sélectionner un profil. Si elle est invalide, la sélection reste temporaire. Si l’écriture échoue en jeu, Entrée réessaie, Échap reprend la partie et F10 permet de quitter en abandonnant les derniers déplacements.
 
@@ -57,6 +83,9 @@ Pour récupérer une copie, fermer le jeu, copier tout le dossier en lieu sûr e
 - [ ] Lancer hors ligne depuis le bureau et vérifier que le menu, les boutons et les indications sont visibles en 800 × 480.
 - [ ] Sans clavier physique, ouvrir **Jeux**, écrire **Zoé**, annuler et vérifier que la liste est vide. Recommencer depuis **Profils**, valider et relancer. Vérifier les accents et l’absence de doubles frappes sur la dalle.
 - [ ] Créer Alice, avancer jusqu’au bassin, le contourner, sprinter avec Maj et mettre en pause. Vérifier la réactivité et l’absence de traversée du bassin ou des bancs.
+- [ ] Essayer la RAM à l’envers puis rectifier. Vérifier la lisibilité des loquets et du diagnostic. Rejouer.
+- [ ] Au studio, tester une mauvaise fermeture puis corriger le titre. Vérifier après redémarrage que seule la bonne partie a reçu la validation.
+- [ ] Entrer au Ritz avec le bouton. Ressortir et vérifier le retour devant la porte. Terminer une mission, la rejouer, puis essayer le trajet vers les ateliers et le laboratoire.
 - [ ] Choisir **Accueil** depuis la pause, basculer deux fois avec F11 et vérifier les quatre rubriques du lanceur.
 - [ ] Créer Bob depuis **Profils**, marcher ailleurs, activer **Réduire les animations** puis quitter.
 - [ ] Relancer. Vérifier le nom et la position de Bob, puis sélectionner Alice et retrouver sa propre position. Vérifier que la fontaine reste fixe avec les deux profils.
@@ -81,16 +110,18 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
   cargo build --release --locked --offline --target aarch64-unknown-linux-gnu
 ```
 
-Le binaire est produit dans `target/aarch64-unknown-linux-gnu/release/console-ciel` par défaut. Les tests emploient des dossiers temporaires isolés. Les tests et le parcours au clavier ont été exécutés sous Linux x86-64 puis en ARM64 émulé avec QEMU (processeur Cortex-A72, fenêtre SDL sur écran X11 virtuel, rendu logiciel). Les appuis tactiles et leurs clics synthétiques ont été simulés dans SDL. **Le lancement, les performances et le tactile sur un Raspberry Pi physique restent à vérifier.**
+Le binaire est produit dans `target/aarch64-unknown-linux-gnu/release/console-ciel` par défaut. Les tests emploient des dossiers temporaires isolés. Les tests automatisés ont été exécutés sous Linux x86-64 et en ARM64 émulé avec QEMU (processeur Cortex-A72, fenêtre SDL sur écran X11 virtuel, rendu logiciel). Les appuis tactiles et leurs clics synthétiques ont été simulés dans SDL. **Le lancement, les performances et le tactile sur un Raspberry Pi physique restent à vérifier.**
 
 ## Ressources et suite
 
-Les sprites et le sol reprennent `console-ciel/assets/art/character/walk.png` et `console-ciel/assets/art/town_ground/courtyard.png` de la référence Godot 4.6.3, commit `e705bb06`. Les 93 formes de collision, le zoom de 0,68 et la suspension de l’animation de l’eau hors champ sont conservés. Le rendu est plafonné à 30 images/s et la simulation utilise un pas de 1/60 s.
+Les sprites et le sol reprennent `console-ciel/assets/art/character/walk.png` et `console-ciel/assets/art/town_ground/courtyard.png` de la référence Godot 4.6.3, commit `e705bb06`. Une collision a été ajoutée pour le studio. Les 93 formes de collision initiales, le zoom de 0,68 et la suspension de l’animation de l’eau hors champ sont conservés. Le rendu est plafonné à 30 images/s et la simulation utilise un pas de 1/60 s.
+
+Les scènes Blender 4.3.2 et leurs rendus PNG sont dans `assets/ateliers/`. Le fichier `tour.blend` regroupe le décor et les pièces de l’atlas manipulées par Rust. Les scènes `facade.blend` et `studio.blend` contiennent la maison et les postes. Pour reproduire ces ressources dans un dossier de travail, utiliser `blender -b -t 4 --python tools/ateliers.py -- sortie-ateliers`. Le jeu utilise les PNG intégrés au binaire.
 
 Les outils dans `tools/` servent uniquement à préparer les ressources. `menu_atlas.gd` précalcule les glyphes et les panneaux du thème Brume. Aucun générateur n’est requis pour compiler ou jouer. Voir [les crédits](assets/LICENSES.md).
 
 Ordre proposé pour les prochains lots, après validation sur le Pi :
 
-1. Missions et récompenses enregistrées par profil, sans double attribution.
+1. Récompenses de missions sans double attribution.
 2. Boutique sans tenues, avec points et achats propres à chaque profil.
 3. Outils pédagogiques CIEL, en reprenant les exercices et leur progression.

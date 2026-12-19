@@ -1,4 +1,5 @@
 //! Versioned UTF-8 records in a Rust-only XDG directory. Names never form paths.
+use crate::rooms::{Stay, Zone};
 use crate::world::{Face, Game, START, V};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, ErrorKind, Read, Write};
@@ -10,6 +11,9 @@ const NORMAL_MOTION: &str = "CIEL SETTINGS 1\nreduce_motion=false\n";
 const REDUCED_MOTION: &str = "CIEL SETTINGS 1\nreduce_motion=true\n";
 const SESSION: &str = "session.ciel";
 const PROFILE: &str = "CIEL PROFILE 1";
+const HOTEL_PROFILE: &str = "CIEL PROFILE 3";
+const CITY_PROFILE: &str = "CIEL PROFILE 4";
+const STUDIO_PROFILE: &str = "CIEL PROFILE 5";
 const MAX_BYTES: u64 = 1024;
 pub const MAX_NAME: usize = 16;
 
@@ -19,6 +23,7 @@ pub struct Profile {
     pub name: String,
     pub pos: V,
     pub face: Face,
+    pub stay: Stay,
 }
 
 fn invalid() -> io::Error {
@@ -111,8 +116,35 @@ impl Profile {
             Face::Left => "left",
             Face::Right => "right",
         };
+        let (version, extra) = if self.stay == Stay::default() {
+            (PROFILE, String::new())
+        } else {
+            let Stay {
+                zone,
+                reserved,
+                clues,
+                repaired,
+                progress,
+            } = self.stay;
+            let room = zone.map().id;
+            let mut fields =
+                format!("room={room}\nreserved={reserved}\nclues={clues}\nrepaired={repaired}\n");
+            if progress == 0 && matches!(zone, Zone::Place | Zone::Hall | Zone::Local) {
+                (HOTEL_PROFILE, fields)
+            } else {
+                fields.push_str(&format!("progress={progress}\n"));
+                (
+                    if zone == Zone::Web || progress >= 4096 {
+                        STUDIO_PROFILE
+                    } else {
+                        CITY_PROFILE
+                    },
+                    fields,
+                )
+            }
+        };
         format!(
-            "{PROFILE}\nid={:016x}\nname={}\nx={}\ny={}\nface={face}\n",
+            "{version}\nid={:016x}\nname={}\nx={}\ny={}\nface={face}\n{extra}",
             self.id, self.name, self.pos.0, self.pos.1
         )
     }
@@ -125,7 +157,12 @@ impl Profile {
                 .and_then(|line| line.strip_prefix(key))
                 .ok_or_else(invalid)
         };
-        if field("")? != PROFILE {
+        let version = field("")?;
+        if version != PROFILE
+            && version != HOTEL_PROFILE
+            && version != CITY_PROFILE
+            && version != STUDIO_PROFILE
+        {
             return Err(invalid());
         }
         let id = u64::from_str_radix(field("id=")?, 16).map_err(|_| invalid())?;
@@ -139,7 +176,23 @@ impl Profile {
             "right" => Face::Right,
             _ => return Err(invalid()),
         };
+        let stay = if version == PROFILE {
+            Stay::default()
+        } else {
+            Stay {
+                zone: Zone::parse(field("room=")?).ok_or_else(invalid)?,
+                reserved: field("reserved=")?.parse().map_err(|_| invalid())?,
+                clues: field("clues=")?.parse().map_err(|_| invalid())?,
+                repaired: field("repaired=")?.parse().map_err(|_| invalid())?,
+                progress: if version == CITY_PROFILE || version == STUDIO_PROFILE {
+                    field("progress=")?.parse().map_err(|_| invalid())?
+                } else {
+                    0
+                },
+            }
+        };
         let p = Self {
+            stay,
             id,
             name,
             pos: V(x, y),
@@ -147,7 +200,18 @@ impl Profile {
         };
         // Require an exact round trip, including the final newline. Never drop
         // unknown fields from a newer document when saving an older profile.
-        if !valid_name(&p.name) || !game.can_stand(p.pos) || p.encode() != text {
+        let room;
+        let map = if stay.zone == game.stay.zone {
+            game
+        } else {
+            room = Game::in_zone(stay.zone);
+            &room
+        };
+        if !stay.valid()
+            || !valid_name(&p.name)
+            || !map.valid_saved_position(p.pos, version != STUDIO_PROFILE)
+            || p.encode() != text
+        {
             return Err(invalid());
         }
         Ok(p)
@@ -276,18 +340,20 @@ impl Store {
             name,
             pos: START,
             face: Face::Down,
+            stay: Stay::default(),
         };
         self.commit(&filename(p.id), None, &p.encode())?;
         Ok(p)
     }
 
     pub fn save(&self, p: &Profile, game: &Game) -> io::Result<Profile> {
-        if !game.can_stand(game.pos) {
+        if !game.stay.valid() || !game.can_stand(game.pos) {
             return Err(invalid());
         }
         let updated = Profile {
             pos: game.pos,
             face: game.face,
+            stay: game.stay,
             ..p.clone()
         };
         self.commit(&filename(p.id), Some(&p.encode()), &updated.encode())?;
@@ -387,6 +453,7 @@ mod tests {
             name: "Anaïs".into(),
             pos: START,
             face: Face::Left,
+            stay: Stay::default(),
         }
         .encode();
         for bad in [
