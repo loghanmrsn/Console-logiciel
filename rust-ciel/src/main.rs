@@ -36,7 +36,7 @@ impl Art {
             .collect();
         Ok(Self {
             room: None,
-            ground: s.texture(include_bytes!("../assets/courtyard.png"), true)?,
+            ground: s.texture(Zone::Place.map().art, true)?,
             walk: s.texture(include_bytes!("../assets/walk.png"), false)?,
             town: s.texture(include_bytes!("../assets/town.png"), false)?,
             ui: s.texture(include_bytes!("../assets/ui.png"), false)?,
