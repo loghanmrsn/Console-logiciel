@@ -17,13 +17,13 @@ Si le lancement échoue, vérifier que `dpkg --print-architecture` affiche `arm6
 
 ## Accueil, Jeux, Profils et Paramètres
 
-Le lanceur reprend la navigation du prototype Windows. **Jeux** lance Caramiel sur la place des Tilleuls. Seul le Ritz est accessible dans cette version ARM64. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
+Le lanceur reprend la navigation du prototype Windows. **Jeux** lance Caramiel sur la place des Tilleuls. Le bouton Plan situe les boutiques CIEL, le lycée, le Ritz et Sudo Hack. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
 
 Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans bordure. **F11** ou **Paramètres → Affichage** permet de le modifier. Les menus se pilotent au toucher, à la souris ou au clavier.
 
 - **Jeux** au premier lancement et **Profils → Créer un profil** ouvrent le même clavier AZERTY intégré. Aucun clavier système à installer. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre.
 - Pour créer **Zoé**, toucher **Maj**, **z**, **o**, **é**, puis **Valider**. La rangée des accents se trouve juste au-dessus des commandes. **Maj** s’applique à la prochaine lettre. **Effacer** retire un caractère et **Retour** annule sans créer de profil. Au clavier physique, utiliser Entrée et Échap pour valider et annuler.
-- Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Jeux**. Le nom actif apparaît en haut à droite du lanceur et à gauche en jeu. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage.
+- Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Jeux**. Le nom actif apparaît en haut à droite du lanceur et à gauche en jeu. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage jouable.
 - Dans **Paramètres**, sélectionner **Réduire les animations** avec ↑ ou ↓ puis modifier avec ← ou →. Le réglage est enregistré immédiatement pour tous les profils. Avec **Oui**, les jets et Caramiel au repos restent fixes. La marche et le sprint restent animés.
 
 | Action | Clavier |
@@ -35,26 +35,39 @@ Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans 
 | Pause et reprise | Échap ou P |
 | Fermer | Quitter puis Entrée, ou Échap au menu initial |
 
-## Première visite du Ritz
+## Ville et activités
 
-Depuis la fontaine, rejoindre le passage piéton au nord-ouest, devant le Ritz. Appuyer sur **Espace** ou toucher le bouton **Entrer**. Monter à la réception, réserver gratuitement la 206 puis suivre le comptoir vers la gauche. Entrer dans le local informatique et rejoindre le poste de contrôle en haut.
+**17 entrées sur la carte.** Approcher une porte, toucher Entrer ou appuyer sur Espace. Les sorties ramènent sur le trottoir. Les dix commerces et lieux publics de quartier sont visitables, ainsi que le hall du Ritz, le bâtiment A, le hall Sudo Hack, le lycée et les trois boutiques. L’internat reste en travaux. Une ancienne partie dans le local du Ritz peut ressortir par le bas. La réservation et le diagnostic du Ritz restent archivés.
 
-Consulter les quatre indices, identifier la panne et choisir une intervention. Utiliser les boutons ou les flèches et Entrée. **Échap** quitte le diagnostic. **Rejouer** permet de recommencer sans annuler la réussite. Descendre pour revenir au hall, longer le mur du bas vers la droite et sortir sous le tapis central.
+Les boutiques se trouvent sur le côté sud du bâtiment A, à l’ouest de la fontaine. Chaque boutique propose deux postes. Utiliser Espace, puis les boutons ou les flèches et Entrée. Échap quitte un exercice. Après la correction, Rejouer conserve la validation.
 
-Le hall et ses obstacles proviennent du prototype Windows `7c2a6918`. Les deux états du local viennent de `hotel_visual.gd` dans une copie du projet Godot. Le parcours reprend `hotel_layout.gd`, `hotel_story_ui.gd` et le diagnostic de `hotel_service.gd`. Le chapitre 5 n’étant pas porté, la porte est ouverte dès le début. La réservation déclenche la panne. La visite s’arrête à la remise en service, sans les étages ni la suite du séjour.
+| Lieu | Poste gauche | Poste droit |
+| --- | --- | --- |
+| Informatique | Choisir, insérer et tester la RAM | Numéroter les étapes du remplacement du SSD |
+| Serveurs | Identifier et tester le disque en panne | Restaurer une copie isolée puis contrôler son contenu simulé |
+| Réseau | Déplacer le cordon du PC sur le switch Ethernet | Relier PC et serveur au même VLAN |
+
+**Louise Michel.** Au nord de la fontaine, rejoindre la surveillante de l’accueil. Accepter le trajet ou choisir Rien. La porte à gauche du couloir revient à l’accueil. En haut se trouvent BAC PRO CIEL, 2TNE et BTS FED. En bas se trouvent la salle de réunion et la salle cyber. Examiner les postes et le matériel. Dans BAC PRO CIEL, la porte de gauche mène au tableau et aux trois configurations de City CIEL (IPv4, IPv6, routage). Dans la salle cyber, la porte de droite mène au couloir sécurisé et au câblage. La sortie du bas revient à l’accueil.
+
+### Origine et limites
+
+- La base ARM64 est le commit local `5c054f1c`. L’accueil, le bâtiment A et le hall Sudo Hack reprennent les rendus et obstacles Rust de `7c2a6918`. Le hall du Ritz reste celui de la base ARM64.
+- Aucun lancement de Godot. Les autres salles sont composées à partir de `school_layout.gd`, `school_ateliers.gd` et du mobilier WebP d’origine dans `assets/art/school_realism`. Les sols, éclairages, portes et l’animation d’accompagnement sont redessinés en 2D. Les seuils en retrait sont simplifiés. Le modèle de PNJ est celui du chat.
+- Le couloir compact de Godot ne proposait plus que l’atelier 1 et la sortie. Les accès 2, 3 et 5 reprennent les abscisses des points de retour. La porte cyber (4) a été replacée au sud, faute de coordonnées actives dans ce couloir. Les textes sont adaptés au petit écran. Les configurations du laboratoire reprennent les valeurs du catalogue avec des champs à choix cycliques. L’économie de points et les prérequis du scénario hôtel ne sont pas portés.
+- Les trois boutiques et les intérieurs des dix façades décoratives sont des ajouts. Les salles de visite libre ne lancent pas les anciens chapitres ni les épreuves Sudo Hack. Le fichier `tools/rooms.mjs` sert uniquement à préparer les décors depuis le dépôt avec Node et ImageMagick. Toutes les images requises par le jeu et la compilation sont incluses.
 
 ## Sauvegardes locales
 
-Les fichiers texte UTF-8 portent une signature et une version. Les profils v1 du lanceur AZERTY restent lisibles. Un séjour au Ritz utilise le format v3, incompatible avec l’ancien exécutable. Pour garder la possibilité de revenir à l’ancienne version, copier le dossier avant de jouer ou utiliser le dossier d’essai indiqué plus bas. Ils se trouvent dans `$XDG_DATA_HOME/console-ciel-rust/`, ou par défaut dans `~/.local/share/console-ciel-rust/`.
+Les fichiers texte UTF-8 portent une signature et une version. Les profils AZERTY v1 et Ritz v3 restent lisibles. Les nouvelles pièces et les missions utilisent la v4, incompatible avec les anciens exécutables. Pour garder la possibilité de revenir à l’ancienne version, copier le dossier avant de jouer ou utiliser le dossier d’essai indiqué plus bas. Ils se trouvent dans `$XDG_DATA_HOME/console-ciel-rust/`, ou par défaut dans `~/.local/share/console-ciel-rust/`.
 
 | Fichier | Contenu |
 | --- | --- |
-| `profil-<id>.ciel` | Identifiant aléatoire, pseudo, position, direction et progression au Ritz (pièce, réservation, indices, réparation) |
+| `profil-<id>.ciel` | Identifiant aléatoire, pseudo, position, direction et pièce, validations CIEL, fils connectés et historique Ritz |
 | `session.ciel` | Identifiant du dernier profil choisi |
 | `display.ciel` | Mode d’affichage commun à la console |
 | `settings.ciel` | Réduction des animations, commune à la console |
 
-La position est enregistrée à la pause, avant de pouvoir changer de profil, et à la fermeture normale de la fenêtre. Les transitions du Ritz et chaque étape enregistrée du diagnostic déclenchent aussi une sauvegarde. Aucune écriture à chaque image. Avant d’éteindre le Pi, mettre en pause et quitter proprement. Une coupure brutale peut perdre les déplacements depuis le dernier enregistrement.
+La position est enregistrée à la pause, avant de pouvoir changer de profil, et à la fermeture normale de la fenêtre. Les transitions, les fils de la porte et chaque mission réussie sont enregistrés. Une tentative non terminée reprend au début de l’exercice. Aucune écriture à chaque image. Avant d’éteindre le Pi, mettre en pause et quitter proprement. Une coupure brutale peut perdre les déplacements depuis le dernier enregistrement.
 
 Une écriture passe par un fichier temporaire synchronisé, puis un renommage dans le même dossier. Le fichier précédent est conservé en `.bak`. Une version inconnue, un profil illisible ou une position impossible sont signalés et le fichier est conservé. Si la session est absente, sélectionner un profil. Si elle est invalide, la sélection reste temporaire. Si l’écriture échoue en jeu, Entrée réessaie, Échap reprend la partie et F10 permet de quitter en abandonnant les derniers déplacements.
 
@@ -65,7 +78,7 @@ Pour récupérer une copie, fermer le jeu, copier tout le dossier en lieu sûr e
 - [ ] Lancer hors ligne depuis le bureau et vérifier que le menu, les boutons et les indications sont visibles en 800 × 480.
 - [ ] Sans clavier physique, ouvrir **Jeux**, écrire **Zoé**, annuler et vérifier que la liste est vide. Recommencer depuis **Profils**, valider et relancer. Vérifier les accents et l’absence de doubles frappes sur la dalle.
 - [ ] Créer Alice, avancer jusqu’au bassin, le contourner, sprinter avec Maj et mettre en pause. Vérifier la réactivité et l’absence de traversée du bassin ou des bancs.
-- [ ] Entrer au Ritz avec le bouton. Réserver la 206, quitter le diagnostic à mi-parcours et relancer. Vérifier les indices, terminer, rejouer, sortir puis rentrer avec Espace.
+- [ ] Entrer au Ritz avec le bouton. Ressortir et vérifier le retour devant la porte. Terminer une mission, la rejouer, puis essayer le trajet vers les ateliers et le laboratoire.
 - [ ] Choisir **Accueil** depuis la pause, basculer deux fois avec F11 et vérifier les quatre rubriques du lanceur.
 - [ ] Créer Bob depuis **Profils**, marcher ailleurs, activer **Réduire les animations** puis quitter.
 - [ ] Relancer. Vérifier le nom et la position de Bob, puis sélectionner Alice et retrouver sa propre position. Vérifier que la fontaine reste fixe avec les deux profils.
@@ -100,6 +113,6 @@ Les outils dans `tools/` servent uniquement à préparer les ressources. `menu_a
 
 Ordre proposé pour les prochains lots, après validation sur le Pi :
 
-1. Missions et récompenses enregistrées par profil, sans double attribution.
+1. Récompenses de missions sans double attribution.
 2. Boutique sans tenues, avec points et achats propres à chaque profil.
 3. Outils pédagogiques CIEL, en reprenant les exercices et leur progression.
