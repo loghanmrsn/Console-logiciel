@@ -105,35 +105,93 @@ impl<'a> Menu<'a> {
     }
 
     fn launcher(&self, app: &App) {
-        let name = app.profile().map_or("Aucun profil", |p| p.name.as_str());
-        self.text(774 - self.width(NORMAL, name), 30, NORMAL, INK, name);
-        self.panel(FOCUS, Rect::new(20, 70, 760, 262));
-        self.text(48, 111, SMALL, BLUE, "ACCUEIL    /    JEUX");
-        self.text(48, 149, TITLE, INK, "Caramiel");
-        self.text(48, 185, NORMAL, INK, "Explore la place des Tilleuls.");
-        self.text(48, 215, SMALL, MUTED, "Boutiques au sud du bâtiment A");
-        self.text(
-            48,
-            237,
-            SMALL,
-            MUTED,
-            "Studio web au nord-est. Voir le plan.",
-        );
-        self.panel(PRIMARY, PLAY);
-        self.center(
-            154,
-            285,
-            NORMAL,
-            [255; 3],
-            if app.profile().is_some() {
-                "Jouer"
-            } else if app.profiles.is_empty() {
-                "Créer et jouer"
+        let profile = app.profile();
+        let name = profile.map_or("Aucun profil actif".into(), |p| {
+            format!("Profil   ·   {}", p.name)
+        });
+        let w = self.width(NORMAL, &name);
+        self.screen.fill(
+            Rect::new(749 - w, 25, 10, 10),
+            if profile.is_some() {
+                [39, 138, 117, 255]
             } else {
-                "Choisir un profil"
+                [150, 168, 181, 255]
             },
         );
-        self.panel(CARD, Rect::new(410, 99, 352, 204));
+        self.text(774 - w, 30, NORMAL, INK, &name);
+        self.panel(FOCUS, Rect::new(20, 62, 760, 273));
+        self.text(46, 102, TITLE, INK, "Caramiel");
+        let (place, label) = match profile {
+            Some(p) => (p.stay.zone.map().name, "Reprendre"),
+            None if app.profiles.is_empty() => ("Commence ton aventure", "Créer un profil"),
+            None => ("Retrouve ta partie", "Choisir un profil"),
+        };
+        self.text(46, 136, NORMAL, MUTED, place);
+        let (done, total) = progress(app);
+        self.text(46, 185, SMALL, BLUE, "ATELIERS VALIDÉS");
+        let score = format!("{done} / {total}");
+        self.text(370 - self.width(NORMAL, &score), 185, NORMAL, INK, &score);
+        for i in 0..total {
+            let x = 46 + i * 328 / total;
+            let end = 46 + (i + 1) * 328 / total;
+            self.screen.fill(
+                Rect::new(x, 207, end - x - 4, 10),
+                if i < done {
+                    [31, 130, 113, 255]
+                } else {
+                    [192, 212, 226, 255]
+                },
+            );
+        }
+        self.panel(PRIMARY, PLAY);
+        self.center(208, 278, TITLE, [255; 3], label);
+        self.panel(CARD, Rect::new(408, 78, 354, 166));
+        self.panel(BUTTON, HELP);
+        self.center(585, 284, NORMAL, BLUE, "Où sont les ateliers ?   ·   F1");
+    }
+
+    fn guide(&self, app: &App) {
+        self.panel(CARD, Rect::new(30, 68, 740, 353));
+        self.text(55, 103, TITLE, INK, "Depuis la fontaine");
+        let p = app.profile().map_or(0, |p| p.stay.progress);
+        for (i, (direction, place, detail, bits)) in [
+            (
+                "←  Ouest",
+                "Boutiques CIEL",
+                "Sous le bâtiment A, de gauche à droite : informatique, serveurs, réseau.",
+                0x3fu16,
+            ),
+            (
+                "↑  Nord",
+                "Lycée Louise Michel",
+                "À l’accueil, suis la surveillante. L’atelier 1 mène au labo City CIEL.",
+                0x1c0,
+            ),
+            (
+                "↑ →  Nord-est",
+                "Studio web",
+                "Au nord du CTF, rejoins Nora pour corriger un titre et un lien.",
+                0x3000,
+            ),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let y = 152 + i as i32 * 91;
+            self.screen
+                .fill(Rect::new(55, y - 24, 690, 2), [222, 232, 239, 255]);
+            self.text(55, y, SMALL, BLUE, direction);
+            self.text(217, y, NORMAL, INK, place);
+            self.center(
+                698,
+                y,
+                NORMAL,
+                BLUE,
+                &format!("{} / {}", (p & bits).count_ones(), bits.count_ones()),
+            );
+            self.text(55, y + 34, SMALL, MUTED, detail);
+        }
+        self.footer("En ville, touche Plan pour te repérer.   ·   Échap ou Retour pour fermer");
     }
 
     fn buttons(&self, app: &App) {
@@ -165,51 +223,69 @@ impl<'a> Menu<'a> {
     }
 
     fn settings(&self, app: &App) {
-        self.panel(CARD, Rect::new(114, 98, 572, 287));
-        self.text(145, 135, TITLE, INK, "Paramètres");
-        self.text(
-            145,
-            166,
-            SMALL,
-            MUTED,
-            "Ces réglages sont communs à tous les profils.",
-        );
-        let motion = if app.game.reduce_motion { "Oui" } else { "Non" };
-        let display = if app.fullscreen {
-            "Plein écran sans bordure"
-        } else {
-            "Fenêtré"
-        };
-        for (i, (label, value)) in [("Réduire les animations", motion), ("Affichage", display)]
-            .iter()
-            .enumerate()
+        self.text(42, 87, TITLE, INK, "Paramètres");
+        self.text(313, 88, SMALL, MUTED, "Réglages communs à tous les profils");
+        for (i, (label, value, detail)) in [
+            (
+                "Réduire les animations",
+                if app.game.reduce_motion { "Oui" } else { "Non" },
+                "Fige les jets et Caramiel au repos. La marche reste animée.",
+            ),
+            (
+                "Affichage",
+                if app.fullscreen {
+                    "Plein écran"
+                } else {
+                    "Fenêtré"
+                },
+                "F11 change de mode ici et pendant la partie.",
+            ),
+        ]
+        .iter()
+        .enumerate()
         {
             let r = setting(i);
-            self.panel(
-                if app.display_row == (i == 1) {
-                    FOCUS
-                } else {
-                    BUTTON
-                },
-                r,
-            );
-            self.text(164, r.y + 28, NORMAL, INK, label);
+            let focus = app.display_row == (i == 1);
+            self.panel(if focus { FOCUS } else { BUTTON }, r);
+            if focus {
+                self.screen
+                    .fill(Rect::new(r.x + 12, r.y + 15, 5, 46), [41, 122, 135, 255]);
+            }
+            self.text(65, r.y + 23, NORMAL, INK, label);
             self.text(
-                634 - self.width(NORMAL, value),
-                r.y + 28,
+                728 - self.width(NORMAL, value),
+                r.y + 23,
                 NORMAL,
                 BLUE,
                 value,
             );
+            self.text(65, r.y + 54, SMALL, MUTED, detail);
         }
-        self.text(
-            145,
-            347,
-            SMALL,
-            MUTED,
-            "F11 bascule l’affichage, même en jeu.",
+        self.text(43, 312, NORMAL, INK, "Commandes");
+        for (i, (label, description)) in [
+            (
+                "Flèches ou ZQSD",
+                "Marcher   ·   Maj pour sprinter   ·   Échap ou P pour la pause",
+            ),
+            (
+                "Espace",
+                "Entrer ou interagir. Au tactile, touche le bouton affiché.",
+            ),
+            (
+                "Clavier AZERTY",
+                "Touche les lettres, puis Valider. Maj change la prochaine lettre.",
+            ),
+        ]
+        .iter()
+        .enumerate()
+        {
+            let y = 343 + i as i32 * 32;
+            self.text(43, y, SMALL, BLUE, label);
+            self.text(209, y, SMALL, INK, description);
+        }
+        self.footer(
+            "↑ ↓  Choisir      ·      Entrée  Modifier et enregistrer      ·      Échap  Retour",
         );
-        self.footer("↑ ↓  Choisir          ← →  Modifier et enregistrer          Échap  Retour");
     }
 
     fn profiles(&self, app: &App) {
@@ -407,6 +483,7 @@ impl<'a> Menu<'a> {
         self.panel(BUTTON, BACK);
         self.center(722, 28, SMALL, INK, "←  Retour");
         match app.panel {
+            Panel::Guide => self.guide(app),
             Panel::Settings => self.settings(app),
             Panel::Profiles => self.profiles(app),
             Panel::Create { .. } | Panel::None => {}
@@ -451,7 +528,14 @@ fn characters(shift: bool) -> impl Iterator<Item = (Rect, char)> {
     })
 }
 
-const PLAY: Rect = Rect::new(48, 261, 212, 48);
+// Six shop stations, three lab stations and two web exercises. The three
+// wiring bits track a door mechanism, not additional completed workshops.
+pub(crate) fn progress(app: &App) -> (i32, i32) {
+    let bits = app.profile().map_or(0, |p| p.stay.progress);
+    ((bits & 0x31ff).count_ones() as i32, 11)
+}
+const PLAY: Rect = Rect::new(46, 245, 324, 66);
+const HELP: Rect = Rect::new(408, 256, 354, 56);
 // Keep the northern doors and the character visible. Clicks and rendering
 // use the same transform even on a letterboxed touchscreen.
 fn hud_rect(app: &App, r: Rect) -> Rect {
@@ -469,7 +553,7 @@ fn nav(i: usize) -> Rect {
     Rect::new(18 + i as i32 * 154, 380, 148, 50)
 }
 fn setting(i: usize) -> Rect {
-    Rect::new(144, 188 + i as i32 * 70, 512, 56)
+    Rect::new(36, 118 + i as i32 * 90, 728, 80)
 }
 fn scroll(i: usize) -> Rect {
     Rect::new(550 + 60 * i as i32, 80, 48, 38)
@@ -504,6 +588,8 @@ pub fn click(app: &mut App, x: i32, y: i32) {
                 app.action(Action::PauseKey);
             }
         }
+        Panel::Guide => {}
+        Panel::None if app.page == Page::Menu && hit(HELP) => app.action(Action::Help),
         Panel::None => {
             let selected = if app.page == Page::Menu && hit(PLAY) {
                 Some(1)
