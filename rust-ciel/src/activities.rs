@@ -3,6 +3,8 @@ use crate::{app::Action, platform::Rect, rooms::Stay};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Task {
     Ram,
+    Heading,
+    WebLink,
     Ssd,
     Disk,
     Backup,
@@ -23,6 +25,11 @@ pub const RESET: Rect = Rect::new(24, 381, 172, 49);
 pub const RUN: Rect = Rect::new(488, 381, 288, 49);
 impl Task {
     pub fn bit(self) -> u16 {
+        match self {
+            Heading => return 1 << 12,
+            WebLink => return 1 << 13,
+            _ => (),
+        }
         MISSIONS
             .iter()
             .position(|&t| t == self)
@@ -30,9 +37,14 @@ impl Task {
     }
     pub fn brief(self) -> &'static str {
         match self {
-            Ram => "PC fixe éteint · DDR4 DIMM · 16 Go maximum. Choisis puis insère un module.",
-            Ssd => "Prépare le remplacement du SSD. Touche les étapes dans l’ordre.",
-            Disk => "Serveur en maintenance. Repère le disque défaillant et lance son diagnostic.",
+            Heading => {
+                "Nora · Fais de Bienvenue le titre principal de ma page avec deux balises h1."
+            }
+            WebLink => "Nora · Répare mon lien vers la section projets. Garde son texte.",
+            Ram | Ssd => "",
+            Disk => {
+                "Serveur arrêté, copie vérifiée. Repère le disque en panne avant de le retirer."
+            }
             Backup => "Récupère les 128 fichiers du projet. Utilise une copie de test isolée.",
             Port => {
                 "PC sur P3, atelier sur VLAN 10. Débranche le cordon du PC puis change de port."
@@ -46,14 +58,16 @@ impl Task {
             Routing => "PC 192.168.50.42/24 vers 192.168.60.10/24 · Routeur local 192.168.50.1",
             Info(text) => text,
             Guide => "Bonjour ! Je peux vous accompagner jusqu’au couloir des ateliers.",
-            Plan => "Les trois boutiques CIEL sont sur la façade sud du bâtiment A.",
+            Plan => "Boutiques au sud du bâtiment A. Maison du web designer au nord-est.",
         }
     }
     pub fn solution(self) -> &'static str {
         match self {
-            Ram=>"Le PC détecte 16 Go. Le format DIMM, la génération DDR4 et la capacité prise en charge doivent tous correspondre. Une SO-DIMM est plus courte.",
-            Ssd=>"Les données sont à l’abri avant le démontage. Une fois le PC hors tension, on peut remplacer le disque, restaurer le système puis contrôler le démarrage et les fichiers.",
-            Disk=>"La baie 3 cumule erreurs de lecture et alerte SMART. Son numéro de série permet de localiser le disque sans retirer un disque sain. On vérifie les sauvegardes avant tout remplacement.",
+            Ram=>"Les deux barrettes sont détectées. L’encoche indique le sens de pose et les loquets maintiennent les contacts en place.",
+            Ssd=>"Le nouveau SSD est détecté. La copie vérifiée permet de retrouver le système et ses fichiers.",
+            Heading=>"h1 désigne le titre principal de la page. Pour modifier sa taille, on utilise le style CSS. Le niveau du titre décrit la structure du contenu.",
+            WebLink=>"La page atteint la section Projets. Le fragment après # doit reprendre exactement l’identifiant de la section.",
+            Disk=>"Le ST-421 cumulait erreurs de lecture et alerte SMART. La baie 3 détecte son remplaçant. Il reste à restaurer les données depuis la copie vérifiée.",
             Backup=>"Les 128 fichiers de la copie isolée sont lisibles et leur empreinte correspond. Une sauvegarde annoncée comme terminée ne garantit pas une restauration exploitable.",
             Port=>"Le PC et le serveur communiquent. Le voyant du port 3 était allumé, mais il appartenait au VLAN invité. Un lien physique ne suffit pas pour rejoindre le réseau de l’atelier.",
             Link=>"Le test de liaison réussit. Le commutateur Ethernet relie le PC et le serveur par deux ports distincts du même VLAN, avec un câble par appareil.",
@@ -78,7 +92,15 @@ pub enum Event {
     Escort,
     Unlock,
 }
+#[derive(Clone, Copy, PartialEq)]
+enum Drive {
+    Fault,
+    Empty,
+    Installed,
+}
 pub struct Activity {
+    drive: Drive,
+    spare: bool,
     pub task: Task,
     pub title: &'static str,
     pub cursor: usize,
@@ -86,8 +108,8 @@ pub struct Activity {
     pub message: &'static str,
     pub error: bool,
     selected: Option<usize>,
-    order: Vec<usize>,
-    inserted: bool,
+    pub bench: Option<crate::bench::Bench>,
+    pub editor: Option<crate::editor::Editor>,
     // Mock file identifiers. The simulation never accesses user files.
     sandbox: Vec<u8>,
     pub cables: [Option<usize>; 3],
@@ -116,8 +138,11 @@ impl Activity {
             message: "",
             error: false,
             selected: None,
-            order: vec![],
-            inserted: false,
+            drive: Drive::Fault,
+            spare: false,
+            bench: matches!(task, Ram | Ssd).then(|| crate::bench::Bench::new(task == Ssd)),
+            editor: matches!(task, Heading | WebLink)
+                .then(|| crate::editor::Editor::new(task == WebLink)),
             sandbox: Vec::new(),
             cables,
             fields: [0; 3],
@@ -125,6 +150,15 @@ impl Activity {
         }
     }
     pub fn description(&self) -> &'static str {
+        if self.task == Disk && !self.won && self.drive != Drive::Fault {
+            return if self.drive == Drive::Installed {
+                "Le disque neuf est en place. Redémarre pour vérifier son état."
+            } else if self.spare {
+                "Touche la baie libre pour insérer le disque sélectionné."
+            } else {
+                "Le disque en panne est retiré. Prends le disque de rechange."
+            };
+        }
         if self.locked {
             "Valide le poste précédent. Commence par PC-01 (IPv4), puis PC-02 (IPv6) avant de configurer le routeur."
         } else if self.won {
@@ -160,62 +194,21 @@ impl Activity {
         } else {
             let selected = self.selected;
             let row = |i: usize| Rect::new(40, 119 + 51 * i as i32, 720, 47);
-            let mut run = "Vérifier";
-            match self.task {
-                Ram => {
-                    for (i, label) in [
-                        "DDR5  DIMM  8 Go",
-                        "DDR4  DIMM  16 Go",
-                        "DDR4  SO-DIMM  8 Go",
-                    ]
-                    .iter()
-                    .enumerate()
-                    {
-                        add(
-                            Rect::new(28 + 250 * i as i32, 148, 238, 76),
-                            label.to_string(),
-                            selected == Some(i),
-                        );
-                    }
-                    add(
-                        Rect::new(108, 271, 584, 62),
-                        if self.inserted {
-                            "Module inséré · DIMM A1"
-                        } else {
-                            "Insérer dans le support DIMM A1"
-                        }
-                        .into(),
-                        self.inserted,
-                    );
-                    run = "Démarrer le PC";
-                }
-                Ssd => {
-                    for (i, t) in [
-                        "Restaurer le système sur le nouveau SSD",
-                        "Éteindre le PC et débrancher l’alimentation",
-                        "Vérifier le démarrage et les fichiers",
-                        "Sauvegarder et vérifier les données",
-                        "Retirer l’ancien SSD et monter le nouveau",
-                    ]
-                    .iter()
-                    .enumerate()
-                    {
-                        let n = self.order.iter().position(|&s| s == i);
-                        add(
-                            row(i),
-                            format!(
-                                "{}     {t}",
-                                n.map_or("·".to_owned(), |v| (v + 1).to_string())
-                            ),
-                            n.is_some(),
-                        );
-                    }
-                }
+            let run = match self.task {
+                Ram | Ssd | Heading | WebLink => return buttons,
                 Disk => {
                     for (i, t) in [
                         "01     ST-408     32 °C        0 erreur          SMART  OK",
                         "02     ST-417     36 °C        0 erreur          SMART  OK",
-                        "03     ST-421     35 °C      86 erreurs        SMART  ALERTE",
+                        match self.drive {
+                            Drive::Fault => {
+                                "03     ST-421     35 °C      86 erreurs        SMART  ALERTE"
+                            }
+                            Drive::Empty => "03      [     Baie libre     ]",
+                            Drive::Installed => {
+                                "03     ST-512      Inséré     ·     Diagnostic en attente"
+                            }
+                        },
                         "04     ST-430     38 °C        0 erreur          SMART  OK",
                     ]
                     .iter()
@@ -223,7 +216,18 @@ impl Activity {
                     {
                         add(row(i), t.to_string(), selected == Some(i));
                     }
-                    run = "Tester la baie choisie";
+                    if self.drive == Drive::Empty {
+                        add(
+                            Rect::new(40, 327, 720, 46),
+                            "Disque de rechange    /    ST-512".into(),
+                            self.spare,
+                        );
+                    }
+                    match self.drive {
+                        Drive::Fault => "Isoler et retirer",
+                        Drive::Empty => "Vérifier la baie",
+                        Drive::Installed => "Lancer le diagnostic",
+                    }
                 }
                 Backup => {
                     for (i, t) in [
@@ -238,9 +242,9 @@ impl Activity {
                     add(
                         Rect::new(40, 248, 720, 54),
                         "Restaurer dans le dossier TEST".into(),
-                        self.inserted,
+                        !self.sandbox.is_empty(),
                     );
-                    run = "Comparer et ouvrir";
+                    "Comparer et ouvrir"
                 }
                 Port | Link | Wires => {
                     let wires = self.task == Wires;
@@ -278,11 +282,11 @@ impl Activity {
                             self.cables.contains(&Some(i)),
                         );
                     }
-                    run = if wires {
+                    if wires {
                         "Ouvrir la porte"
                     } else {
                         "Tester la liaison"
-                    };
+                    }
                 }
                 Ip4 | Ip6 | Routing => {
                     let (names, values) = self.config();
@@ -293,10 +297,10 @@ impl Activity {
                             self.fields[i] != 0,
                         );
                     }
-                    run = "Appliquer";
+                    "Appliquer"
                 }
                 _ => unreachable!(),
-            }
+            };
             add(RUN, run.into(), false);
             add(
                 RESET,
@@ -351,12 +355,9 @@ impl Activity {
     }
     fn check(&self) -> Result<(), &'static str> {
         let error = match self.task {
-            Ram if !self.inserted => "Insère une barrette avant le test.",
-            Ram if self.selected != Some(1) => "Vérifie la génération et le format du support.",
-            Ssd if self.order != [3, 1, 4, 0, 2] => {
-                "Sauvegarde avant toute intervention. Retouche une étape pour la déplacer."
+            Disk if self.drive != Drive::Installed => {
+                "Repère l’alerte SMART et les erreurs de lecture."
             }
-            Disk if self.selected != Some(2) => "Repère l’alerte SMART et les erreurs de lecture.",
             Backup if self.sandbox.is_empty() => "Restaure une copie dans TEST avant de comparer.",
             Backup if !self.sandbox.iter().copied().eq(1..=128) => {
                 "126 / 128 fichiers. Empreinte différente. Essaie la copie complète."
@@ -386,8 +387,59 @@ impl Activity {
     pub fn handle(&mut self, action: Action, stay: &mut Stay) -> Event {
         use Action::*;
         use Event::{Close, Escort, StayHere, Unlock};
-        if matches!(action, Back | PauseKey) {
+        let editing = self.editor.is_some() && !self.won;
+        if action == Back
+            || (action == PauseKey && !editing)
+            || matches!(action,Click(x,y) if QUIT.overlaps(Rect::new(x,y,1,1)))
+        {
             return Close;
+        }
+        if !self.won {
+            let result = if let Some(b) = &mut self.bench {
+                let controls = b.controls();
+                let len = controls.len();
+                match action {
+                    Previous | Next => {
+                        self.cursor =
+                            (self.cursor + if action == Previous { len - 1 } else { 1 }) % len;
+                        return StayHere;
+                    }
+                    Click(x, y) => {
+                        let Some(i) = controls
+                            .iter()
+                            .position(|g| g.hit().overlaps(Rect::new(x, y, 1, 1)))
+                        else {
+                            return StayHere;
+                        };
+                        self.cursor = i;
+                    }
+                    Confirm | Space => (),
+                    _ => return StayHere,
+                }
+                let outcome = b.apply(controls[self.cursor]).map(|_| b.booted);
+                self.cursor = self.cursor.min(b.controls().len() - 1);
+                Some(outcome)
+            } else if let Some(editor) = &mut self.editor {
+                // SDL sends both keydown and text input for Space, including the
+                // Space that opened the editor. Accept the keydown only.
+                match action {
+                    Text(' ') | PauseKey | Next | Previous => return StayHere,
+                    Space => Some(editor.handle(Text(' '))),
+                    _ => Some(editor.handle(action)),
+                }
+            } else {
+                None
+            };
+            if let Some(r) = result {
+                self.error = r.is_err();
+                self.message = r.err().unwrap_or("");
+                if r == Ok(true) {
+                    self.cursor = 0;
+                    self.won = true;
+                    stay.progress |= self.task.bit();
+                }
+                return StayHere;
+            }
         }
         if !matches!(action, Previous | Next | Click(..) | Space | Confirm) {
             return StayHere;
@@ -431,6 +483,20 @@ impl Activity {
         self.error = false;
         self.message = "";
         if i == len - 2 {
+            if self.task == Disk && self.drive != Drive::Installed {
+                if self.drive == Drive::Empty {
+                    self.error = true;
+                    self.message = "Installe le disque de rechange avant le test.";
+                } else if self.selected == Some(2) {
+                    self.drive = Drive::Empty;
+                    self.selected = None;
+                    self.cursor = 4;
+                } else {
+                    self.error = true;
+                    self.message = "Vérifie les erreurs de lecture et l’alerte SMART.";
+                }
+                return StayHere;
+            }
             match self.check() {
                 Ok(()) => {
                     self.won = true;
@@ -445,33 +511,40 @@ impl Activity {
             return StayHere;
         }
         match self.task {
-            Ram | Backup if i == len - 3 => {
-                self.inserted = self.selected.is_some();
-                if self.task == Backup {
-                    self.sandbox.clear();
-                    if let Some(copy) = self.selected {
-                        let count = if copy == 0 { 128 } else { 126 };
-                        self.sandbox.extend(1..=count);
-                    }
+            Backup if i == len - 3 => {
+                self.sandbox.clear();
+                if let Some(copy) = self.selected {
+                    let count = if copy == 0 { 128 } else { 126 };
+                    self.sandbox.extend(1..=count);
                 }
-                self.message = match (self.task, self.selected) {
-                    (_, None) => "Choisis d’abord un élément.",
-                    (Backup, Some(0)) => "TEST · 128 fichiers restaurés. Vérifie leur contenu.",
-                    (Backup, _) => "TEST · 126 fichiers restaurés. Vérifie leur contenu.",
-                    _ => "Module en place dans le simulateur. Teste le démarrage.",
+                self.message = match self.selected {
+                    None => "Choisis d’abord une copie.",
+                    Some(0) => "TEST · 128 fichiers restaurés. Vérifie leur contenu.",
+                    _ => "TEST · 126 fichiers restaurés. Vérifie leur contenu.",
                 };
             }
-            Ram | Backup | Disk => {
-                self.selected = Some(i);
-                self.inserted = false;
-                self.sandbox.clear();
-            }
-            Ssd => {
-                if let Some(p) = self.order.iter().position(|&v| v == i) {
-                    self.order.remove(p);
+            Disk if self.drive == Drive::Empty => {
+                if i == 4 {
+                    self.spare = true;
+                } else if self.spare && i == 2 {
+                    self.drive = Drive::Installed;
+                    self.selected = Some(2);
+                    self.spare = false;
                 } else {
-                    self.order.push(i)
+                    self.error = true;
+                    self.message = if i != 2 {
+                        "Baie occupée. Conserve les disques sains."
+                    } else {
+                        "Prends le disque de rechange."
+                    };
                 }
+            }
+            Disk if self.drive == Drive::Installed => {
+                self.message = "Lance le diagnostic de la baie 03.";
+            }
+            Backup | Disk => {
+                self.selected = Some(i);
+                self.sandbox.clear();
             }
             Port | Link | Wires => {
                 let n = match self.task {
