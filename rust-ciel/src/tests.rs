@@ -557,11 +557,71 @@ fn tap(app: &mut App, i: usize) {
     let r = a.buttons()[i].rect;
     app.action(Click(r.x + r.w / 2, r.y + r.h / 2));
 }
+// Coordinates in the logical SDL window, deliberately independent from the hit boxes.
+pub const RAM_STEPS: &[(i32, i32)] = &[
+    (55, 355),
+    (250, 220),
+    (225, 194),
+    (472, 194),
+    (350, 194),
+    (660, 155),
+    (225, 278),
+    (472, 278),
+    (350, 278),
+    (660, 155),
+    (660, 319),
+    (650, 295),
+    (350, 194), // reversed
+    (380, 445),
+    (350, 194),
+    (225, 194),
+    (640, 444), // missing right latch
+    (472, 194),
+    (650, 355),
+    (350, 278),
+    (225, 278),
+    (472, 278),
+    (640, 444),
+    (640, 444),
+    (55, 355),
+    (478, 358),
+];
+pub const HTML_STEPS: &[(i32, i32)] = &[
+    (505, 453),
+    (40, 250),
+    (702, 451), // mismatched close
+    (296, 160),
+    (505, 453),
+    (40, 250),
+    (702, 451),
+];
 fn solve(app: &mut App, t: Task) {
     let steps: &[usize] = match t {
-        Ram => &[1, 3, 4],
-        Ssd => &[3, 1, 4, 0, 2, 5],
-        Disk => &[2, 4],
+        Ram | Ssd | Heading | WebLink => {
+            let taps: &[(i32, i32)] = match t {
+                Ram => RAM_STEPS,
+                Ssd => &[
+                    (55, 355),
+                    (250, 220),
+                    (200, 356),
+                    (660, 155),
+                    (660, 319),
+                    (650, 295),
+                    (200, 356),
+                    (640, 444),
+                    (640, 444),
+                    (55, 355),
+                    (478, 358),
+                ],
+                Heading => HTML_STEPS,
+                _ => &[(100, 352), (702, 451)],
+            };
+            for &(x, y) in taps {
+                app.action(Click(x, y));
+            }
+            &[]
+        }
+        Disk => &[2, 4, 4, 2, 4],
         Backup => &[0, 2, 3],
         Port => &[0, 1, 5],
         Link => &[0, 2, 1, 3, 6],
@@ -601,8 +661,12 @@ fn all_six_simulations_retry_replay_and_two_profiles_on_disk() {
         (Ethernet, Link),
     ] {
         station(&mut app, z, t);
-        let run = app.activity.as_ref().unwrap().buttons().len() - 2;
-        tap(&mut app, run);
+        if matches!(t, Ram | Ssd) {
+            app.action(Click(250, 220));
+        } else {
+            let run = app.activity.as_ref().unwrap().buttons().len() - 2;
+            tap(&mut app, run);
+        }
         assert!(app.activity.as_ref().unwrap().error);
         assert_eq!(app.game.stay.progress & t.bit(), 0);
         solve(&mut app, t);
@@ -716,4 +780,80 @@ fn doorways_and_stations_connect_to_the_walkable_floor() {
     ] {
         check(z, pos, z.spots().iter().map(|s| s.at).collect());
     }
+}
+
+#[test]
+fn studio_and_tower_are_profile_local_across_restarts() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    for (zone, task) in [(Hardware, Ram), (Web, Heading)] {
+        station(&mut app, zone, task);
+        solve(&mut app, task);
+        app.action(Back);
+    }
+    press(&mut app, &[Back, Next, Confirm, Next, Confirm]);
+    type_name(&mut app, "Alice");
+    app.action(Confirm);
+    assert_eq!(app.game.stay.progress, 0);
+    station(&mut app, Web, WebLink);
+    solve(&mut app, WebLink);
+    app.action(Close);
+    let mut again = dir.launch();
+    assert_eq!(again.game.stay.progress, WebLink.bit());
+    press(&mut again, &[Next, Confirm, Next, Confirm]);
+    assert_eq!(again.profile().unwrap().name, "Zoé");
+    assert_eq!(again.game.stay.progress, Ram.bit() | Heading.bit());
+    assert_eq!(dir.launch().game.stay.progress, Ram.bit() | Heading.bit());
+}
+#[test]
+fn a_pre_studio_save_is_relocated_only_when_needed() {
+    let dir = Scratch::new();
+    let app = first_player(&dir);
+    let file = dir.profile(&app);
+    let record=format!("CIEL PROFILE 4\nid={:016x}\nname=Zoé\nx=3690\ny=875\nface=up\nroom=courtyard\nreserved=false\nclues=0\nrepaired=false\nprogress=31\n",app.profile().unwrap().id);
+    fs::write(&file, &record).unwrap();
+    let app = dir.launch();
+    assert_eq!(app.game.pos, V(3690., 1053.));
+    assert!(app.game.can_stand(app.game.pos));
+    assert_eq!(app.game.stay.progress, 31);
+    assert_eq!(fs::read_to_string(file).unwrap(), record);
+}
+
+#[test]
+fn disk_swap_never_ejects_a_healthy_drive() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    station(&mut app, Storage, Disk);
+    for i in [0, 4] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().error);
+    for i in [2, 4, 4, 1] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().error);
+    assert_eq!(dir.launch().game.stay.progress, 0);
+    for i in [2, 4] {
+        tap(&mut app, i);
+    }
+    assert_eq!(dir.launch().game.stay.progress, Disk.bit());
+}
+#[test]
+fn editor_keyboard_navigation_and_wrong_text_can_be_repaired() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    station(&mut app, Web, Heading);
+    app.action(Text(' ')); // SDL copy of the opening key
+    press(
+        &mut app,
+        &[Erase, Text('1'), Cursor(true), Next, Text('d'), Confirm],
+    );
+    assert!(app.activity.as_ref().unwrap().error);
+    app.action(Erase);
+    for _ in 0..13 {
+        app.action(Cursor(true));
+    }
+    press(&mut app, &[Erase, Text('1'), Confirm]);
+    assert!(app.activity.as_ref().unwrap().won);
+    assert_eq!(dir.launch().game.stay.progress, Heading.bit());
 }
