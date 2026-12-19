@@ -48,6 +48,7 @@ pub const MENU: &[Choice] = &[
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Action {
+    Cursor(bool),
     Previous,
     Next,
     Confirm,
@@ -326,6 +327,18 @@ impl App {
             return;
         }
         let action = match action {
+            Cursor(right)
+                if !self
+                    .activity
+                    .as_ref()
+                    .is_some_and(|a| a.editor.is_some() && !a.won) =>
+            {
+                if right {
+                    Next
+                } else {
+                    Previous
+                }
+            }
             Vertical(down) if self.panel != Panel::Settings => {
                 if down {
                     Next
