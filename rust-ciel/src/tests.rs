@@ -478,105 +478,242 @@ fn travel(app: &mut App, dir: V, frames: usize) {
     app.tick(V::default(), false, false);
 }
 
+use crate::activities::{Task, Task::*};
+use crate::rooms::{Interaction, Zone, Zone::*, ENTRANCES};
+
 #[test]
-fn ritz_round_trip_from_fountain_repair_replay_and_profile_switch() {
-    use crate::ritz::{Door, Stage, Zone};
+fn ritz_is_now_free_to_visit_from_the_fountain() {
     let dir = Scratch::new();
     let mut app = first_player(&dir);
-    let (up, left, down, right) = (V(0., -1.), V(-1., 0.), V(0., 1.), V(1., 0.));
+    let (up, left, down) = (V(0., -1.), V(-1., 0.), V(0., 1.));
     for (v, n) in [(left, 122), (up, 229), (left, 244), (up, 150)] {
         travel(&mut app, v, n);
     }
-    assert_eq!(app.game.nearby(), Some(Door::Enter), "{:?}", app.game.pos);
     app.action(Click(400, 90));
-    assert_eq!(app.game.stay.zone, Zone::Hall);
+    assert_eq!(app.game.stay.zone, Hall);
     travel(&mut app, up, 140);
-    assert_eq!(app.game.nearby(), Some(Door::Reception));
     app.action(Space);
-    travel(&mut app, left, 250);
-    assert_eq!(app.game.nearby(), Some(Door::Local));
+    assert!(!app.game.stay.reserved && app.activity.is_none());
+    travel(&mut app, down, 170);
     app.action(Space);
-    assert_eq!(app.game.stay.zone, Zone::Local);
-    travel(&mut app, up, 110);
-    assert_eq!(app.game.nearby(), Some(Door::Terminal));
-    press(&mut app, &[Space, Confirm, Click(400, 220)]);
-    assert_eq!(app.game.stay.clues, 3);
-    let pos = app.game.pos;
-    travel(&mut app, down, 120);
-    assert_eq!(app.game.pos, pos);
-    press(&mut app, &[Click(695, 37), Close]);
-    assert!(app.activity.is_none());
-    let mut app = dir.launch();
-    assert_eq!(app.game.pos, pos);
-    press(
-        &mut app,
-        &[
-            Confirm,
-            Space,
-            Click(80, 280),
-            Click(80, 338),
-            Click(80, 395),
-        ],
-    );
-    assert_eq!(app.activity.as_ref().unwrap().stage, Stage::Cause);
-    app.action(Confirm);
-    assert!(app.activity.as_ref().unwrap().error);
-    press(&mut app, &[Next, Confirm, Confirm]);
-    assert!(app.activity.as_ref().unwrap().error);
-    assert!(!app.game.stay.repaired);
-    press(&mut app, &[Next, Next, Confirm]);
-    assert_eq!(app.activity.as_ref().unwrap().stage, Stage::Success);
-    assert!(app.game.stay.repaired);
-    press(&mut app, &[Next, Confirm]);
-    assert_eq!(app.activity.as_ref().unwrap().seen, 0);
-    app.action(Back);
-    travel(&mut app, down, 120);
-    app.action(Space);
-    travel(&mut app, down, 180);
-    travel(&mut app, right, 173);
-    assert_eq!(app.game.nearby(), Some(Door::Leave));
-    app.action(Space);
-    assert_eq!(app.game.pos, V(900., 430.));
-    travel(&mut app, down, 60);
+    travel(&mut app, down, 50);
+    assert_eq!(app.game.stay.zone, Place);
     assert!(app.game.pos.1 > 600.);
-    press(&mut app, &[Back, Click(550, 403)]);
-    assert_eq!(app.page, Page::Menu);
-    press(&mut app, &[Next, Confirm, Next, Confirm]);
-    type_name(&mut app, "Alice");
-    assert_eq!(app.game.stay, Default::default());
-    app.action(Close);
-    let mut app = dir.launch();
-    press(&mut app, &[Next, Confirm, Next, Confirm]);
-    assert_eq!(app.profile().unwrap().name, "Zoé");
-    assert!(app.game.stay.repaired);
-    assert_eq!(app.game.stay.zone, Zone::Place);
 }
 
 #[test]
-fn ritz_threshold_is_solid_until_interaction_and_local_requires_reservation() {
-    use crate::ritz::{Door, Zone};
+fn legacy_hotel_guest_can_leave_with_reservation_intact() {
+    let dir = Scratch::new();
+    let app = first_player(&dir);
+    let file = dir.profile(&app);
+    let record=format!("CIEL PROFILE 3\nid={:016x}\nname=Zoé\nx=700\ny=390\nface=up\nroom=hotel_it\nreserved=true\nclues=15\nrepaired=true\n",app.profile().unwrap().id);
+    fs::write(&file, &record).unwrap();
+    let mut app = dir.launch();
+    assert_eq!(fs::read_to_string(&file).unwrap(), record);
+    press(&mut app, &[Confirm, Space]);
+    assert!(app.activity.is_none());
+    travel(&mut app, V(0., 1.), 110);
+    app.action(Space);
+    assert_eq!(app.game.stay.zone, Hall);
+    assert!(dir.launch().game.stay.repaired);
+    let bad = record.replace("clues=15", "clues=16");
+    fs::write(&file, &bad).unwrap();
+    assert_eq!(dir.launch().damaged, 1);
+    assert_eq!(fs::read_to_string(file).unwrap(), bad);
+}
+
+#[test]
+fn all_facades_stop_sprint_and_every_return_is_walkable() {
     let dir = Scratch::new();
     let mut app = first_player(&dir);
-    app.game.restore(V(830., 340.), Face::Up);
-    travel(&mut app, V(1., -1.), 20);
-    assert_eq!(app.game.pos.1, 340.);
+    for e in ENTRANCES {
+        let toward = if e.room == A { 1. } else { -1. };
+        assert!(app.game.can_stand(e.landing), "{:?}", e.room);
+        app.game.restore(e.landing, Face::Up);
+        travel(&mut app, V(0., toward), 40);
+        assert!(
+            app.game.nearby().is_some(),
+            "{:?} {:?}",
+            e.room,
+            app.game.pos
+        );
+        travel(&mut app, V(1., toward), 10);
+        assert_eq!(app.game.nearby().unwrap().label, "Entrer");
+        app.action(Click(400, 90));
+        assert_eq!(app.game.stay.zone, e.room);
+        travel(&mut app, V(0., 1.), 40);
+        assert_eq!(app.game.nearby().unwrap().label, "Sortir");
+        app.action(Space);
+        assert_eq!(app.game.pos, e.landing);
+        travel(&mut app, V(0., -toward), 10);
+        assert_eq!(app.game.stay.zone, Place);
+        assert!((app.game.pos - e.landing).length() > 10., "{:?}", e.room);
+        assert!(!app.save_failed);
+    }
+}
+
+fn tap(app: &mut App, i: usize) {
+    let a = app.activity.as_ref().unwrap();
+    let r = a.buttons()[i].rect;
+    app.action(Click(r.x + r.w / 2, r.y + r.h / 2));
+}
+fn solve(app: &mut App, t: Task) {
+    let steps: &[usize] = match t {
+        Ram => &[1, 3, 4],
+        Ssd => &[3, 1, 4, 0, 2, 5],
+        Disk => &[2, 4],
+        Backup => &[0, 2, 3],
+        Port => &[0, 1, 5],
+        Link => &[0, 2, 1, 3, 6],
+        Wires => &[0, 5, 1, 4, 2, 3, 6],
+        Ip4 => &[0, 0, 1, 2, 2, 2, 3],
+        Ip6 => &[0, 0, 0, 1, 2, 2, 3],
+        Routing => &[0, 0, 1, 1, 1, 2, 3],
+        _ => panic!(),
+    };
+    for &i in steps {
+        tap(app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().won, "{t:?}");
+    assert!(!app.save_failed);
+}
+fn station(app: &mut App, z: Zone, t: Task) {
+    let spot = z
+        .spots()
+        .iter()
+        .find(|p| p.interaction == Interaction::Start(t))
+        .unwrap();
+    app.game.go(z, spot.at, Face::Up);
     app.action(Space);
-    assert_eq!(app.game.stay.zone, Zone::Hall);
-    travel(&mut app, V(0., -1.), 140);
-    travel(&mut app, V(-1., 0.), 250);
-    app.action(Space);
-    assert_eq!(app.game.stay.zone, Zone::Hall);
-    assert_eq!(app.game.pos.0, 2260.);
-    assert_eq!(app.game.nearby(), None);
-    travel(&mut app, V(1., 0.), 200);
-    assert_eq!(app.game.nearby(), Some(Door::Reception));
+    assert_eq!(app.activity.as_ref().unwrap().task, t);
+}
+
+#[test]
+fn all_six_simulations_retry_replay_and_two_profiles_on_disk() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    for (z, t) in [
+        (Hardware, Ram),
+        (Hardware, Ssd),
+        (Storage, Disk),
+        (Storage, Backup),
+        (Ethernet, Port),
+        (Ethernet, Link),
+    ] {
+        station(&mut app, z, t);
+        let run = app.activity.as_ref().unwrap().buttons().len() - 2;
+        tap(&mut app, run);
+        assert!(app.activity.as_ref().unwrap().error);
+        assert_eq!(app.game.stay.progress & t.bit(), 0);
+        solve(&mut app, t);
+        tap(&mut app, 0);
+        assert!(!app.activity.as_ref().unwrap().won);
+        solve(&mut app, t);
+        app.action(Back);
+    }
+    assert_eq!(app.game.stay.progress, 63);
+    press(&mut app, &[Back, Next, Confirm, Next, Confirm]);
+    type_name(&mut app, "Alice");
+    app.action(Confirm);
+    assert_eq!(app.game.stay.progress, 0);
+    station(&mut app, Storage, Backup);
+    for i in [1, 2, 3] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().error);
+    solve(&mut app, Backup);
     app.action(Close);
-    let file = dir.profile(&app);
-    let invalid = fs::read_to_string(&file)
-        .unwrap()
-        .replace("clues=0", "clues=16");
-    fs::write(&file, &invalid).unwrap();
-    let app = dir.launch();
-    assert_eq!(app.damaged, 1);
-    assert_eq!(fs::read_to_string(file).unwrap(), invalid);
+    let mut again = dir.launch();
+    assert_eq!(again.game.stay.progress, Backup.bit());
+    assert_eq!(again.game.stay.zone, Storage);
+    press(&mut again, &[Next, Confirm, Next, Confirm]);
+    assert_eq!(again.profile().unwrap().name, "Zoé");
+    assert_eq!(again.game.stay.progress, 63);
+    assert_eq!(again.game.stay.zone, Ethernet);
+    assert_eq!(dir.launch().game.stay.progress, 63);
+}
+
+#[test]
+fn school_guide_rooms_three_network_stations_and_secure_door() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    station(&mut app, School, Guide);
+    tap(&mut app, 1);
+    assert_eq!(app.game.stay.zone, School);
+    press(&mut app, &[Space, Confirm]);
+    travel(&mut app, V::default(), 165);
+    assert_eq!(app.game.stay.zone, Passage);
+    for z in [Passage, Workshop, Cyber, Tne, Meeting, Fed, Lab, Corridor] {
+        for &p in z.spots() {
+            app.game.go(z, p.at, Face::Up);
+            assert_eq!(app.game.nearby(), Some(p));
+            app.action(Click(400, if p.at.1 < 235. { 397 } else { 90 }));
+            match p.interaction {
+                Interaction::Travel(dest, _, _) => assert_eq!(app.game.stay.zone, dest),
+                Interaction::Start(t) => {
+                    assert_eq!(app.activity.as_ref().unwrap().task, t);
+                    app.action(Back);
+                }
+            }
+        }
+    }
+    station(&mut app, Lab, Ip6);
+    assert!(app.activity.as_ref().unwrap().locked);
+    app.action(Back);
+    for t in [Ip4, Ip6, Routing] {
+        station(&mut app, Lab, t);
+        solve(&mut app, t);
+        app.action(Back);
+    }
+    station(&mut app, Corridor, Wires);
+    solve(&mut app, Wires);
+    tap(&mut app, 0);
+    assert_eq!(app.game.stay.zone, Passage);
+    assert_eq!(dir.launch().game.stay.progress, 0xfc0);
+}
+
+// Search on a grid finer than the narrowest wall, not just at teleport anchors.
+#[test]
+fn doorways_and_stations_connect_to_the_walkable_floor() {
+    use crate::world::Game;
+    use std::collections::{HashSet, VecDeque};
+    fn check(zone: Zone, start: V, targets: Vec<V>) {
+        let g = Game::in_zone(zone);
+        let mut q = VecDeque::from([(0, 0)]);
+        let mut visited = HashSet::new();
+        let mut remaining = targets;
+        while let Some((x, y)) = q.pop_front() {
+            if !visited.insert((x, y)) {
+                continue;
+            }
+            let p = start + V(x as f32 * 20., y as f32 * 20.);
+            if !g.can_stand(p) {
+                continue;
+            }
+            remaining.retain(|&t| (p - t).length() > 45.);
+            if remaining.is_empty() {
+                return;
+            }
+            q.extend([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]);
+        }
+        panic!("{zone:?} unreachable: {remaining:?}");
+    }
+    check(Place, START, ENTRANCES.iter().map(|e| e.outside).collect());
+    for e in ENTRANCES {
+        let mut targets = vec![e.exit];
+        targets.extend(e.room.spots().iter().map(|p| p.at));
+        check(e.room, e.spawn, targets);
+    }
+    for (z, pos) in [
+        (Passage, V(500., 350.)),
+        (Workshop, V(1300., 1600.)),
+        (Lab, V(1000., 1370.)),
+        (Tne, V(1200., 1400.)),
+        (Meeting, V(900., 1100.)),
+        (Cyber, V(1000., 1210.)),
+        (Fed, V(1200., 1500.)),
+        (Corridor, V(500., 1550.)),
+    ] {
+        check(z, pos, z.spots().iter().map(|s| s.at).collect());
+    }
 }
