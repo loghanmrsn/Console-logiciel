@@ -37,9 +37,21 @@ Utilise Espace ou le bouton Entrer. Approche un poste, valide, puis
 utilise les boutons ou les flèches et Entrée. Échap quitte une activité.
 
 De gauche à droite
-- Informatique : installe la RAM compatible et ordonne les étapes du SSD.
-- Serveurs : teste une baie et restaure une copie dans le simulateur.
+- Informatique : remplace les barrettes ou le SSD de la tour.
+- Serveurs : change le disque en panne ou restaure une copie dans le simulateur.
 - Réseau : corrige le port Ethernet et câble le PC et le serveur.
+
+Tour PC
+Débranche la fiche à gauche. Touche le panneau puis les loquets.
+Sélectionne la pièce, puis sa destination. Pose les anciennes pièces
+sur le tapis vert. Utilise Retourner pour aligner l’encoche orange.
+Appuie aux deux extrémités puis contrôle, referme et redémarre avec ON.
+
+Maison du web designer
+Sur le plan, cherche Studio web au nord-est, au-dessus du CTF.
+À gauche, Nora demande de corriger un titre. À droite, répare un lien.
+Touche le code pour placer le curseur. Utilise Effacer puis le clavier
+intégré. Tester actualise la page de démo sans accès à Internet.
 
 Chaque activité donne une explication après réussite. Rejouer conserve
 la validation. Le Ritz se visite librement. Le local informatique reste
@@ -52,10 +64,11 @@ L’atelier 1 mène au laboratoire City CIEL par la gauche. En salle cyber,
 va à droite pour la porte sécurisée. Retour à l’accueil par la gauche
 du couloir des ateliers ou par le bas de la salle cyber.
 
-Les sauvegardes AZERTY et Ritz sont acceptées. L’ancien programme ne
-lit pas le format v4 des nouvelles salles et missions. Pour essayer
-sans modifier tes parties habituelles, utilise à chaque lancement :
-XDG_DATA_HOME="$HOME/ciel-test-ville" ./console-ciel-arm64
+Les profils AZERTY, Ritz et Ville sont acceptés. Le studio utilise
+le format v5 que les versions précédentes ne lisent pas. Les missions
+terminées sont enregistrées par profil. Une tentative interrompue
+reprend au début. Pour un essai séparé, lance à chaque fois
+XDG_DATA_HOME="$HOME/ciel-test-ateliers" ./console-ciel-arm64
 
 Dépannage
 Vérifie que dpkg --print-architecture affiche arm64.
