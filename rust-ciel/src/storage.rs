@@ -1,5 +1,5 @@
 //! Versioned UTF-8 records in a Rust-only XDG directory. Names never form paths.
-use crate::ritz::{Stay, Zone};
+use crate::rooms::{Stay, Zone};
 use crate::world::{Face, Game, START, V};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, ErrorKind, Read, Write};
@@ -12,6 +12,7 @@ const REDUCED_MOTION: &str = "CIEL SETTINGS 1\nreduce_motion=true\n";
 const SESSION: &str = "session.ciel";
 const PROFILE: &str = "CIEL PROFILE 1";
 const HOTEL_PROFILE: &str = "CIEL PROFILE 3";
+const CITY_PROFILE: &str = "CIEL PROFILE 4";
 const MAX_BYTES: u64 = 1024;
 pub const MAX_NAME: usize = 16;
 
@@ -122,16 +123,17 @@ impl Profile {
                 reserved,
                 clues,
                 repaired,
+                progress,
             } = self.stay;
-            let room = match zone {
-                Zone::Place => "courtyard",
-                Zone::Hall => "building_02",
-                Zone::Local => "hotel_it",
-            };
-            (
-                HOTEL_PROFILE,
-                format!("room={room}\nreserved={reserved}\nclues={clues}\nrepaired={repaired}\n"),
-            )
+            let room = zone.map().id;
+            let mut fields =
+                format!("room={room}\nreserved={reserved}\nclues={clues}\nrepaired={repaired}\n");
+            if progress == 0 && matches!(zone, Zone::Place | Zone::Hall | Zone::Local) {
+                (HOTEL_PROFILE, fields)
+            } else {
+                fields.push_str(&format!("progress={progress}\n"));
+                (CITY_PROFILE, fields)
+            }
         };
         format!(
             "{version}\nid={:016x}\nname={}\nx={}\ny={}\nface={face}\n{extra}",
@@ -148,7 +150,7 @@ impl Profile {
                 .ok_or_else(invalid)
         };
         let version = field("")?;
-        if version != PROFILE && version != HOTEL_PROFILE {
+        if version != PROFILE && version != HOTEL_PROFILE && version != CITY_PROFILE {
             return Err(invalid());
         }
         let id = u64::from_str_radix(field("id=")?, 16).map_err(|_| invalid())?;
@@ -166,15 +168,15 @@ impl Profile {
             Stay::default()
         } else {
             Stay {
-                zone: match field("room=")? {
-                    "courtyard" => Zone::Place,
-                    "building_02" => Zone::Hall,
-                    "hotel_it" => Zone::Local,
-                    _ => return Err(invalid()),
-                },
+                zone: Zone::parse(field("room=")?).ok_or_else(invalid)?,
                 reserved: field("reserved=")?.parse().map_err(|_| invalid())?,
                 clues: field("clues=")?.parse().map_err(|_| invalid())?,
                 repaired: field("repaired=")?.parse().map_err(|_| invalid())?,
+                progress: if version == CITY_PROFILE {
+                    field("progress=")?.parse().map_err(|_| invalid())?
+                } else {
+                    0
+                },
             }
         };
         let p = Self {
