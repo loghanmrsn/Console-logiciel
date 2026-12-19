@@ -2,6 +2,7 @@
 use crate::app::{Action, App, Choice, Page, Panel};
 use crate::platform::{Rect, Screen, Texture};
 mod city;
+mod workshop;
 use crate::activities::{Activity, Task};
 use crate::rooms::Zone;
 use crate::storage::MAX_NAME;
@@ -24,6 +25,7 @@ const BG: [u8; 4] = [243, 245, 247, 255];
 pub struct Menu<'a> {
     screen: &'a Screen,
     atlas: Texture,
+    parts: Texture,
     widths: Vec<i32>,
 }
 
@@ -38,6 +40,7 @@ impl<'a> Menu<'a> {
         Ok(Self {
             screen,
             atlas,
+            parts: screen.texture(include_bytes!("../assets/ateliers/tour.png"), false)?,
             widths,
         })
     }
@@ -108,8 +111,14 @@ impl<'a> Menu<'a> {
         self.text(48, 111, SMALL, BLUE, "ACCUEIL    /    JEUX");
         self.text(48, 149, TITLE, INK, "Caramiel");
         self.text(48, 185, NORMAL, INK, "Explore la place des Tilleuls.");
-        self.text(48, 215, SMALL, MUTED, "Six missions dans les boutiques");
-        self.text(48, 237, SMALL, MUTED, "au sud du bâtiment A. Voir le plan.");
+        self.text(48, 215, SMALL, MUTED, "Boutiques au sud du bâtiment A");
+        self.text(
+            48,
+            237,
+            SMALL,
+            MUTED,
+            "Studio web au nord-est. Voir le plan.",
+        );
         self.panel(PRIMARY, PLAY);
         self.center(
             154,
