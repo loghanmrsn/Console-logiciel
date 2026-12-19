@@ -19,7 +19,7 @@ Retour annule la création. Le pseudo est limité à 16 caractères.
 Un clavier physique reste utilisable avec Entrée et Échap.
 
 Commandes du lanceur et du jeu
-- Jeux ouvre la place des Tilleuls avec Caramiel. Seul le Ritz est ouvert.
+- Jeux ouvre la place des Tilleuls avec Caramiel.
 - Marche avec les flèches ou ZQSD. Maintiens Maj pour sprinter.
 - Échap ou P ouvre la pause et enregistre ta position.
 - Dans la pause, sélectionne Accueil pour revenir au lanceur.
@@ -29,21 +29,33 @@ Les profils Rust restent séparés dans ~/.local/share/console-ciel-rust/
 ou sous $XDG_DATA_HOME si ce dossier est configuré. Les profils Godot
 sont indépendants. Les graphismes sont intégrés dans le programme.
 
-Le Ritz
-- Depuis la fontaine, va au nord-ouest, traverse la route au passage piéton.
-  Devant la porte du Ritz, touche Entrer ou appuie sur Espace.
-- Monte au comptoir, réserve la chambre 206, longe le comptoir vers la gauche.
-  Entre dans le local informatique et monte vers le poste de contrôle.
-- Espace ou le bouton bleu lance le diagnostic. Consulte les quatre indices,
-  choisis la panne et la réparation. Quitter ou Échap revient au local.
-  Après la réussite, Rejouer permet de refaire le diagnostic.
-- Sors en bas du local. Dans le hall, descends jusqu’au mur du bas,
-  puis va à droite, sous le tapis central. Utilise Sortir du Ritz.
+Ville et missions CIEL
+Depuis la fontaine, va à gauche jusqu’à l’avenue, remonte un peu puis
+longe la façade sud du bâtiment A. Le bouton Plan indique ta position.
+Les trois portes CIEL sont entre le bâtiment A et les commerces.
+Utilise Espace ou le bouton Entrer. Approche un poste, valide, puis
+utilise les boutons ou les flèches et Entrée. Échap quitte une activité.
 
-Les profils 67586e93 sont lus automatiquement. Après une visite, l’ancien
-programme ne lit pas le format du Ritz. Avant de tester, copie ton dossier
-de profils ou lance le jeu avec un dossier séparé pour faire un essai.
-XDG_DATA_HOME="$HOME/ciel-test-ritz" ./console-ciel-arm64
+De gauche à droite
+- Informatique : installe la RAM compatible et ordonne les étapes du SSD.
+- Serveurs : teste une baie et restaure une copie dans le simulateur.
+- Réseau : corrige le port Ethernet et câble le PC et le serveur.
+
+Chaque activité donne une explication après réussite. Rejouer conserve
+la validation. Le Ritz se visite librement. Le local informatique reste
+quittable pour les profils enregistrés dedans.
+
+Au nord de la fontaine, entre au lycée Louise Michel. Va vers le bureau,
+parle à la surveillante et demande-lui de rejoindre les ateliers.
+Dans le couloir, les ateliers 1, 2 et 5 sont en haut, 3 et 4 en bas.
+L’atelier 1 mène au laboratoire City CIEL par la gauche. En salle cyber,
+va à droite pour la porte sécurisée. Retour à l’accueil par la gauche
+du couloir des ateliers ou par le bas de la salle cyber.
+
+Les sauvegardes AZERTY et Ritz sont acceptées. L’ancien programme ne
+lit pas le format v4 des nouvelles salles et missions. Pour essayer
+sans modifier tes parties habituelles, utilise à chaque lancement :
+XDG_DATA_HOME="$HOME/ciel-test-ville" ./console-ciel-arm64
 
 Dépannage
 Vérifie que dpkg --print-architecture affiche arm64.
