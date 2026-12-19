@@ -9,7 +9,7 @@ const TEAL: [u8; 4] = [36, 79, 85, 255];
 const GOLD: [u8; 4] = [238, 190, 103, 255];
 
 impl Menu<'_> {
-    fn paragraph(&self, text: &str, mut y: i32, size: i32, color: Color) {
+    pub(super) fn paragraph(&self, text: &str, mut y: i32, size: i32, color: Color) {
         let mut line = String::new();
         for word in text.split_whitespace() {
             if self.width(size, &line) + self.width(size, word) > 708 {
@@ -95,7 +95,11 @@ impl Menu<'_> {
                 Interaction::Travel(..) => continue,
             };
             let width = self.width(SMALL, label) + 24;
-            let top = if zone == School { y - 134 } else { y - 66 };
+            let top = if matches!(zone, School | Web) {
+                y - 134
+            } else {
+                y - 66
+            };
             let V(px, py) = (g.pos - camera) * m.zoom;
             if Rect::new(x - width / 2, top, width, 33).overlaps(Rect::new(
                 378 + px as i32,
@@ -129,7 +133,11 @@ impl Menu<'_> {
                 if zone == Place {
                     self.footer(&format!(
                         "{}     ·     Espace ou bouton pour entrer",
-                        target.map().name
+                        if target == Web {
+                            "Maison du web designer"
+                        } else {
+                            target.map().name
+                        }
                     ));
                     return;
                 }
@@ -143,6 +151,7 @@ impl Menu<'_> {
             Cyber=>"Couloir à droite →     ·     Espace  Examiner     ·     Accueil ↓",
             Corridor=>"Porte sécurisée sur la droite →     ·     Salle cyber ↓",
             Lab=>"Tableau ↑     ·     IPv4 à gauche, IPv6 au centre, routage à droite     ·     Sortie ↓",
+            Web=>"Nora, web designer   ·   Titre à gauche   ·   Lien à droite   ·   Sortie ↓",
             Hardware|Storage|Ethernet=>{
                 self.footer(&format!("Approche un poste   ·   Espace   ·   {} / 6 missions CIEL   ·   Sortie ↓",(g.stay.progress&63).count_ones()));return;
             }
@@ -166,6 +175,7 @@ impl Menu<'_> {
         for e in ENTRANCES {
             let (x, y) = xy(e.outside);
             let name = match e.room {
+                Web => "Studio web",
                 Hardware => "Info",
                 Storage => "Serveurs",
                 Ethernet => "Réseau",
@@ -199,7 +209,12 @@ impl Menu<'_> {
             19,
             SMALL,
             [250, 214, 155],
-            app.game.stay.zone.map().name,
+            match d.task {
+                Ram => "Vendeur   /   Kit compatible fourni · 2 × 8 Go",
+                Ssd => "Vendeur   /   SSD 1 To fourni · Sauvegarde vérifiée",
+                Heading | WebLink => "Nora   /   Web designer",
+                _ => app.game.stay.zone.map().name,
+            },
         );
         self.text(
             30,
@@ -210,9 +225,32 @@ impl Menu<'_> {
         );
         self.panel(BUTTON, QUIT);
         self.center(711, 35, NORMAL, INK, "Quitter");
-        if d.won || matches!(d.task, Guide | Info(_)) || d.locked {
+        if let Some(b) = &d.bench {
+            self.tower(d, b);
+            if !d.won {
+                return;
+            }
+        } else if let Some(e) = &d.editor {
+            self.web(d, e);
+            if !d.won {
+                return;
+            }
+        } else if d.won || matches!(d.task, Guide | Info(_)) || d.locked {
             self.panel(CARD, Rect::new(20, 93, 760, 270));
             self.paragraph(d.description(), 137, NORMAL, INK);
+            if d.won {
+                let result = match d.task {
+                    Port | Link => "VLAN 10    /    PC connecté au serveur",
+                    Disk => "Baie 03    /    ST-512    ·    SMART OK    ·    0 erreur",
+                    Backup => "TEST    /    128 fichiers sur 128    ·    Copie lisible",
+                    Ip4 | Ip6 | Routing => "City CIEL    /    Connexion établie",
+                    Wires => "Accès autorisé    /    Porte ouverte",
+                    _ => "",
+                };
+                s.fill(Rect::new(42, 275, 715, 62), TEAL);
+                s.fill(Rect::new(62, 299, 14, 14), [102, 239, 181, 255]);
+                self.text(99, 306, NORMAL, [255; 3], result);
+            }
         } else {
             self.center(400, 93, SMALL, INK, d.description());
         }
@@ -228,7 +266,18 @@ impl Menu<'_> {
             };
             if d.task != Wires {
                 s.fill(Rect::new(21, 253, 758, 113), TEAL);
-                self.text(40, 275, SMALL, [255; 3], "SWITCH ETHERNET");
+                self.text(599, 275, SMALL, [255; 3], "ETHERNET");
+                for socket in 0..4 {
+                    let lit = d.cables.contains(&Some(socket));
+                    let color = if !lit {
+                        [135, 155, 161, 255]
+                    } else if socket == 2 {
+                        GOLD
+                    } else {
+                        [91, 239, 153, 255]
+                    };
+                    s.fill(Rect::new(181 + 188 * socket as i32, 270, 14, 12), color);
+                }
             }
             for (i, cable) in d.cables.iter().enumerate() {
                 if let Some(socket) = cable {
@@ -282,14 +331,6 @@ impl Menu<'_> {
                 if b.active { [255; 3] } else { INK },
                 &b.text,
             );
-            if d.task == Ram && !d.won && i < 3 {
-                s.fill(Rect::new(r.x + 24, r.y - 17, r.w - 48, 20), TEAL);
-                for k in 0..15 {
-                    if k != 5 + i as i32 {
-                        s.fill(Rect::new(r.x + 31 + 12 * k, r.y - 8, 8, 9), GOLD);
-                    }
-                }
-            }
         }
         if d.message.is_empty() {
             self.footer(
