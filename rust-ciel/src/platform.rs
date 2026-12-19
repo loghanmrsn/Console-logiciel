@@ -387,14 +387,7 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
     let mut app = crate::app::App::new(crate::storage::Store(dir.0.join("saves")), true);
     let send = |mut e: Event| assert_eq!(unsafe { SDL_PushEvent(&mut e) }, 1);
     // Jeux, Maj, Z, o, é and Valider. A held press also sends motion and up.
-    for (x, y) in [
-        (240, 405),
-        (80, 440),
-        (130, 230),
-        (670, 230),
-        (232, 386),
-        (690, 445),
-    ] {
+    let tap = |app: &mut crate::app::App, x: i32, y: i32| {
         for kind in [0x700, 0x702, 0x701] {
             let mut e = Event { storage: [0; 7] };
             e.finger = Finger {
@@ -422,7 +415,23 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
         };
         send(copy);
         screen.input(|action| app.action(action));
+    };
+    for (x, y) in [
+        (240, 405),
+        (80, 440),
+        (130, 230),
+        (670, 230),
+        (232, 386),
+        (690, 445),
+    ] {
+        tap(&mut app, x, y);
     }
     assert_eq!(app.page, crate::app::Page::Play);
     assert_eq!(app.profile().unwrap().name, "Zoé");
+    app.game.restore(V(560., 1310.), crate::world::Face::Up);
+    tap(&mut app, 400, 90);
+    assert_eq!(app.game.stay.zone, crate::rooms::Zone::Hardware);
+    tap(&mut app, 400, 90);
+    assert_eq!(app.game.stay.zone, crate::rooms::Zone::Place);
+    assert_eq!(app.game.pos, V(560., 1356.));
 }
