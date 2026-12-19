@@ -1,7 +1,9 @@
 //! Launcher and game input. Only the active page receives input. Disk I/O is restricted
 //! to startup and explicit menu actions, never to the simulation loop.
-use crate::ritz::Diagnostic;
+use crate::activities::{Activity, Event};
+use crate::rooms::Zone;
 use crate::storage::{check_new_name, name_char, Profile, Store, MAX_NAME};
+use crate::world::Face;
 use crate::world::{Game, V};
 
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -64,7 +66,8 @@ pub enum Action {
 
 pub struct App {
     pub game: Game,
-    pub activity: Option<Diagnostic>,
+    pub activity: Option<Activity>,
+    pub escort: u8,
     pub fullscreen: bool,
     pub change_display: bool,
     pub display_row: bool,
@@ -123,6 +126,7 @@ impl App {
         Self {
             game,
             activity: None,
+            escort: 0,
             fullscreen: store
                 .fullscreen()
                 .unwrap_or_else(|_| {
@@ -152,7 +156,9 @@ impl App {
     }
 
     pub fn tick(&mut self, movement: V, sprint: bool, water_visible: bool) {
-        if self.page == Page::Play && self.activity.is_none() {
+        if self.escort > 0 {
+            self.escort -= 1;
+        } else if self.page == Page::Play && self.activity.is_none() {
             self.game.tick(movement, sprint, water_visible);
         }
     }
@@ -177,6 +183,7 @@ impl App {
                 self.game.stop();
                 self.page = Page::Pause;
                 self.menu = 0;
+                self.escort = 0;
                 self.save_failed = true;
                 false
             }
@@ -351,10 +358,29 @@ impl App {
             }
             return;
         }
+        if self.escort > 0 {
+            if matches!(action, Space | Confirm | Back | Click(..)) {
+                self.escort = 0;
+            }
+            return;
+        }
         if let Some(task) = &mut self.activity {
             let before = self.game.stay;
-            if task.handle(action, &mut self.game.stay) {
-                self.activity = None;
+            match task.handle(action, &mut self.game.stay) {
+                Event::StayHere => (),
+                Event::Close => self.activity = None,
+                Event::Escort | Event::Unlock => {
+                    let escort = task.task == crate::activities::Task::Guide;
+                    self.activity = None;
+                    self.game.go(
+                        Zone::Passage,
+                        V(if escort { 500. } else { 250. }, 350.),
+                        Face::Right,
+                    );
+                    if escort && !self.game.reduce_motion {
+                        self.escort = 156;
+                    }
+                }
             }
             if before != self.game.stay {
                 self.save();
