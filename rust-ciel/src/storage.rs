@@ -13,6 +13,7 @@ const SESSION: &str = "session.ciel";
 const PROFILE: &str = "CIEL PROFILE 1";
 const HOTEL_PROFILE: &str = "CIEL PROFILE 3";
 const CITY_PROFILE: &str = "CIEL PROFILE 4";
+const STUDIO_PROFILE: &str = "CIEL PROFILE 5";
 const MAX_BYTES: u64 = 1024;
 pub const MAX_NAME: usize = 16;
 
@@ -132,7 +133,14 @@ impl Profile {
                 (HOTEL_PROFILE, fields)
             } else {
                 fields.push_str(&format!("progress={progress}\n"));
-                (CITY_PROFILE, fields)
+                (
+                    if zone == Zone::Web || progress >= 4096 {
+                        STUDIO_PROFILE
+                    } else {
+                        CITY_PROFILE
+                    },
+                    fields,
+                )
             }
         };
         format!(
@@ -150,7 +158,11 @@ impl Profile {
                 .ok_or_else(invalid)
         };
         let version = field("")?;
-        if version != PROFILE && version != HOTEL_PROFILE && version != CITY_PROFILE {
+        if version != PROFILE
+            && version != HOTEL_PROFILE
+            && version != CITY_PROFILE
+            && version != STUDIO_PROFILE
+        {
             return Err(invalid());
         }
         let id = u64::from_str_radix(field("id=")?, 16).map_err(|_| invalid())?;
@@ -172,7 +184,7 @@ impl Profile {
                 reserved: field("reserved=")?.parse().map_err(|_| invalid())?,
                 clues: field("clues=")?.parse().map_err(|_| invalid())?,
                 repaired: field("repaired=")?.parse().map_err(|_| invalid())?,
-                progress: if version == CITY_PROFILE {
+                progress: if version == CITY_PROFILE || version == STUDIO_PROFILE {
                     field("progress=")?.parse().map_err(|_| invalid())?
                 } else {
                     0
@@ -195,7 +207,11 @@ impl Profile {
             room = Game::in_zone(stay.zone);
             &room
         };
-        if !stay.valid() || !valid_name(&p.name) || !map.can_stand(p.pos) || p.encode() != text {
+        if !stay.valid()
+            || !valid_name(&p.name)
+            || !map.valid_saved_position(p.pos, version != STUDIO_PROFILE)
+            || p.encode() != text
+        {
             return Err(invalid());
         }
         Ok(p)
