@@ -1,5 +1,7 @@
 mod activities;
 mod app;
+mod bench;
+mod editor;
 mod menu;
 mod platform;
 mod rooms;
@@ -19,6 +21,7 @@ struct Art {
     room: Option<(Zone, Texture)>,
     walk: Texture,
     town: Texture,
+    facade: Texture,
     ui: Texture,
     rect: HashMap<&'static str, Rect>,
 }
@@ -37,6 +40,7 @@ impl Art {
         Ok(Self {
             room: None,
             ground: s.texture(Zone::Place.map().art, true)?,
+            facade: s.texture(include_bytes!("../assets/ateliers/facade.png"), true)?,
             walk: s.texture(include_bytes!("../assets/walk.png"), false)?,
             town: s.texture(include_bytes!("../assets/town.png"), false)?,
             ui: s.texture(include_bytes!("../assets/ui.png"), false)?,
@@ -133,6 +137,23 @@ impl Art {
             s.clip(None);
             return Ok(false);
         }
+        // The vendor stands at the shop counter. The desk already blocks movement.
+        if zone == Zone::Hardware {
+            let (x, y) = screen_pos(V(214., 447.));
+            s.draw(
+                &self.walk,
+                Rect::new(0, 0, 49, 49),
+                Rect::new(x - 24, y - 47, 49, 49),
+            );
+        }
+        if zone == Zone::Web {
+            let (x, y) = screen_pos(V(400., 472.));
+            s.draw(
+                &self.walk,
+                Rect::new(0, 0, 49, 49),
+                Rect::new(x - 24, y - 47, 49, 49),
+            );
+        }
         let draw_player = || {
             let (x, y) = screen_pos(g.pos);
             let src = Rect::new(g.frame() * 49, g.face as i32 * 49, 49, 49);
@@ -147,6 +168,15 @@ impl Art {
             if !player_drawn && g.pos.1 < obj.sort_y() {
                 draw_player();
                 player_drawn = true;
+            }
+            if obj.image == "studio" {
+                let (x, y) = screen_pos(V(obj.center.0, obj.depth));
+                s.draw(
+                    &self.facade,
+                    self.facade.1,
+                    Rect::new(x + obj.offset.0, y + obj.offset.1, 272, 212),
+                );
+                continue;
             }
             let mut src = self.rect[obj.image];
             let (x, y) = screen_pos(V(obj.center.0, obj.depth));
