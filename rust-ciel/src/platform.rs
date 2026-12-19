@@ -168,6 +168,36 @@ fn check(status: i32) -> Result<(), String> {
         Ok(())
     }
 }
+// This owned buffer contains no SDL handles and can be prepared off-thread.
+pub struct Pixels {
+    w: i32,
+    h: i32,
+    buf: Vec<u8>,
+}
+impl Pixels {
+    pub fn decode(data: &[u8]) -> Result<Self, String> {
+        unsafe {
+            let mut png: Png = std::mem::zeroed();
+            png.version = 1;
+            if png_image_begin_read_from_memory(&mut png, data.as_ptr(), data.len()) == 0 {
+                return Err("En-tête PNG illisible".into());
+            }
+            png.format = 3; // PNG_FORMAT_RGBA, straight alpha
+            let (w, h) = (png.width as i32, png.height as i32);
+            if !(1..=2048).contains(&w) || !(1..=2048).contains(&h) {
+                return Err("Taille de texture invalide".into());
+            }
+            let mut buf = vec![0u8; (w * h * 4) as usize];
+            if png_image_finish_read(&mut png, null(), buf.as_mut_ptr(), 0, null_mut()) == 0 {
+                return Err(CStr::from_ptr(png.message.as_ptr())
+                    .to_string_lossy()
+                    .into_owned());
+            }
+            Ok(Self { w, h, buf })
+        }
+    }
+}
+
 pub struct Screen {
     window: Handle,
     renderer: Handle,
@@ -236,23 +266,11 @@ impl Screen {
         unsafe { SDL_DestroyTexture(texture.0) }
     }
     pub fn texture(&self, data: &[u8], smooth: bool) -> Result<Texture, String> {
+        self.upload(Pixels::decode(data)?, smooth)
+    }
+    pub fn upload(&self, pixels: Pixels, smooth: bool) -> Result<Texture, String> {
+        let Pixels { w, h, buf } = pixels;
         unsafe {
-            let mut png: Png = std::mem::zeroed();
-            png.version = 1;
-            if png_image_begin_read_from_memory(&mut png, data.as_ptr(), data.len()) == 0 {
-                return Err("En-tête PNG illisible".into());
-            }
-            png.format = 3; // PNG_FORMAT_RGBA, straight alpha
-            let (w, h) = (png.width as i32, png.height as i32);
-            if !(1..=2048).contains(&w) || !(1..=2048).contains(&h) {
-                return Err("Taille de texture invalide".into());
-            }
-            let mut buf = vec![0u8; (w * h * 4) as usize];
-            if png_image_finish_read(&mut png, null(), buf.as_mut_ptr(), 0, null_mut()) == 0 {
-                return Err(CStr::from_ptr(png.message.as_ptr())
-                    .to_string_lossy()
-                    .into_owned());
-            }
             let t = SDL_CreateTexture(self.renderer, 0x16762004, 0, w, h); // ABGR8888 on little endian
             if t.is_null() {
                 return Err(error());
@@ -300,17 +318,23 @@ impl Screen {
             let mut pressed = [false; 512]; // SDL_NUM_SCANCODES
             let mut changed = false;
             while SDL_PollEvent(&mut e) != 0 {
-                changed = true;
+                // No hover effects. Window changes, redraw requests and actions
+                // invalidate the frame, motion and synthetic duplicates do not.
+                let mut dispatch = |action| {
+                    changed = true;
+                    send(action);
+                };
                 match e.kind {
-                    0x100 => send(Action::Close),
+                    0x200 | 0x2000 | 0x2001 => changed = true,
+                    0x100 => dispatch(Action::Close),
                     // Handle downs only. Ignore SDL's synthetic counterparts
                     // (SDL_TOUCH_MOUSEID and SDL_MOUSE_TOUCHID) in either order.
                     0x401 if e.mouse.button == 1 && e.mouse.which != u32::MAX => {
-                        send(Action::Click(e.mouse.x, e.mouse.y));
+                        dispatch(Action::Click(e.mouse.x, e.mouse.y));
                     }
                     0x700 if e.finger.touch_id != -1 => {
                         let f = e.finger;
-                        send(Action::Click(
+                        dispatch(Action::Click(
                             (f.x * 800.).floor() as i32,
                             (f.y * 480.).floor() as i32,
                         ));
@@ -321,7 +345,7 @@ impl Screen {
                         let len = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
                         if let Ok(text) = std::str::from_utf8(&bytes[..len]) {
                             for c in text.chars() {
-                                send(Action::Text(c));
+                                dispatch(Action::Text(c));
                             }
                         }
                     }
@@ -334,19 +358,20 @@ impl Screen {
                             *slot = true;
                         }
                         match key.key {
-                            13 | 1073741912 => send(Action::Confirm),
-                            32 => send(Action::Space),
-                            8 => send(Action::Erase),
-                            1073741891 => send(Action::Discard), // F10, only after a failed save
-                            1073741892 => send(Action::Fullscreen),
-                            1073741905 => send(Action::Vertical(true)),
-                            1073741906 => send(Action::Vertical(false)),
-                            27 => send(Action::Back),
-                            112 => send(Action::PauseKey),
-                            1073741904 => send(Action::Cursor(false)),
-                            113 | 122 => send(Action::Previous),
-                            1073741903 => send(Action::Cursor(true)),
-                            9 | 100 | 115 => send(Action::Next),
+                            13 | 1073741912 => dispatch(Action::Confirm),
+                            32 => dispatch(Action::Space),
+                            8 => dispatch(Action::Erase),
+                            1073741882 => dispatch(Action::Help), // F1
+                            1073741891 => dispatch(Action::Discard), // F10, only after a failed save
+                            1073741892 => dispatch(Action::Fullscreen),
+                            1073741905 => dispatch(Action::Vertical(true)),
+                            1073741906 => dispatch(Action::Vertical(false)),
+                            27 => dispatch(Action::Back),
+                            112 => dispatch(Action::PauseKey),
+                            1073741904 => dispatch(Action::Cursor(false)),
+                            113 | 122 => dispatch(Action::Previous),
+                            1073741903 => dispatch(Action::Cursor(true)),
+                            9 | 100 | 115 => dispatch(Action::Next),
                             _ => (),
                         }
                     }
@@ -402,6 +427,17 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
     let dir = crate::tests::Scratch::new();
     let mut app = crate::app::App::new(crate::storage::Store(dir.0.join("saves")), true);
     let send = |mut e: Event| assert_eq!(unsafe { SDL_PushEvent(&mut e) }, 1);
+    // Mouse movement, button up and the mouse copy of touch are inert.
+    for kind in [0x400, 0x402, 0x702, 0x701] {
+        let mut e = Event { storage: [0; 7] };
+        e.kind = kind;
+        send(e);
+    }
+    assert!(!screen.input(|_| panic!("unexpected action")).2);
+    let mut expose = Event { storage: [0; 7] };
+    expose.kind = 0x200;
+    send(expose);
+    assert!(screen.input(|_| panic!("unexpected action")).2);
     // Jeux, Maj, Z, o, é and Valider. A held press also sends motion and up.
     let tap = |app: &mut crate::app::App, x: i32, y: i32| {
         for kind in [0x700, 0x702, 0x701] {
