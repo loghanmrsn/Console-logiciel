@@ -38,6 +38,7 @@ Local,"ritz/","hotel_it","Ritz · local",1400.,900.,0.8;
 School,"rooms/","school_reception","Louise Michel",1600.,1100.,0.8;
 A,"rooms/","room_01","Bâtiment A",1000.,520.,0.82;
 Ctf,"rooms/","ctf_lobby","Sudo Hack",1800.,1300.,0.72;
+Web,"ateliers/","studio","Studio web",1400.,920.,0.64;
 Hardware,"rooms/","hardware","Informatique",1400.,920.,0.64;
 Storage,"rooms/","storage","Serveurs",1400.,920.,0.64;
 Ethernet,"rooms/","ethernet","Réseau",1400.,920.,0.64;
@@ -73,7 +74,7 @@ pub struct Stay {
     pub reserved: bool,
     pub clues: u8,
     pub repaired: bool,
-    // Bits 0..5: shops, 6..8: City CIEL, 9..11: secure door.
+    // Bits 0..5: shops, 6..8: City CIEL, 9..11: secure door, 12..13: studio.
     pub progress: u16,
 }
 impl Stay {
@@ -81,7 +82,7 @@ impl Stay {
         self.clues <= 15
             && (!self.repaired || self.clues == 15)
             && (self.reserved || (self.zone != Zone::Local && self.clues == 0))
-            && self.progress < 4096
+            && self.progress < 16384
     }
 }
 use Zone::*;
@@ -130,6 +131,7 @@ pub const ENTRANCES: &[Entrance] = &[
         spawn: V(900., 1100.),
         exit: V(900., 1150.),
     },
+    shop(Web, 3690., 947.),
     shop(Hardware, 560., 1250.),
     shop(Storage, 1020., 1250.),
     shop(Ethernet, 1480., 1250.),
@@ -178,6 +180,14 @@ impl Zone {
     // doorways using school_passage_* checkpoints from school_layout.gd.
     pub fn spots(self) -> &'static [Spot] {
         match self {
+            Web => {
+                const {
+                    &[
+                        point(400., 555., "Nora · Titre HTML", Heading),
+                        point(1000., 540., "Réparer le lien", WebLink),
+                    ]
+                }
+            }
             Hardware => {
                 const {
                     &[
