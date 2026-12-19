@@ -9,14 +9,19 @@ mod storage;
 mod world;
 use app::{App, Page, Panel};
 use menu::Menu;
-use platform::{Rect, Screen, Texture};
+use platform::{Pixels, Rect, Screen, Texture};
 use rooms::Zone;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 use storage::Store;
 use world::{Face, STEP, V};
 
+struct Incoming {
+    zone: Zone,
+    decode: std::thread::JoinHandle<Result<Pixels, String>>,
+}
 struct Art {
+    incoming: Option<Incoming>,
     ground: Texture,
     room: Option<(Zone, Texture)>,
     walk: Texture,
@@ -24,6 +29,34 @@ struct Art {
     facade: Texture,
     ui: Texture,
     rect: HashMap<&'static str, Rect>,
+}
+
+// The courtyard is baked at one pixel per three world units. At zoom 0.68,
+// 25 source pixels always project to 51 logical pixels. Snap the crop, not
+// the camera, to that grid so filtering stays stable while the viewport moves.
+fn courtyard_crop(source: Rect, x: i32, y: i32, view: Rect) -> (Rect, Rect) {
+    let axis = |origin: i32, left: i32, width: i32, limit: i32| {
+        // Keep a margin for bilinear filtering on both edges.
+        let start = ((left - origin - 2).div_euclid(51) * 25).max(0);
+        let end = (((left + width - origin + 2 + 50) / 51) * 25).min(limit);
+        let offset = start / 25 * 51;
+        (
+            start,
+            end - start,
+            origin + offset,
+            (end * 51 + 12) / 25 - offset,
+        )
+    };
+    let (u, w, dx, dw) = axis(x, view.x, view.w, source.w);
+    let (v, h, dy, dh) = axis(y, view.y, view.h, source.h);
+    (Rect::new(u, v, w, h), Rect::new(dx, dy, dw, dh))
+}
+
+// Reuse the last small interior only while outside. Never keep two room
+// textures or retain a large hall at the launcher.
+fn keep_room(current: Zone, area: Rect, next: Zone, page: Page) -> bool {
+    page != Page::Menu
+        && (current == next || (next == Zone::Place && area.w * area.h <= 1400 * 920))
 }
 
 impl Art {
@@ -39,6 +72,7 @@ impl Art {
             .collect();
         Ok(Self {
             room: None,
+            incoming: None,
             ground: s.texture(Zone::Place.map().art, true)?,
             facade: s.texture(include_bytes!("../assets/ateliers/facade.png"), true)?,
             walk: s.texture(include_bytes!("../assets/walk.png"), false)?,
@@ -51,18 +85,41 @@ impl Art {
     fn preview(&self, s: &Screen) {
         s.draw(
             &self.ground,
-            Rect::new(704, 438, 332, 184),
-            Rect::new(420, 109, 332, 184),
+            Rect::new(704, 457, 332, 146),
+            Rect::new(419, 88, 332, 146),
         );
         let mut water = self.rect["water"];
         water.w /= 6;
         water.h /= 4;
-        s.draw(&self.town, water, Rect::new(548, 160, 79, 84));
+        s.draw(&self.town, water, Rect::new(547, 114, 79, 84));
         s.draw(
             &self.walk,
             Rect::new(0, 0, 49, 49),
-            Rect::new(565, 235, 49, 49),
+            Rect::new(625, 165, 64, 64),
         );
+    }
+
+    // Start only at an actionable door. Replacing a retained room frees its
+    // texture first. The worker never touches the renderer or the profile.
+    fn approach(&mut self, s: &Screen, zone: Zone) {
+        if self.room.as_ref().is_some_and(|(z, _)| *z == zone)
+            || self
+                .incoming
+                .as_ref()
+                .is_some_and(|pending| pending.zone == zone || !pending.decode.is_finished())
+        {
+            return;
+        }
+        self.incoming = None;
+        if let Some((_, old)) = self.room.take() {
+            s.release(old);
+        }
+        if let Ok(decode) = std::thread::Builder::new()
+            .name("ciel-png".into())
+            .spawn(move || Pixels::decode(zone.map().art))
+        {
+            self.incoming = Some(Incoming { zone, decode });
+        }
     }
 
     fn render(&mut self, s: &Screen, app: &App, menu: &Menu) -> Result<bool, String> {
@@ -71,9 +128,12 @@ impl Art {
         if self
             .room
             .as_ref()
-            .is_some_and(|(z, _)| *z != zone || app.page == Page::Menu)
+            .is_some_and(|(z, t)| !keep_room(*z, t.1, zone, app.page))
         {
             s.release(self.room.take().unwrap().1);
+        }
+        if app.page == Page::Menu {
+            self.incoming = None;
         }
         if app.page == Page::Menu
             || app.panel != Panel::None
@@ -84,10 +144,31 @@ impl Art {
         }
         let g = &app.game;
         let (extent, zoom) = g.view();
-        if self.room.is_none() && zone != Zone::Place {
-            self.room = Some((zone, s.texture(zone.map().art, true)?));
+        if zone == Zone::Place && app.page == Page::Play {
+            if let Some(rooms::Interaction::Travel(target, _, _)) =
+                g.nearby().map(|spot| spot.interaction)
+            {
+                if matches!(
+                    target,
+                    Zone::Hardware | Zone::Storage | Zone::Ethernet | Zone::Web
+                ) {
+                    self.approach(s, target);
+                }
+            }
         }
-        let ground = self.room.as_ref().map_or(&self.ground, |(_, t)| t);
+        if self.room.is_none() && zone != Zone::Place {
+            let ready = self
+                .incoming
+                .take()
+                .filter(|pending| pending.zone == zone)
+                .and_then(|pending| pending.decode.join().ok());
+            let texture = match ready {
+                Some(result) => s.upload(result?, true)?,
+                None => s.texture(zone.map().art, true)?,
+            };
+            self.room = Some((zone, texture));
+        }
+
         let playing = app.page == Page::Play;
         let view = Rect::new(14, 54, 772, if playing { 390 } else { 308 });
         let camera = g.camera(view.w, view.h);
@@ -100,18 +181,18 @@ impl Art {
         };
         s.clip(Some(&view));
         let (x, y) = screen_pos(V(0., 0.));
-        s.draw(
-            ground,
-            ground.1,
-            Rect::new(
-                x,
-                y,
-                (extent.0 * zoom).round() as i32,
-                (extent.1 * zoom).round() as i32,
-            ),
+        let dest = Rect::new(
+            x,
+            y,
+            (extent.0 * zoom).round() as i32,
+            (extent.1 * zoom).round() as i32,
         );
         if zone == Zone::Place {
+            let (src, dst) = courtyard_crop(self.ground.1, x, y, view);
+            s.draw(&self.ground, src, dst);
             menu.shops(&screen_pos);
+        } else if let Some((_, room)) = &self.room {
+            s.draw(room, room.1, dest);
         }
         if app.escort > 0 {
             let frame = 156 - app.escort as i32;
@@ -204,10 +285,20 @@ impl Art {
         let mut src = self.rect[if playing { "game" } else { "menu" }];
         if zone != Zone::Place {
             src.h = 54;
+        } else if playing {
+            // The centre is transparent. The live HUD replaces the baked footer.
+            src.h = 122;
         }
         s.draw(&self.ui, src, src.moved(0, 0));
         Ok(visible)
     }
+}
+
+// Compare just the visible, animated layers. Advancing a timer alone does
+// not change a pixel. Inputs and OS requests are handled separately.
+fn layers(app: &App) -> (V, Face, i32, i32, u8) {
+    let g = &app.game;
+    (g.pos, g.face, g.frame(), (g.water * 12.) as i32, app.escort)
 }
 
 fn main() -> Result<(), String> {
@@ -227,6 +318,7 @@ fn main() -> Result<(), String> {
     let mut debt = 0.;
     let mut water_visible = true;
     let budget = Duration::from_secs_f64(1. / 30.);
+    let mut deadline = last;
     loop {
         let start = Instant::now();
         let (dir, fast, changed) = s.input(|event| app.action(event));
@@ -236,18 +328,12 @@ fn main() -> Result<(), String> {
         }
         debt += (start - last).as_secs_f32().min(0.1);
         last = start;
-        let last_frame = app.game.frame();
-        let escort = app.escort;
+        let before = layers(&app);
         while debt >= STEP {
             app.tick(dir, fast, water_visible);
             debt -= STEP;
         }
-        // An idle scene in reduced-motion mode has no animated layers.
-        // Key releases and window exposure still force a redraw.
-        let animate = app.page == Page::Play
-            && app.activity.is_none()
-            && (!app.game.reduce_motion || dir != V::default());
-        if first || changed || animate || escort != app.escort || app.game.frame() != last_frame {
+        if first || changed || before != layers(&app) {
             water_visible = art.render(&s, &app, &menu)?;
             menu.draw(&app);
             if app.page == Page::Menu && app.panel == Panel::None && !app.save_failed {
@@ -256,7 +342,11 @@ fn main() -> Result<(), String> {
             s.present();
             first = false;
         }
-        std::thread::sleep(budget.saturating_sub(start.elapsed()));
+        // Avoid accumulating sleep jitter. After a slow frame, resume from
+        // now instead of drawing a burst of catch-up frames.
+        let now = Instant::now();
+        deadline = (deadline + budget).max(now);
+        std::thread::sleep(deadline - now);
     }
     Ok(())
 }
