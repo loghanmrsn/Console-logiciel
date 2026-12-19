@@ -132,6 +132,9 @@ impl Game {
         if zone == Zone::Hall {
             bodies.push(Body::parse("2238 3500 12 126 3500 - 0 0"));
         }
+        if zone == Zone::Place {
+            bodies.push(Body::parse("3690 875 170 72 947 studio -136 -208"));
+        }
         bodies.sort_by(|a, b| a.sort_y().total_cmp(&b.sort_y()));
         Self {
             stay: Stay {
@@ -153,7 +156,11 @@ impl Game {
             self.bodies = Self::in_zone(stay.zone).bodies;
         }
         self.stay = stay;
-        self.restore(pos, face);
+        // A Ville save may be under the new house.
+        let moved = stay.zone == Zone::Place
+            && !self.can_stand(pos)
+            && self.valid_saved_position(pos, true);
+        self.restore(if moved { V(3690., 1053.) } else { pos }, face);
     }
     pub fn view(&self) -> (V, f32) {
         let m = self.stay.zone.map();
@@ -173,6 +180,9 @@ impl Game {
     }
 
     pub fn can_stand(&self, pos: V) -> bool {
+        self.valid_saved_position(pos, false)
+    }
+    pub fn valid_saved_position(&self, pos: V, before_studio: bool) -> bool {
         // Inner edge of the four perimeter walls, plus the feet. Allow for f32
         // rounding at a tangent when reloading a position against an obstacle.
         let (V(w, h), _) = self.view();
@@ -183,10 +193,14 @@ impl Game {
         };
         (x..=w - x).contains(&pos.0)
             && (y..=h - y + if self.stay.zone == Zone::A { 6. } else { 0. }).contains(&pos.1)
-            && self.bodies.iter().all(|b| {
-                let (normal, reach) = b.contact(pos - b.center);
-                normal.length() + 0.001 >= reach
-            })
+            && self
+                .bodies
+                .iter()
+                .filter(|b| !before_studio || b.image != "studio")
+                .all(|b| {
+                    let (normal, reach) = b.contact(pos - b.center);
+                    normal.length() + 0.001 >= reach
+                })
     }
 
     pub fn camera(&self, width: i32, height: i32) -> V {
@@ -342,7 +356,7 @@ mod tests {
     #[test]
     fn fountain_from_all_sides() {
         let mut g = Game::new();
-        assert_eq!(g.bodies.len(), 93);
+        assert_eq!(g.bodies.len(), 94);
         for d in [V(1., 0.), V(-1., 0.), V(0., 1.), V(0., -1.)] {
             let center = V(2610., 1600.);
             g.pos = center - d * 165.;
