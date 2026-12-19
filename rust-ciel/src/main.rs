@@ -1,21 +1,22 @@
+mod activities;
 mod app;
 mod menu;
 mod platform;
-mod ritz;
+mod rooms;
 mod storage;
 mod world;
 use app::{App, Page, Panel};
 use menu::Menu;
 use platform::{Rect, Screen, Texture};
-use ritz::Zone;
+use rooms::Zone;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 use storage::Store;
-use world::{STEP, V};
+use world::{Face, STEP, V};
 
 struct Art {
     ground: Texture,
-    room: Option<((Zone, bool), Texture)>,
+    room: Option<(Zone, Texture)>,
     walk: Texture,
     town: Texture,
     ui: Texture,
@@ -60,15 +61,13 @@ impl Art {
         );
     }
 
-    fn render(&mut self, s: &Screen, app: &App) -> Result<bool, String> {
+    fn render(&mut self, s: &Screen, app: &App, menu: &Menu) -> Result<bool, String> {
         s.clear();
         let zone = app.game.stay.zone;
-        let online = zone == Zone::Local && app.game.stay.repaired;
-        let key = (zone, online);
         if self
             .room
             .as_ref()
-            .is_some_and(|(z, _)| *z != key || app.page == Page::Menu)
+            .is_some_and(|(z, _)| *z != zone || app.page == Page::Menu)
         {
             s.release(self.room.take().unwrap().1);
         }
@@ -81,16 +80,8 @@ impl Art {
         }
         let g = &app.game;
         let (extent, zoom) = g.view();
-        if self.room.is_none() {
-            let data: Option<&[u8]> = match zone {
-                Zone::Place => None,
-                Zone::Hall => Some(include_bytes!("../assets/ritz/building_02.png")),
-                Zone::Local if online => Some(include_bytes!("../assets/ritz/hotel_online.png")),
-                Zone::Local => Some(include_bytes!("../assets/ritz/hotel_it.png")),
-            };
-            if let Some(bytes) = data {
-                self.room = Some((key, s.texture(bytes, true)?));
-            }
+        if self.room.is_none() && zone != Zone::Place {
+            self.room = Some((zone, s.texture(zone.map().art, true)?));
         }
         let ground = self.room.as_ref().map_or(&self.ground, |(_, t)| t);
         let playing = app.page == Page::Play;
@@ -115,6 +106,33 @@ impl Art {
                 (extent.1 * zoom).round() as i32,
             ),
         );
+        if zone == Zone::Place {
+            menu.shops(&screen_pos);
+        }
+        if app.escort > 0 {
+            let frame = 156 - app.escort as i32;
+            if frame < 78 {
+                s.fill(view, [210, 217, 218, 255]);
+                for i in 0..10 {
+                    s.fill(Rect::new(222, 94 + i * 32, 356, 29), [181, 192, 194, 255]);
+                    s.fill(Rect::new(222, 94 + i * 32, 356, 5), [244, 247, 247, 255]);
+                }
+            }
+            for i in 0..2 {
+                let (x, y, face) = if frame < 78 {
+                    (356 + i * 76, 330 - frame * 5 / 2 + i * 37, Face::Up)
+                } else {
+                    (235 + (frame - 78) * 4 - i * 75, 236 + i * 30, Face::Right)
+                };
+                s.draw(
+                    &self.walk,
+                    Rect::new(frame / 6 % 4 * 49, face as i32 * 49, 49, 49),
+                    Rect::new(x, y, 52, 52),
+                );
+            }
+            s.clip(None);
+            return Ok(false);
+        }
         let draw_player = || {
             let (x, y) = screen_pos(g.pos);
             let src = Rect::new(g.frame() * 49, g.face as i32 * 49, 49, 49);
@@ -189,6 +207,7 @@ fn main() -> Result<(), String> {
         debt += (start - last).as_secs_f32().min(0.1);
         last = start;
         let last_frame = app.game.frame();
+        let escort = app.escort;
         while debt >= STEP {
             app.tick(dir, fast, water_visible);
             debt -= STEP;
@@ -198,8 +217,8 @@ fn main() -> Result<(), String> {
         let animate = app.page == Page::Play
             && app.activity.is_none()
             && (!app.game.reduce_motion || dir != V::default());
-        if first || changed || animate || app.game.frame() != last_frame {
-            water_visible = art.render(&s, &app)?;
+        if first || changed || animate || escort != app.escort || app.game.frame() != last_frame {
+            water_visible = art.render(&s, &app, &menu)?;
             menu.draw(&app);
             if app.page == Page::Menu && app.panel == Panel::None && !app.save_failed {
                 art.preview(&s);
