@@ -3,6 +3,7 @@ use crate::{app::Action, platform::Rect, rooms::Stay};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Task {
     Ram,
+    Video,
     Heading,
     WebLink,
     Ssd,
@@ -26,6 +27,7 @@ pub const RUN: Rect = Rect::new(488, 381, 288, 49);
 impl Task {
     pub fn bit(self) -> u16 {
         match self {
+            Video => return 1 << 14,
             Heading => return 1 << 12,
             WebLink => return 1 << 13,
             _ => (),
@@ -42,6 +44,7 @@ impl Task {
             }
             WebLink => "Nora · Répare mon lien vers la section projets. Garde son texte.",
             Ram | Ssd => "",
+            Video=>"Tour sans vidéo intégrée. Débranche la fiche, relie la carte graphique et règle la source.",
             Disk => {
                 "Serveur arrêté, copie vérifiée. Repère le disque en panne avant de le retirer."
             }
@@ -63,6 +66,7 @@ impl Task {
     }
     pub fn solution(self) -> &'static str {
         match self {
+            Video=>"Le processeur de cette tour n’a pas de circuit vidéo. Seule la carte graphique émet un signal. La source sélectionnée doit correspondre à la prise utilisée sur le moniteur.",
             Ram=>"Les deux barrettes sont détectées. L’encoche indique le sens de pose et les loquets maintiennent les contacts en place.",
             Ssd=>"Le nouveau SSD est détecté. La copie vérifiée permet de retrouver le système et ses fichiers.",
             Heading=>"h1 désigne le titre principal de la page. Pour modifier sa taille, on utilise le style CSS. Le niveau du titre décrit la structure du contenu.",
@@ -98,7 +102,34 @@ enum Drive {
     Empty,
     Installed,
 }
+// Single HDMI cable. Each end can occupy at most one socket.
+pub struct DisplayLink {
+    pub output: Option<usize>,
+    pub input: Option<usize>,
+    pub source: usize,
+}
+impl DisplayLink {
+    fn move_plug(plug: &mut Option<usize>, socket: usize) -> Result<(), &'static str> {
+        match *plug {
+            None => *plug = Some(socket),
+            Some(i) if i == socket => *plug = None,
+            Some(_) => return Err("Retire d’abord la fiche surlignée de ce côté du câble."),
+        }
+        Ok(())
+    }
+    pub fn status(&self) -> Result<(), &'static str> {
+        match (self.output, self.input) {
+            (None, _) | (_, None) => Err("Câble ouvert. Branche les deux extrémités."),
+            (Some(0), _) => Err("Sortie inactive sur cette carte mère. Repère la carte graphique."),
+            (_, Some(port)) if port != self.source => {
+                Err("Signal présent sur une autre entrée. Compare la fiche et la source.")
+            }
+            _ => Ok(()),
+        }
+    }
+}
 pub struct Activity {
+    pub display: DisplayLink,
     drive: Drive,
     spare: bool,
     pub task: Task,
@@ -139,6 +170,11 @@ impl Activity {
             message: "",
             error: false,
             selected: None,
+            display: DisplayLink {
+                output: Some(0),
+                input: Some(1),
+                source: 0,
+            },
             drive: Drive::Fault,
             spare: false,
             bench: matches!(task, Ram | Ssd).then(|| crate::bench::Bench::new(task == Ssd)),
@@ -217,6 +253,26 @@ impl Activity {
             let row = |i: usize| Rect::new(40, 119 + 51 * i as i32, 720, 47);
             let run = match self.task {
                 Ram | Ssd | Heading | WebLink => return buttons,
+                Video => {
+                    let v = &self.display;
+                    for (i, t) in ["Carte mère", "Carte graphique", "HDMI 1", "HDMI 2"]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        let side = i / 2;
+                        add(
+                            Rect::new(44 + 470 * side as i32, 196 + 65 * (i % 2) as i32, 242, 54),
+                            t.into(),
+                            [v.output, v.input][side] == Some(i % 2),
+                        );
+                    }
+                    add(
+                        Rect::new(428, 323, 330, 48),
+                        format!("Source   ·   HDMI {}", v.source + 1),
+                        true,
+                    );
+                    "Tester l’affichage"
+                }
                 Disk => {
                     for (i, t) in [
                         "01     ST-408     32 °C        0 erreur          SMART  OK",
@@ -406,6 +462,7 @@ impl Activity {
             };
         }
         let error = match self.task {
+            Video => return self.display.status(),
             Disk if self.drive != Drive::Installed => {
                 "Repère l’alerte SMART et les erreurs de lecture."
             }
@@ -567,6 +624,30 @@ impl Activity {
             return StayHere;
         }
         match self.task {
+            Video => {
+                let v = &mut self.display;
+                let result = match i {
+                    0 | 1 => DisplayLink::move_plug(&mut v.output, i),
+                    2 | 3 => DisplayLink::move_plug(&mut v.input, i - 2),
+                    _ => {
+                        v.source ^= 1;
+                        Ok(())
+                    }
+                };
+                match result {
+                    Err(msg) => {
+                        self.error = true;
+                        self.message = msg;
+                    }
+                    Ok(()) => {
+                        self.message = if v.status().is_ok() {
+                            "Image reçue. Lance le test pour valider."
+                        } else {
+                            "Touche la prise active pour libérer la fiche. Source change l’entrée."
+                        }
+                    }
+                }
+            }
             Backup if i == len - 3 => {
                 self.sandbox.clear();
                 if let Some(copy) = self.selected {
