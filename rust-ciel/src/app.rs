@@ -62,6 +62,9 @@ pub enum Action {
     Fullscreen,
     Vertical(bool),
     Click(i32, i32),
+    Touch(i32, i32),
+    Drag(i32, i32),
+    Release,
     Shift,
     Text(char),
     Erase,
@@ -73,7 +76,8 @@ pub struct App {
     pub escort: u8,
     pub fullscreen: bool,
     pub change_display: bool,
-    pub display_row: bool,
+    pub setting: usize,
+    pub performance: bool,
     pub page: Page,
     pub panel: Panel,
     pub menu: usize,
@@ -84,6 +88,7 @@ pub struct App {
     pub message: Option<&'static str>,
     pub damaged: usize,
     pub save_failed: bool,
+    drag: Option<(V, V)>,
     active: Option<usize>,
     store: Store,
 }
@@ -138,7 +143,14 @@ impl App {
                 })
                 .unwrap_or(compact_screen),
             change_display: false,
-            display_row: false,
+            setting: 0,
+            performance: store
+                .performance()
+                .unwrap_or_else(|_| {
+                    message = Some("Mode performance illisible, fichier conservé.");
+                    None
+                })
+                .unwrap_or(true),
             page: Page::Menu,
             panel: Panel::None,
             menu: 1,
@@ -148,6 +160,7 @@ impl App {
             shift: false,
             message,
             damaged,
+            drag: None,
             save_failed: false,
             active,
             store,
@@ -158,10 +171,24 @@ impl App {
         self.active.map(|i| &self.profiles[i])
     }
 
+    pub fn water_frame(&self) -> i32 {
+        let frame = (self.game.water * 12.) as i32;
+        if self.performance {
+            frame & !1
+        } else {
+            frame
+        }
+    }
+
     pub fn tick(&mut self, movement: V, sprint: bool, water_visible: bool) {
         if self.escort > 0 {
             self.escort -= 1;
         } else if self.page == Page::Play && self.activity.is_none() {
+            let movement = if movement == V::default() {
+                self.drag.map_or(movement, |(_, v)| v)
+            } else {
+                movement
+            };
             self.game.tick(movement, sprint, water_visible);
         }
     }
@@ -305,7 +332,7 @@ impl App {
                 Choice::Quit => self.page = Page::Quit,
                 Choice::Profiles => self.show_profiles(),
                 Choice::Settings => {
-                    self.display_row = false;
+                    self.setting = 0;
                     self.panel = Panel::Settings;
                     self.message = None;
                 }
@@ -324,6 +351,39 @@ impl App {
         use Action::*;
         if self.page == Page::Quit {
             return;
+        }
+        // A gesture starts only on the free game surface. An interaction,
+        // a transition or losing focus always releases the virtual stick.
+        match action {
+            Touch(x, y) => {
+                let walking = self.page == Page::Play
+                    && self.activity.is_none()
+                    && self.escort == 0
+                    && !self.save_failed
+                    && (14..786).contains(&x)
+                    && (172..444).contains(&y);
+                self.action(Click(x, y));
+                if walking && self.page == Page::Play && self.activity.is_none() {
+                    self.drag = Some((V(x as f32, y as f32), V::default()));
+                }
+                return;
+            }
+            Drag(x, y) => {
+                if let Some((origin, dir)) = &mut self.drag {
+                    let delta = V(x as f32, y as f32) - *origin;
+                    *dir = if delta.0.abs().max(delta.1.abs()) < 10. {
+                        V::default()
+                    } else {
+                        delta * (1. / 40.)
+                    };
+                }
+                return;
+            }
+            Release => {
+                self.drag = None;
+                return;
+            }
+            _ => self.drag = None,
         }
         if action == Fullscreen {
             self.change_display = !self.change_display;
@@ -429,8 +489,18 @@ impl App {
                 }
             }
             Panel::Settings => match action {
-                Vertical(_) => self.display_row = !self.display_row,
-                Confirm | Space | Previous | Next if self.display_row => self.change_display = true,
+                Vertical(down) => self.setting = (self.setting + if down { 1 } else { 2 }) % 3,
+                Confirm | Space | Previous | Next if self.setting == 2 => {
+                    if self.store.set_performance(!self.performance).is_ok() {
+                        self.performance = !self.performance;
+                        self.message = None;
+                    } else {
+                        self.message = Some("Échec de l’enregistrement. Réglage inchangé.");
+                    }
+                }
+                Confirm | Space | Previous | Next if self.setting == 1 => {
+                    self.change_display = true
+                }
                 Back => {
                     self.panel = Panel::None;
                     self.message = None;
