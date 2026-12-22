@@ -11,6 +11,25 @@ pub struct Map {
     pub art: &'static [u8],
 }
 
+// Shop floors are already sampled at the game's fixed zoom. Collision maps
+// keep their original world coordinates. No resize or extra assets at run time.
+macro_rules! floor {
+    (Hardware,$path:literal,$id:literal) => {
+        include_bytes!("../assets/compact/hardware.png")
+    };
+    (Storage,$path:literal,$id:literal) => {
+        include_bytes!("../assets/compact/storage.png")
+    };
+    (Ethernet,$path:literal,$id:literal) => {
+        include_bytes!("../assets/compact/ethernet.png")
+    };
+    (Web,$path:literal,$id:literal) => {
+        include_bytes!("../assets/compact/studio.png")
+    };
+    ($zone:ident,$path:literal,$id:literal) => {
+        include_bytes!(concat!("../assets/", $path, $id, ".png"))
+    };
+}
 macro_rules! maps {
     ($($zone:ident,$path:literal,$id:literal,$name:literal,$w:literal,$h:literal,$z:expr;)+) => {
         #[derive(Clone, Copy, PartialEq, Debug)]
@@ -21,7 +40,7 @@ macro_rules! maps {
                 static MAPS:&[Map]=&[$(Map {
                     id:$id, name:$name,size:V($w,$h),zoom:$z,
                     walls:include_str!(concat!("../assets/",$path,$id,".txt")),
-                    art:include_bytes!(concat!("../assets/",$path,$id,".png")),
+                    art:floor!($zone,$path,$id),
                 },)+];
                 &MAPS[self as usize]
             }
