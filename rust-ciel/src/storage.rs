@@ -388,19 +388,33 @@ impl Store {
         self.commit(SETTINGS, old, encode(value))
     }
 
-    pub fn fullscreen(&self) -> io::Result<Option<bool>> {
-        match read(&self.0.join("display.ciel"))?.as_deref() {
-            None => Ok(None),
-            Some("CIEL DISPLAY 1\nfullscreen=true\n") => Ok(Some(true)),
-            Some("CIEL DISPLAY 1\nfullscreen=false\n") => Ok(Some(false)),
-            _ => Err(invalid()),
-        }
+    fn flag(&self, file: &str, prefix: &str) -> io::Result<Option<bool>> {
+        read(&self.0.join(file))?
+            .map(|text| match text.strip_prefix(prefix) {
+                Some("true\n") => Ok(true),
+                Some("false\n") => Ok(false),
+                _ => Err(invalid()),
+            })
+            .transpose()
     }
-
+    fn set_flag(&self, file: &str, prefix: &str, value: bool) -> io::Result<()> {
+        let encode = |v: bool| format!("{prefix}{v}\n");
+        let old = self.flag(file, prefix)?.map(encode);
+        self.commit(file, old.as_deref(), &encode(value))
+    }
+    const DISPLAY: &'static str = "CIEL DISPLAY 1\nfullscreen=";
+    const PERFORMANCE: &'static str = "CIEL PERFORMANCE 1\nenabled=";
+    pub fn fullscreen(&self) -> io::Result<Option<bool>> {
+        self.flag("display.ciel", Self::DISPLAY)
+    }
     pub fn set_fullscreen(&self, value: bool) -> io::Result<()> {
-        let encode = |v: bool| format!("CIEL DISPLAY 1\nfullscreen={v}\n");
-        let old = self.fullscreen()?.map(encode);
-        self.commit("display.ciel", old.as_deref(), &encode(value))
+        self.set_flag("display.ciel", Self::DISPLAY, value)
+    }
+    pub fn performance(&self) -> io::Result<Option<bool>> {
+        self.flag("performance.ciel", Self::PERFORMANCE)
+    }
+    pub fn set_performance(&self, value: bool) -> io::Result<()> {
+        self.set_flag("performance.ciel", Self::PERFORMANCE, value)
     }
 
     pub fn session(&self) -> io::Result<Option<u64>> {
