@@ -205,6 +205,12 @@ pub struct Screen {
 pub struct Texture(Handle, pub Rect);
 
 impl Texture {
+    pub fn opaque(self) -> Result<Self, String> {
+        unsafe {
+            check(SDL_SetTextureBlendMode(self.0, 0))?;
+        }
+        Ok(self)
+    }
     pub fn tint(&self, [r, g, b]: [u8; 3]) {
         unsafe {
             SDL_SetTextureColorMod(self.0, r, g, b);
@@ -275,9 +281,13 @@ impl Screen {
             if t.is_null() {
                 return Err(error());
             }
-            check(SDL_UpdateTexture(t, null(), buf.as_ptr(), 4 * w))?;
-            check(SDL_SetTextureBlendMode(t, 1))?;
-            check(SDL_SetTextureScaleMode(t, i32::from(smooth)))?;
+            if let Err(reason) = check(SDL_UpdateTexture(t, null(), buf.as_ptr(), 4 * w))
+                .and_then(|_| check(SDL_SetTextureBlendMode(t, 1)))
+                .and_then(|_| check(SDL_SetTextureScaleMode(t, i32::from(smooth))))
+            {
+                SDL_DestroyTexture(t);
+                return Err(reason);
+            }
             Ok(Texture(t, Rect::new(0, 0, w, h)))
         }
     }
