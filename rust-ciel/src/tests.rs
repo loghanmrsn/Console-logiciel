@@ -626,9 +626,9 @@ fn solve(app: &mut App, t: Task) {
         Port => &[0, 1, 5],
         Link => &[0, 2, 1, 3, 6],
         Wires => &[0, 5, 1, 4, 2, 3, 6],
-        Ip4 => &[0, 0, 1, 2, 2, 2, 3],
-        Ip6 => &[0, 0, 0, 1, 2, 2, 3],
-        Routing => &[0, 0, 1, 1, 1, 2, 3],
+        Ip4 => &[0, 0, 1, 2, 2, 2, 3, 0, 3, 4],
+        Ip6 => &[0, 0, 0, 1, 2, 2, 3, 0, 3, 4],
+        Routing => &[0, 0, 1, 1, 1, 2, 3, 1, 2, 4],
         _ => panic!(),
     };
     for &i in steps {
@@ -1002,4 +1002,21 @@ fn touch_drag_stops_on_release_pause_and_door() {
         app.tick(V::default(), false, true);
         assert_eq!(app.game.pos, before);
     }
+}
+
+#[test]
+fn config_needs_successful_ping() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    station(&mut app, Lab, Ip4);
+    for i in [0, 0, 1, 2, 2, 2, 3, 1, 2, 4] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().error);
+    assert_eq!(dir.launch().game.stay.progress, 0);
+    for i in [0, 3, 4] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().won);
+    assert_eq!(dir.launch().game.stay.progress, Ip4.bit());
 }
