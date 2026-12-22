@@ -621,6 +621,7 @@ fn solve(app: &mut App, t: Task) {
             }
             &[]
         }
+        Video => &[0, 1, 4, 5],
         Disk => &[2, 4, 4, 2, 4],
         Backup => &[0, 2, 3],
         Port => &[0, 1, 5],
@@ -870,7 +871,7 @@ fn home_guide_resume_and_shared_settings_survive_relaunch() {
     solve(&mut app, Ram);
     press(&mut app, &[Back, Back, Click(550, 405)]);
     assert_eq!(app.page, Page::Menu);
-    assert_eq!(crate::menu::progress(&app), (1, 11));
+    assert_eq!(crate::menu::progress(&app), (1, 12));
     let original = fs::read(dir.profile(&app)).unwrap();
     press(
         &mut app,
@@ -886,7 +887,7 @@ fn home_guide_resume_and_shared_settings_survive_relaunch() {
     let mut again = dir.launch();
     assert!(again.game.reduce_motion && again.fullscreen);
     assert_eq!(fs::read(dir.profile(&again)).unwrap(), original);
-    assert_eq!(crate::menu::progress(&again), (1, 11));
+    assert_eq!(crate::menu::progress(&again), (1, 12));
     press(&mut again, &[Help, Confirm, Click(210, 278)]);
     assert_eq!(again.page, Page::Play);
     assert_eq!(again.game.stay.zone, Hardware);
@@ -899,12 +900,12 @@ fn progress_ignores_partial_lock_and_tracks_selected_profile() {
     let mut app = first_player(&dir);
     app.game.stay.progress = 0xE00 | Heading.bit() | Ip4.bit() | Ssd.bit();
     press(&mut app, &[Back, Click(550, 405)]);
-    assert_eq!(crate::menu::progress(&app), (3, 11));
+    assert_eq!(crate::menu::progress(&app), (3, 12));
     press(&mut app, &[Click(400, 405), Click(400, 312)]);
     type_name(&mut app, "Alice");
-    assert_eq!(crate::menu::progress(&app), (0, 11));
+    assert_eq!(crate::menu::progress(&app), (0, 12));
     press(&mut app, &[Click(400, 405), Next, Confirm]);
-    assert_eq!(crate::menu::progress(&app), (3, 11));
+    assert_eq!(crate::menu::progress(&app), (3, 12));
 }
 
 #[test]
@@ -1019,4 +1020,35 @@ fn config_needs_successful_ping() {
     }
     assert!(app.activity.as_ref().unwrap().won);
     assert_eq!(dir.launch().game.stay.progress, Ip4.bit());
+}
+
+#[test]
+fn hdmi_repair_retry_replay_and_upgrade() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    station(&mut app, Hardware, Video);
+    let path = dir.profile(&app);
+    assert!(fs::read_to_string(&path)
+        .unwrap()
+        .starts_with("CIEL PROFILE 4"));
+    for i in [1, 5, 0, 5, 1, 5] {
+        tap(&mut app, i);
+        assert_eq!(
+            app.activity.as_ref().unwrap().error,
+            i == 5 || (i == 1 && app.activity.as_ref().unwrap().display.output == Some(0))
+        );
+    }
+    assert_eq!(dir.launch().game.stay.progress, 0);
+    for i in [3, 2, 5] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().won);
+    tap(&mut app, 0);
+    solve(&mut app, Video);
+    assert!(fs::read_to_string(path)
+        .unwrap()
+        .starts_with("CIEL PROFILE 6"));
+    let again = dir.launch();
+    assert_eq!(again.game.stay.progress, Video.bit());
+    assert_eq!(crate::menu::progress(&again), (1, 12));
 }
