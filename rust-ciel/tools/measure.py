@@ -1,4 +1,5 @@
 """Profile a disposable copy of Console CIEL with the same SDL loop for both builds."""
+import resource, time
 import argparse, csv, io, math, os, shutil, statistics, subprocess, tempfile
 from pathlib import Path
 parser=argparse.ArgumentParser()
@@ -20,7 +21,12 @@ driver=r"""
         (55,355),(478,358)];
     loop {
         iteration+=1;
-        if iteration==241 {break;}
+        if iteration==241 {
+            let status=std::fs::read_to_string("/proc/self/status").unwrap();
+            let peak=status.lines().find(|line|line.starts_with("VmHWM:")).unwrap();
+            println!("{}",peak.split_whitespace().nth(1).unwrap());
+            break;
+        }
         if (184..=213).contains(&iteration) {
             let mut motion=[0u64;7];motion[0]=0x400;motion[2]=(iteration as u64)<<32;
             unsafe {SDL_PushEvent(motion.as_mut_ptr());}
@@ -88,19 +94,32 @@ with tempfile.TemporaryDirectory() as tmp:
     env=dict(os.environ,XDG_CONFIG_HOME=str(work/"config"),XDG_CACHE_HOME=str(work/"cache"),CARGO_TARGET_DIR=str(work/'target'),SDL_RENDER_DRIVER='software',SDL_VIDEODRIVER='x11')
     subprocess.run(['cargo','build','--release','--offline','--locked'],cwd=work,env=env,check=True)
     records=[]
+    costs=[]
     for i in range(args.runs):
         data=work/f'data{i}'/'console-ciel-rust';data.mkdir(parents=True)
         (data/'profil-0000000000000001.ciel').write_text('CIEL PROFILE 1\nid=0000000000000001\nname=Test\nx=2610\ny=1780\nface=down\n')
         (data/'session.ciel').write_text('CIEL SESSION 1\nactive=0000000000000001\n')
+        usage=resource.getrusage(resource.RUSAGE_CHILDREN)
+        started=time.monotonic()
         result=subprocess.run([work/'target/release/console-ciel'],env=dict(env,XDG_DATA_HOME=str(data.parent)),capture_output=True,text=True,timeout=45)
+        elapsed=time.monotonic()-started
+        used=resource.getrusage(resource.RUSAGE_CHILDREN)
+        cpu=used.ru_utime+used.ru_stime-usage.ru_utime-usage.ru_stime
         if result.returncode:raise RuntimeError(result.stderr)
         rows=list(csv.reader(io.StringIO(result.stdout)))
+        peak=int(rows.pop()[0])/1024
+        costs.append([i+1,round(elapsed,3),round(cpu,3),round(100*cpu/elapsed,2),round(peak,2)])
         assert len(rows)==240 and sum(row[1]=='city' for row in rows)==120
         # A late wakeup can leave less than one tick before the next deadline.
         # Count idle cycles, but do not report them as presented frames.
         assert any(row[1]=='city' and row[2]=='1' for row in rows)
         records.extend([[i+1]+r for r in rows])
         print(f'Run {i+1} OK',flush=True)
+    with args.output.with_suffix('.resources.csv').open('w') as f:
+        writer=csv.writer(f)
+        writer.writerow(['run','wall_s','cpu_s','cpu_percent_one_core','peak_rss_mib'])
+        writer.writerows(costs)
+    print("Resource medians:",[statistics.median(c) for c in list(zip(*costs))[1:]])
     with args.output.open('w') as f:
         writer=csv.writer(f)
         writer.writerow(['run','iteration','scene','rendered','work_us','interval_us','texture_us'])
