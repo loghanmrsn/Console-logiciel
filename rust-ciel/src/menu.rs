@@ -215,7 +215,9 @@ impl<'a> Menu<'a> {
                 title,
             );
         }
-        self.footer("← →  Choisir          Entrée  Valider          F11  Plein écran");
+        self.footer(
+            "← →  Choisir       Entrée ou A  Valider       B  Retour       F11  Plein écran",
+        );
         if let Some(message) = app.message {
             self.panel(WARNING, Rect::new(56, 332, 688, 40));
             self.center(400, 352, SMALL, RED, message);
@@ -229,7 +231,7 @@ impl<'a> Menu<'a> {
             (
                 "Réduire les animations",
                 if app.game.reduce_motion { "Oui" } else { "Non" },
-                "Fige les jets et Caramiel au repos. La marche reste animée.",
+                "Fige les jets et le chat au repos.",
             ),
             (
                 "Affichage",
@@ -238,28 +240,33 @@ impl<'a> Menu<'a> {
                 } else {
                     "Fenêtré"
                 },
-                "F11 change de mode ici et pendant la partie.",
+                "F11 bascule aussi pendant la partie.",
+            ),
+            (
+                "Performance",
+                if app.performance { "Oui" } else { "Non" },
+                "Jets animés à 6 au lieu de 12 images/s.",
             ),
         ]
         .iter()
         .enumerate()
         {
             let r = setting(i);
-            let focus = app.display_row == (i == 1);
+            let focus = app.setting == i;
             self.panel(if focus { FOCUS } else { BUTTON }, r);
             if focus {
                 self.screen
                     .fill(Rect::new(r.x + 12, r.y + 15, 5, 46), [41, 122, 135, 255]);
             }
-            self.text(65, r.y + 23, NORMAL, INK, label);
+            self.text(r.x + 26, r.y + 23, NORMAL, INK, label);
             self.text(
-                728 - self.width(NORMAL, value),
+                r.x + r.w - 22 - self.width(NORMAL, value),
                 r.y + 23,
                 NORMAL,
                 BLUE,
                 value,
             );
-            self.text(65, r.y + 54, SMALL, MUTED, detail);
+            self.text(r.x + 26, r.y + 54, SMALL, MUTED, detail);
         }
         self.text(43, 312, NORMAL, INK, "Commandes");
         for (i, (label, description)) in [
@@ -269,7 +276,7 @@ impl<'a> Menu<'a> {
             ),
             (
                 "Espace",
-                "Entrer ou interagir. Au tactile, touche le bouton affiché.",
+                "Agir ou entrer   ·   Glisse pour marcher, touche pour agir.",
             ),
             (
                 "Clavier AZERTY",
@@ -553,7 +560,11 @@ fn nav(i: usize) -> Rect {
     Rect::new(18 + i as i32 * 154, 380, 148, 50)
 }
 fn setting(i: usize) -> Rect {
-    Rect::new(36, 118 + i as i32 * 90, 728, 80)
+    match i {
+        0 => Rect::new(36, 118, 356, 80),
+        1 => Rect::new(36, 208, 728, 80),
+        _ => Rect::new(406, 118, 358, 80),
+    }
 }
 fn scroll(i: usize) -> Rect {
     Rect::new(550 + 60 * i as i32, 80, 48, 38)
@@ -602,9 +613,9 @@ pub fn click(app: &mut App, x: i32, y: i32) {
             }
         }
         Panel::Settings => {
-            for i in 0..2 {
+            for i in 0..3 {
                 if hit(setting(i)) {
-                    app.display_row = i == 1;
+                    app.setting = i;
                     app.action(Action::Confirm);
                     break;
                 }
