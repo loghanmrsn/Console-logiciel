@@ -159,7 +159,7 @@ impl<'a> Menu<'a> {
                 "←  Ouest",
                 "Boutiques CIEL",
                 "Sous le bâtiment A, de gauche à droite : informatique, serveurs, réseau.",
-                0x3fu16,
+                0x403fu16,
             ),
             (
                 "↑  Nord",
@@ -535,11 +535,11 @@ fn characters(shift: bool) -> impl Iterator<Item = (Rect, char)> {
     })
 }
 
-// Six shop stations, three lab stations and two web exercises. The three
+// Seven shop stations, three lab stations and two web exercises. The three
 // wiring bits track a door mechanism, not additional completed workshops.
 pub(crate) fn progress(app: &App) -> (i32, i32) {
     let bits = app.profile().map_or(0, |p| p.stay.progress);
-    ((bits & 0x31ff).count_ones() as i32, 11)
+    ((bits & 0x71ff).count_ones() as i32, 12)
 }
 const PLAY: Rect = Rect::new(46, 245, 324, 66);
 const HELP: Rect = Rect::new(408, 256, 354, 56);
