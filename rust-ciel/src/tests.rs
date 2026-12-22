@@ -946,6 +946,7 @@ fn unchanged_sprite_does_not_dirty_a_frame_but_walk_and_water_do() {
     use crate::layers;
     let dir = Scratch::new();
     let mut app = first_player(&dir);
+    app.performance = false;
     let initial = layers(&app);
     for _ in 0..4 {
         app.tick(V::default(), false, true);
@@ -961,4 +962,44 @@ fn unchanged_sprite_does_not_dirty_a_frame_but_walk_and_water_do() {
     assert_eq!(layers(&app), still);
     app.tick(V(1., 0.), false, true);
     assert_ne!(layers(&app), still);
+}
+
+#[test]
+fn performance_halves_spray_only_and_persists() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    assert!(app.performance);
+    for _ in 0..6 {
+        app.tick(V::default(), false, true);
+    }
+    assert_eq!(app.water_frame(), 0);
+    for _ in 0..5 {
+        app.tick(V::default(), false, true);
+    }
+    assert_eq!(app.water_frame(), 2);
+    press(
+        &mut app,
+        &[Back, Click(550, 405), Click(554, 401), Click(600, 152)],
+    );
+    assert!(!app.performance && !dir.launch().performance);
+    assert!(!app.game.reduce_motion);
+    app.action(Confirm);
+    assert!(dir.launch().performance);
+}
+#[test]
+fn touch_drag_stops_on_release_pause_and_door() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    press(&mut app, &[Touch(200, 280), Drag(280, 280)]);
+    app.tick(V::default(), false, true);
+    assert!(app.game.pos.0 > START.0);
+    for end in [Release, PauseKey, Space] {
+        press(&mut app, &[Touch(200, 280), Drag(280, 280), end]);
+        if app.page == Page::Pause {
+            app.action(Back);
+        }
+        let before = app.game.pos;
+        app.tick(V::default(), false, true);
+        assert_eq!(app.game.pos, before);
+    }
 }
