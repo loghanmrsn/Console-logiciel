@@ -3,10 +3,14 @@ Raspberry Pi OS 64 bits avec bureau, Bookworm ou plus récent
 
 1. Extrais le ZIP dans ton dossier personnel.
 2. Ouvre le dossier Console_CIEL_Rust, puis un terminal dans ce dossier.
-3. Lance ces deux commandes.
+3. Pour comparer avec des profils séparés, lance à chaque fois
 
-chmod +x console-ciel-arm64
-./console-ciel-arm64
+sh Essai_separe.sh
+
+Les essais restent dans ~/ciel-essai-diagnostic/ après redémarrage.
+Pour jouer avec tes profils habituels, sauvegarde le dossier existant
+avant de lancer sh Lancer_Console_CIEL.sh. La première réussite HDMI
+passe le profil en v6. Fluidité ne sait pas relire cette version.
 
 Le premier lancement passe en plein écran sur une dalle 800 × 480.
 F11 change de mode. Le choix reste enregistré dans Paramètres.
@@ -20,13 +24,17 @@ Un clavier physique reste utilisable avec Entrée et Échap.
 
 Commandes du lanceur et du jeu
 - Reprendre ou Jeux ouvre ta partie. Sans profil actif, crée ou choisis
-  un profil. Le compteur regroupe 11 ateliers.
+  un profil. Le compteur regroupe 12 ateliers.
 - Touche « Où sont les ateliers ? » ou appuie sur F1 pour afficher
   les directions et ta progression par lieu.
 - Paramètres affiche le mode écran et les commandes. Touche un réglage
   ou utilise les flèches puis Entrée. Retour ou Échap ferme cette page.
 - Réduire les animations fige les jets et Caramiel au repos.
   La marche, le sprint et les collisions sont conservés.
+- Performance réduit la cadence des jets. Les mouvements restent identiques.
+- Au tactile, glisse sous les boutons en jeu et relâche pour arrêter.
+- Manette SDL2, croix ou stick gauche, A valide, B revient, Start met
+  en pause, LB ou RB accélère. Stick droit puis A pour pointer et cliquer.
 - Marche avec les flèches ou ZQSD. Maintiens Maj pour sprinter.
 - Échap ou P ouvre la pause et enregistre ta position.
 - Dans la pause, sélectionne Accueil pour revenir au lanceur.
@@ -45,6 +53,8 @@ utilise les boutons ou les flèches et Entrée. Échap quitte une activité.
 
 De gauche à droite
 - Informatique : remplace les barrettes ou le SSD de la tour.
+  Au centre, sélectionne Écran noir. Touche une prise active pour
+  débrancher le câble. Rebranche-le et vérifie la source de l’écran.
 - Serveurs : change le disque en panne ou restaure une copie dans le simulateur.
 - Réseau : corrige le port Ethernet et câble le PC et le serveur.
 
@@ -71,19 +81,21 @@ L’atelier 1 mène au laboratoire City CIEL par la gauche. En salle cyber,
 va à droite pour la porte sécurisée. Retour à l’accueil par la gauche
 du couloir des ateliers ou par le bas de la salle cyber.
 
-Les profils AZERTY, Ritz et Ville sont acceptés. Le studio utilise
+Au laboratoire, applique les réglages, trace le chemin et teste le ping.
+
+Les profils AZERTY, Ritz, Ville et Ateliers sont acceptés. Le studio utilise
 le format v5 que les versions précédentes ne lisent pas. Les missions
 terminées sont enregistrées par profil. Une tentative interrompue
-reprend au début. Pour un essai séparé, lance à chaque fois
-XDG_DATA_HOME="$HOME/ciel-test-fluidite" ./console-ciel-arm64
+reprend au début.
 
-Essai de deux minutes
-0:00  Vérifie l’accueil et l’aide. Reprends la partie près de la fontaine.
-0:20  Marche et sprinte autour du bassin, puis dirige-toi vers l’ouest.
-0:55  Entre, ressors et reviens dans la boutique informatique.
-1:20  Ouvre l’atelier RAM. Débranche, ouvre le panneau, touche les loquets.
-1:45  Quitte l’atelier, reviens à l’accueil puis relance pour contrôler
-      le profil et les réglages. Compare le même trajet avec Ateliers.
+Essai de quatre minutes
+0:00  Crée un profil, vérifie le clavier, puis les réglages et F11.
+0:45  Marche et sprinte autour du bassin, puis dirige-toi vers l’ouest.
+1:30  Entre, ressors et reviens dans la boutique informatique.
+2:00  Ouvre l’atelier RAM. Débranche, ouvre le panneau, touche les loquets.
+2:30  Au centre, teste l’écran, corrige le câble et la source, puis valide.
+3:30  Reviens à l’accueil puis relance avec le même script. Vérifie le
+      profil, les réglages et la progression. Compare le trajet à Fluidité.
 
 Les mesures PC sont dans mesures/RESULTATS.txt. La cible reste 30 images/s.
 
