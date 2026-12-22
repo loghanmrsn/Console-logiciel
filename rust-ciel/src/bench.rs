@@ -88,8 +88,14 @@ impl Bench {
             2
         }
     }
-    pub fn controls(&self) -> Vec<Gesture> {
-        let mut v = vec![Plug, Power, Mat];
+    pub fn controls(&self) -> Controls {
+        let mut v = Controls {
+            items: [Mat; 13],
+            len: 0,
+        };
+        for g in [Plug, Power, Mat] {
+            v.push(g);
+        }
         if !self.open {
             v.push(Panel);
         } else {
@@ -97,7 +103,9 @@ impl Bench {
                 v.push(Drive);
             } else {
                 for i in 0..2 {
-                    v.extend([Clip(i, 0), Slot(i), Clip(i, 1)]);
+                    for g in [Clip(i, 0), Slot(i), Clip(i, 1)] {
+                        v.push(g);
+                    }
                 }
             }
             if self.hand == New && !self.ssd {
@@ -257,5 +265,23 @@ impl Bench {
             Inspect => return Err("Il faut deux barrettes neuves et quatre loquets verts."),
         }
         Ok(())
+    }
+}
+
+// Three fixed controls, six slot targets, rotate, inspect and up to two parts.
+pub struct Controls {
+    items: [Gesture; 13],
+    len: usize,
+}
+impl Controls {
+    fn push(&mut self, g: Gesture) {
+        self.items[self.len] = g;
+        self.len += 1;
+    }
+}
+impl std::ops::Deref for Controls {
+    type Target = [Gesture];
+    fn deref(&self) -> &[Gesture] {
+        &self.items[..self.len]
     }
 }
