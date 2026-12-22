@@ -36,6 +36,10 @@ Pour ajouter un raccourci au menu du bureau : `bash ./Installer_raccourci.sh`. G
 
 Explorez la place des Tilleuls avec Caramiel, indépendamment de Godot et de ses sauvegardes. Ce ZIP est réservé au **Raspberry Pi 4 sous Raspberry Pi OS 64 bits avec bureau**. Après extraction, suivez `Console_CIEL_Rust/DEMARRER.txt`. L’essai sur un Raspberry Pi physique reste à faire.
 
+**[Télécharger la version avec compteur FPS et RAM pour Raspberry Pi ARM64](https://github.com/loghanmrsn/Console-logiciel/releases/download/rust-fps-7253d5cd/Console-CIEL-Compteur-FPS-ARM64-7253d5cd.zip)** · [Guide du compteur](https://github.com/loghanmrsn/Console-logiciel/blob/7253d5cdcb4eb09e2640c3b2569e4af9c474c6ec/rust-ciel/compteur-fps/README.md)
+
+Extrayez le ZIP à côté du jeu habituel. Dans le dossier `Compteur-FPS`, lancez `sh Lancer_FPS.sh --essai` pour utiliser les profils de test. Appuyez sur **F3** ou touchez le bandeau pour afficher ou masquer les mesures. Version testée sous QEMU ARM64. Essai sur Pi physique à faire.
+
 ## Présentation du logiciel
 
 Console CIEL permet d’apprendre en explorant un atelier, une salle réseau et un espace consacré au code et un laboratoire réseau. Le joueur résout des pannes simulées, gagne des points et personnalise son profil. Tout fonctionne localement, sans compte en ligne ni paiement réel.
