@@ -16,6 +16,7 @@ pub enum Page {
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Panel {
+    Guide,
     None,
     Profiles,
     Settings,
@@ -48,6 +49,7 @@ pub const MENU: &[Choice] = &[
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Action {
+    Help,
     Cursor(bool),
     Previous,
     Next,
@@ -292,6 +294,7 @@ impl App {
                 let n = self.choices().len();
                 Self::navigate(&mut self.menu, n, action)
             }
+            Help if self.page == Page::Menu => self.panel = Panel::Guide,
             Back | PauseKey if self.page == Page::Pause => self.page = Page::Play,
             Back => self.page = Page::Quit,
             Confirm | Space => match self.choices()[self.menu] {
@@ -420,6 +423,11 @@ impl App {
         }
         match self.panel {
             Panel::None => self.menu_action(action),
+            Panel::Guide => {
+                if matches!(action, Help | Back | Confirm | Space) {
+                    self.panel = Panel::None;
+                }
+            }
             Panel::Settings => match action {
                 Vertical(_) => self.display_row = !self.display_row,
                 Confirm | Space | Previous | Next if self.display_row => self.change_display = true,

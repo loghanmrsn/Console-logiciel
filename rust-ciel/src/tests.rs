@@ -857,3 +857,108 @@ fn editor_keyboard_navigation_and_wrong_text_can_be_repaired() {
     assert!(app.activity.as_ref().unwrap().won);
     assert_eq!(dir.launch().game.stay.progress, Heading.bit());
 }
+
+#[test]
+fn home_guide_resume_and_shared_settings_survive_relaunch() {
+    let dir = Scratch::new();
+    let mut app = dir.launch();
+    app.action(Click(585, 280));
+    assert_eq!(app.panel, Panel::Guide);
+    press(&mut app, &[Click(720, 25), Help, Back, Click(208, 278)]);
+    type_name(&mut app, "Mia");
+    station(&mut app, Hardware, Ram);
+    solve(&mut app, Ram);
+    press(&mut app, &[Back, Back, Click(550, 405)]);
+    assert_eq!(app.page, Page::Menu);
+    assert_eq!(crate::menu::progress(&app), (1, 11));
+    let original = fs::read(dir.profile(&app)).unwrap();
+    press(
+        &mut app,
+        &[Click(555, 404), Click(350, 147), Click(344, 248)],
+    );
+    assert_eq!(app.panel, Panel::Settings);
+    assert!(app.game.reduce_motion);
+    app.apply_display(|yes| {
+        assert!(yes);
+        Ok(())
+    });
+    press(&mut app, &[Click(720, 27), Close]);
+    let mut again = dir.launch();
+    assert!(again.game.reduce_motion && again.fullscreen);
+    assert_eq!(fs::read(dir.profile(&again)).unwrap(), original);
+    assert_eq!(crate::menu::progress(&again), (1, 11));
+    press(&mut again, &[Help, Confirm, Click(210, 278)]);
+    assert_eq!(again.page, Page::Play);
+    assert_eq!(again.game.stay.zone, Hardware);
+    assert_eq!(again.game.pos, V(376., 532.));
+}
+
+#[test]
+fn progress_ignores_partial_lock_and_tracks_selected_profile() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    app.game.stay.progress = 0xE00 | Heading.bit() | Ip4.bit() | Ssd.bit();
+    press(&mut app, &[Back, Click(550, 405)]);
+    assert_eq!(crate::menu::progress(&app), (3, 11));
+    press(&mut app, &[Click(400, 405), Click(400, 312)]);
+    type_name(&mut app, "Alice");
+    assert_eq!(crate::menu::progress(&app), (0, 11));
+    press(&mut app, &[Click(400, 405), Next, Confirm]);
+    assert_eq!(crate::menu::progress(&app), (3, 11));
+}
+
+#[test]
+fn cropped_ground_covers_the_view_and_preserves_pixel_alignment() {
+    use crate::platform::Rect;
+    let full = Rect::new(0, 0, 1507, 1020);
+    for height in [308, 390] {
+        let view = Rect::new(14, 54, 772, height);
+        for n in 0..=3074 - view.w {
+            let x = view.x - n;
+            let y = view.y - n.min(2081 - height);
+            let (src, dst) = crate::courtyard_crop(full, x, y, view);
+            assert!(src.x >= 0 && src.y >= 0 && src.x + src.w <= full.w && src.y + src.h <= full.h);
+            assert!(dst.x <= view.x && dst.y <= view.y);
+            assert!(dst.x + dst.w >= view.x + view.w && dst.y + dst.h >= view.y + view.h);
+            assert_eq!(src.x * 51, (dst.x - x) * 25);
+            assert_eq!(src.y * 51, (dst.y - y) * 25);
+        }
+    }
+}
+
+#[test]
+fn room_retention_is_bounded_and_launcher_releases_it() {
+    use crate::{keep_room, platform::Rect};
+    let small = Rect::new(0, 0, 1400, 920);
+    assert!(keep_room(Hardware, small, Place, Page::Play));
+    assert!(!keep_room(Hardware, small, Web, Page::Play));
+    assert!(!keep_room(Hardware, small, Place, Page::Menu));
+    assert!(!keep_room(
+        Hall,
+        Rect::new(0, 0, 2048, 1344),
+        Place,
+        Page::Play
+    ));
+}
+
+#[test]
+fn unchanged_sprite_does_not_dirty_a_frame_but_walk_and_water_do() {
+    use crate::layers;
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    let initial = layers(&app);
+    for _ in 0..4 {
+        app.tick(V::default(), false, true);
+    }
+    assert_eq!(layers(&app), initial);
+    app.tick(V::default(), false, true);
+    assert_ne!(layers(&app), initial);
+    app.game.reduce_motion = true;
+    let still = layers(&app);
+    for _ in 0..120 {
+        app.tick(V::default(), false, true);
+    }
+    assert_eq!(layers(&app), still);
+    app.tick(V(1., 0.), false, true);
+    assert_ne!(layers(&app), still);
+}

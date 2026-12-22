@@ -19,7 +19,14 @@ Retour annule la création. Le pseudo est limité à 16 caractères.
 Un clavier physique reste utilisable avec Entrée et Échap.
 
 Commandes du lanceur et du jeu
-- Jeux ouvre la place des Tilleuls avec Caramiel.
+- Reprendre ou Jeux ouvre ta partie. Sans profil actif, crée ou choisis
+  un profil. Le compteur regroupe 11 ateliers.
+- Touche « Où sont les ateliers ? » ou appuie sur F1 pour afficher
+  les directions et ta progression par lieu.
+- Paramètres affiche le mode écran et les commandes. Touche un réglage
+  ou utilise les flèches puis Entrée. Retour ou Échap ferme cette page.
+- Réduire les animations fige les jets et Caramiel au repos.
+  La marche, le sprint et les collisions sont conservés.
 - Marche avec les flèches ou ZQSD. Maintiens Maj pour sprinter.
 - Échap ou P ouvre la pause et enregistre ta position.
 - Dans la pause, sélectionne Accueil pour revenir au lanceur.
@@ -68,7 +75,17 @@ Les profils AZERTY, Ritz et Ville sont acceptés. Le studio utilise
 le format v5 que les versions précédentes ne lisent pas. Les missions
 terminées sont enregistrées par profil. Une tentative interrompue
 reprend au début. Pour un essai séparé, lance à chaque fois
-XDG_DATA_HOME="$HOME/ciel-test-ateliers" ./console-ciel-arm64
+XDG_DATA_HOME="$HOME/ciel-test-fluidite" ./console-ciel-arm64
+
+Essai de deux minutes
+0:00  Vérifie l’accueil et l’aide. Reprends la partie près de la fontaine.
+0:20  Marche et sprinte autour du bassin, puis dirige-toi vers l’ouest.
+0:55  Entre, ressors et reviens dans la boutique informatique.
+1:20  Ouvre l’atelier RAM. Débranche, ouvre le panneau, touche les loquets.
+1:45  Quitte l’atelier, reviens à l’accueil puis relance pour contrôler
+      le profil et les réglages. Compare le même trajet avec Ateliers.
+
+Les mesures PC sont dans mesures/RESULTATS.txt. La cible reste 30 images/s.
 
 Dépannage
 Vérifie que dpkg --print-architecture affiche arm64.

@@ -17,14 +17,16 @@ Si le lancement échoue, vérifier que `dpkg --print-architecture` affiche `arm6
 
 ## Accueil, Jeux, Profils et Paramètres
 
-Le lanceur reprend la navigation du prototype Windows. **Jeux** lance Caramiel sur la place des Tilleuls. Le bouton Plan situe les boutiques CIEL, le lycée, le Ritz et Sudo Hack. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
+Le grand bouton **Reprendre** ouvre la dernière position enregistrée. Sans profil actif, il propose de créer ou de choisir un profil. **Jeux** donne le même accès au clavier. Le compteur regroupe les six ateliers des boutiques, les trois postes de City CIEL et les deux exercices du studio. Le câblage de la porte reste indépendant.
+
+Sur l’accueil, **Où sont les ateliers ?** ou **F1** indique les directions depuis la fontaine et le détail des validations par lieu. Toucher **Retour** ou appuyer sur Échap pour fermer l’aide. Le bouton Plan situe les boutiques CIEL, le lycée, le Ritz et Sudo Hack. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
 
 Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans bordure. **F11** ou **Paramètres → Affichage** permet de le modifier. Les menus se pilotent au toucher, à la souris ou au clavier.
 
 - **Jeux** au premier lancement et **Profils → Créer un profil** ouvrent le même clavier AZERTY intégré. Aucun clavier système à installer. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre.
 - Pour créer **Zoé**, toucher **Maj**, **z**, **o**, **é**, puis **Valider**. La rangée des accents se trouve juste au-dessus des commandes. **Maj** s’applique à la prochaine lettre. **Effacer** retire un caractère et **Retour** annule sans créer de profil. Au clavier physique, utiliser Entrée et Échap pour valider et annuler.
 - Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Jeux**. Le nom actif apparaît en haut à droite du lanceur et à gauche en jeu. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage jouable.
-- Dans **Paramètres**, sélectionner **Réduire les animations** avec ↑ ou ↓ puis modifier avec ← ou →. Le réglage est enregistré immédiatement pour tous les profils. Avec **Oui**, les jets et Caramiel au repos restent fixes. La marche et le sprint restent animés.
+- Dans **Paramètres**, sélectionner **Réduire les animations** avec ↑ ou ↓ puis modifier avec Entrée ou ← →. Au tactile, toucher le réglage pour le changer. Le réglage est enregistré immédiatement pour tous les profils. Avec **Oui**, les jets et Caramiel au repos restent fixes. La marche et le sprint restent animés.
 
 | Action | Clavier |
 | --- | --- |
@@ -93,6 +95,20 @@ Pour récupérer une copie, fermer le jeu, copier tout le dossier en lieu sûr e
 
 Pour un essai sans toucher aux profils habituels, lancer `XDG_DATA_HOME="$HOME/ciel-essai" ./console-ciel-arm64` à chaque démarrage du test.
 
+## Contrôle de deux minutes sur la console
+
+Partir d’un profil situé sur la place. Pour comparer à Ateliers, refaire le même trajet dans les deux versions, à résolution et réglages identiques. Les commandes suivantes utilisent des profils d’essai indépendants du dossier habituel.
+
+```bash
+XDG_DATA_HOME="$HOME/ciel-essai" ./console-ciel-arm64
+```
+
+- **0 à 20 s** — Ouvrir l’aide, vérifier les réglages, puis reprendre la partie.
+- **20 à 55 s** — Longer la fontaine dans les deux sens et sprinter vers la gauche. Observer la régularité des déplacements et le glissement contre les obstacles.
+- **55 à 80 s** — À la façade sud du bâtiment A, entrer dans la boutique informatique à gauche. Ressortir puis entrer à nouveau, en comparant les deux passages.
+- **80 à 105 s** — Au poste de gauche, ouvrir l’atelier RAM. Débrancher, ouvrir le panneau et toucher les loquets. Vérifier la réactivité et la précision des appuis.
+- **105 à 120 s** — Quitter l’atelier, revenir à l’accueil par la pause, puis vérifier le profil et les réglages après relance.
+
 ## Compiler et tester les sources
 
 Depuis `rust-ciel/` ou le dossier `sources/` du paquet, avec Rust et Cargo 1.85.1, un éditeur de liens C et les bibliothèques ci-dessus. Il n’y a aucune dépendance Cargo à télécharger.
@@ -112,13 +128,26 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
 
 Le binaire est produit dans `target/aarch64-unknown-linux-gnu/release/console-ciel` par défaut. Les tests emploient des dossiers temporaires isolés. Les tests automatisés ont été exécutés sous Linux x86-64 et en ARM64 émulé avec QEMU (processeur Cortex-A72, fenêtre SDL sur écran X11 virtuel, rendu logiciel). Les appuis tactiles et leurs clics synthétiques ont été simulés dans SDL. **Le lancement, les performances et le tactile sur un Raspberry Pi physique restent à vérifier.**
 
+### Rejouer les mesures Linux
+
+Le dossier `mesures/` du paquet contient le compte rendu et les séries brutes. Les chiffres proviennent du PC virtuel. Pour répéter le protocole dans une session X11 à 800 × 480, placer les sources du ZIP Ateliers `c13dfb8a` dans un dossier voisin nommé `reference`. Utiliser Python 3, Rust et les bibliothèques de compilation indiquées plus haut. Depuis les sources Fluidité, exécuter les deux commandes sans utiliser le clavier ni déplacer la fenêtre pendant les séries.
+
+```bash
+python3 tools/measure.py ../reference avant.csv
+python3 tools/measure.py . apres.csv
+```
+
+Le script instrumente une copie temporaire de la boucle, force le rendu logiciel SDL et crée des profils de test séparés. Les scénarios partent de positions connues et utilisent les actions Rust et de vrais appels de présentation SDL. La compilation normale ne dépend ni de ce script ni de Python.
+
 ## Ressources et suite
 
-Les sprites et le sol reprennent `console-ciel/assets/art/character/walk.png` et `console-ciel/assets/art/town_ground/courtyard.png` de la référence Godot 4.6.3, commit `e705bb06`. Une collision a été ajoutée pour le studio. Les 93 formes de collision initiales, le zoom de 0,68 et la suspension de l’animation de l’eau hors champ sont conservés. Le rendu est plafonné à 30 images/s et la simulation utilise un pas de 1/60 s.
+Les sprites et le sol reprennent `console-ciel/assets/art/character/walk.png` et `console-ciel/assets/art/town_ground/courtyard.png` de la référence Godot 4.6.3, commit `e705bb06`. Une collision a été ajoutée pour le studio. Les 93 formes de collision initiales, le zoom de 0,68 et la suspension de l’animation de l’eau hors champ sont conservés. Le rendu vise 30 images/s et la simulation utilise un pas de 1/60 s. La ville ne redimensionne que la partie visible du sol, avec une marge de filtrage. À l’arrêt, le rendu suit les changements de sprite, de jet d’eau et d’interface. Les mouvements de pointeur seuls ne déclenchent plus de dessin.
+
+En ville, seule la dernière petite salle reste disponible pour une nouvelle entrée. La limite est de 1 288 000 pixels, soit 4,91 Mio de données RGBA brutes, hors surcoût éventuel du pilote. Un autre intérieur ou le retour au lanceur libère cette texture. Quand Entrer apparaît devant une boutique CIEL ou le studio, un seul décodage PNG peut démarrer en arrière-plan. SDL crée la texture à l’entrée. Si la préparation est inachevée, l’entrée attend la fin du décodage. Le tampon temporaire peut coexister avec la texture pendant son transfert. Les formats des profils et des réglages restent identiques à Ateliers.
 
 Les scènes Blender 4.3.2 et leurs rendus PNG sont dans `assets/ateliers/`. Le fichier `tour.blend` regroupe le décor et les pièces de l’atlas manipulées par Rust. Les scènes `facade.blend` et `studio.blend` contiennent la maison et les postes. Pour reproduire ces ressources dans un dossier de travail, utiliser `blender -b -t 4 --python tools/ateliers.py -- sortie-ateliers`. Le jeu utilise les PNG intégrés au binaire.
 
-Les outils dans `tools/` servent uniquement à préparer les ressources. `menu_atlas.gd` précalcule les glyphes et les panneaux du thème Brume. Aucun générateur n’est requis pour compiler ou jouer. Voir [les crédits](assets/LICENSES.md).
+Les outils de création dans `tools/` servent uniquement à préparer les ressources. `menu_atlas.gd` précalcule les glyphes et les panneaux du thème Brume. Aucun générateur n’est requis pour compiler ou jouer. Voir [les crédits](assets/LICENSES.md).
 
 Ordre proposé pour les prochains lots, après validation sur le Pi :
 
