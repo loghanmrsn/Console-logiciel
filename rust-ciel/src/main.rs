@@ -73,7 +73,7 @@ impl Art {
         Ok(Self {
             room: None,
             incoming: None,
-            ground: s.texture(Zone::Place.map().art, true)?,
+            ground: s.texture(Zone::Place.map().art, true)?.opaque()?,
             facade: s.texture(include_bytes!("../assets/ateliers/facade.png"), true)?,
             walk: s.texture(include_bytes!("../assets/walk.png"), false)?,
             town: s.texture(include_bytes!("../assets/town.png"), false)?,
@@ -165,6 +165,10 @@ impl Art {
             let texture = match ready {
                 Some(result) => s.upload(result?, true)?,
                 None => s.texture(zone.map().art, true)?,
+            };
+            let texture = match zone {
+                Zone::Hardware | Zone::Ethernet | Zone::Storage => texture.opaque()?,
+                _ => texture,
             };
             self.room = Some((zone, texture));
         }
