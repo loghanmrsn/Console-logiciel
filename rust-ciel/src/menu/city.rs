@@ -243,7 +243,9 @@ impl Menu<'_> {
                     Port | Link => "VLAN 10    /    PC connecté au serveur",
                     Disk => "Baie 03    /    ST-512    ·    SMART OK    ·    0 erreur",
                     Backup => "TEST    /    128 fichiers sur 128    ·    Copie lisible",
-                    Ip4 | Ip6 | Routing => "City CIEL    /    Connexion établie",
+                    Ip4 | Ip6 | Routing => {
+                        "City CIEL    /    Ping reçu    ·    Réponse de la cible"
+                    }
                     Wires => "Accès autorisé    /    Porte ouverte",
                     _ => "",
                 };
@@ -255,6 +257,24 @@ impl Menu<'_> {
             self.center(400, 93, SMALL, INK, d.description());
         }
         let buttons = d.buttons();
+        if let Some(path) = d.path.filter(|_| !d.won) {
+            self.text(42, 137, SMALL, BLUE, "PC  →  Équipement  →  Destination");
+            for (i, label) in ["Relais", "Cible"].iter().enumerate() {
+                let y = 196 + 116 * i as i32;
+                self.text(46, y, NORMAL, INK, label);
+                if let Some(node) = path[i] {
+                    let x = 308 + 298 * (node % 2) as i32;
+                    s.fill(Rect::new(x - 3, y - 47, 6, 20), TEAL);
+                    if i == 1 {
+                        if let Some(prev) = path[0] {
+                            let a = 308 + 298 * prev as i32;
+                            s.fill(Rect::new(a - 3, y - 90, 6, 47), TEAL);
+                            s.fill(Rect::new(a.min(x) - 3, y - 49, (x - a).abs() + 6, 6), TEAL);
+                        }
+                    }
+                }
+            }
+        }
         if d.task == Plan {
             self.plan(app);
         }
