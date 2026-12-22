@@ -93,7 +93,7 @@ pub struct Stay {
     pub reserved: bool,
     pub clues: u8,
     pub repaired: bool,
-    // Bits 0..5: shops, 6..8: City CIEL, 9..11: secure door, 12..13: studio.
+    // Bits 0..5: shops, 6..8: City CIEL, 9..11: secure door, 12..13: studio, 14: HDMI.
     pub progress: u16,
 }
 impl Stay {
@@ -101,7 +101,7 @@ impl Stay {
         self.clues <= 15
             && (!self.repaired || self.clues == 15)
             && (self.reserved || (self.zone != Zone::Local && self.clues == 0))
-            && self.progress < 16384
+            && self.progress < 32768
     }
 }
 use Zone::*;
@@ -211,6 +211,7 @@ impl Zone {
                 const {
                     &[
                         point(376., 532., "Mémoire RAM", Ram),
+                        point(625., 532., "Écran noir", Video),
                         point(1020., 532., "Remplacer le SSD", Ssd),
                     ]
                 }
