@@ -3,6 +3,7 @@ mod app;
 mod bench;
 mod editor;
 mod menu;
+mod pad;
 mod platform;
 mod rooms;
 mod storage;
@@ -266,7 +267,7 @@ impl Art {
             let mut src = self.rect[obj.image];
             let (x, y) = screen_pos(V(obj.center.0, obj.depth));
             if obj.image == "water" {
-                let frame = (g.water * 12.) as i32;
+                let frame = app.water_frame();
                 src.w /= 6;
                 src.h /= 4;
                 src.x += frame % 6 * src.w;
@@ -302,7 +303,7 @@ impl Art {
 // not change a pixel. Inputs and OS requests are handled separately.
 fn layers(app: &App) -> (V, Face, i32, i32, u8) {
     let g = &app.game;
-    (g.pos, g.face, g.frame(), (g.water * 12.) as i32, app.escort)
+    (g.pos, g.face, g.frame(), app.water_frame(), app.escort)
 }
 
 fn main() -> Result<(), String> {
@@ -343,6 +344,7 @@ fn main() -> Result<(), String> {
             if app.page == Page::Menu && app.panel == Panel::None && !app.save_failed {
                 art.preview(&s);
             }
+            s.draw_pointer();
             s.present();
             first = false;
         }
