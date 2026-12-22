@@ -199,6 +199,9 @@ impl Pixels {
 }
 
 pub struct Screen {
+    pad: std::cell::RefCell<crate::pad::Pad>,
+    finger: std::cell::Cell<Option<i64>>,
+    focused: std::cell::Cell<bool>,
     window: Handle,
     renderer: Handle,
 }
@@ -224,6 +227,9 @@ impl Screen {
             check(SDL_Init(0x20))?; // SDL_INIT_VIDEO
             let mut s = Self {
                 window: null_mut(),
+                pad: Default::default(),
+                finger: Default::default(),
+                focused: std::cell::Cell::new(true),
                 renderer: null_mut(),
             };
             let center = 0x2fff0000;
@@ -245,6 +251,7 @@ impl Screen {
             }
             check(SDL_RenderSetLogicalSize(s.renderer, 800, 480))?;
             check(SDL_SetRenderDrawBlendMode(s.renderer, 1))?;
+            s.pad.get_mut().init();
             SDL_StartTextInput();
             Ok(s)
         }
@@ -318,6 +325,9 @@ impl Screen {
             SDL_RenderCopy(self.renderer, t.0, &src, &dst);
         }
     }
+    pub fn draw_pointer(&self) {
+        self.pad.borrow().draw(self);
+    }
     pub fn present(&self) {
         unsafe { SDL_RenderPresent(self.renderer) }
     }
@@ -335,19 +345,38 @@ impl Screen {
                     send(action);
                 };
                 match e.kind {
-                    0x200 | 0x2000 | 0x2001 => changed = true,
+                    0x200 => {
+                        let code = (&e as *const Event).cast::<u8>().add(12).read();
+                        if code == 12 || code == 13 {
+                            self.focused.set(code == 12);
+                            if code == 13 && self.finger.take().is_some() {
+                                dispatch(Action::Release);
+                            }
+                        }
+                        changed = true;
+                    }
+                    0x653 | 0x654 => self.pad.borrow_mut().refresh(),
+                    0x2000 | 0x2001 => changed = true,
                     0x100 => dispatch(Action::Close),
                     // Handle downs only. Ignore SDL's synthetic counterparts
                     // (SDL_TOUCH_MOUSEID and SDL_MOUSE_TOUCHID) in either order.
                     0x401 if e.mouse.button == 1 && e.mouse.which != u32::MAX => {
                         dispatch(Action::Click(e.mouse.x, e.mouse.y));
                     }
-                    0x700 if e.finger.touch_id != -1 => {
+                    0x700..=0x702 if e.finger.touch_id != -1 => {
                         let f = e.finger;
-                        dispatch(Action::Click(
-                            (f.x * 800.).floor() as i32,
-                            (f.y * 480.).floor() as i32,
-                        ));
+                        let (x, y) = ((f.x * 800.).floor() as i32, (f.y * 480.).floor() as i32);
+                        if f.kind == 0x700 && self.finger.get().is_none() {
+                            self.finger.set(Some(f.finger_id));
+                            dispatch(Action::Touch(x, y));
+                        } else if self.finger.get() == Some(f.finger_id) {
+                            if f.kind == 0x701 {
+                                self.finger.set(None);
+                                send(Action::Release);
+                            } else {
+                                send(Action::Drag(x, y));
+                            }
+                        }
                     }
                     0x303 => {
                         // SDL_TEXTINPUT uses UTF-8 in the active keyboard layout.
@@ -388,6 +417,10 @@ impl Screen {
                     _ => (),
                 }
             }
+            if !self.focused.get() {
+                return (V::default(), false, changed);
+            }
+            let (stick, sprint, pad_changed) = self.pad.borrow_mut().poll(send);
             let mut count = 0;
             let states = SDL_GetKeyboardState(&mut count);
             let held = |sc: i32| {
@@ -399,12 +432,13 @@ impl Screen {
                 i32::from(held(arrow) || held(SDL_GetScancodeFromKey(letter as i32)))
             };
             (
-                V(
-                    (down(79, b'd') - down(80, b'q')) as f32,
-                    (down(81, b's') - down(82, b'z')) as f32,
-                ),
-                held(225) || held(229),
-                changed,
+                stick
+                    + V(
+                        (down(79, b'd') - down(80, b'q')) as f32,
+                        (down(81, b's') - down(82, b'z')) as f32,
+                    ),
+                sprint || held(225) || held(229),
+                changed || pad_changed,
             )
         }
     }
@@ -412,6 +446,7 @@ impl Screen {
 impl Drop for Screen {
     fn drop(&mut self) {
         unsafe {
+            self.pad.get_mut().close();
             if !self.renderer.is_null() {
                 SDL_DestroyRenderer(self.renderer)
             }
@@ -432,6 +467,9 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
     unsafe { check(SDL_Init(0x4000)).unwrap() }; // SDL_INIT_EVENTS
     let screen = Screen {
         window: null_mut(),
+        pad: Default::default(),
+        finger: Default::default(),
+        focused: std::cell::Cell::new(true),
         renderer: null_mut(),
     };
     let dir = crate::tests::Scratch::new();
