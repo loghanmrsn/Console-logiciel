@@ -55,7 +55,7 @@ impl Task {
             Wires => "Porte sécurisée · Relie chaque fil à la borne de même couleur.",
             Ip4 => "PC-01 · 192.168.50.42/24. Touche chaque champ pour régler le LAN.",
             Ip6 => "PC-02 · 2001:db8:50:1::42/64. Règle les trois champs du réseau.",
-            Routing => "PC 192.168.50.42/24 vers 192.168.60.10/24 · Routeur local 192.168.50.1",
+            Routing => "PC 192.168.50.42/24 vers le réseau de 192.168.60.10/24 · Routeur local .1",
             Info(text) => text,
             Guide => "Bonjour ! Je peux vous accompagner jusqu’au couloir des ateliers.",
             Plan => "Boutiques au sud du bâtiment A. Maison du web designer au nord-est.",
@@ -114,6 +114,7 @@ pub struct Activity {
     sandbox: Vec<u8>,
     pub cables: [Option<usize>; 3],
     fields: [usize; 3],
+    pub path: Option<[Option<usize>; 2]>,
     pub locked: bool,
 }
 impl Activity {
@@ -146,10 +147,30 @@ impl Activity {
             sandbox: Vec::new(),
             cables,
             fields: [0; 3],
+            path: None,
             locked,
         }
     }
+    pub fn nodes(&self) -> [&'static str; 4] {
+        match self.task {
+            Ip6 => [
+                "Switch local",
+                "Routeur",
+                "2001:db8:50:2::7",
+                "2001:db8:50:1::7",
+            ],
+            _ => ["Switch local", "Routeur", "192.168.60.10", "192.168.50.254"],
+        }
+    }
+
     pub fn description(&self) -> &'static str {
+        if self.path.is_some() && !self.won {
+            return match self.task {
+                Ip4=>"Depuis .42/24, trace le trajet vers le dernier hôte du LAN, puis envoie un ping.",
+                Ip6=>"Depuis 2001:db8:50:1::42/64, joins le poste ::7 du même réseau, puis teste.",
+                _=>"Depuis 192.168.50.42/24, joins le serveur 192.168.60.10 via la passerelle.",
+            };
+        }
         if self.task == Disk && !self.won && self.drive != Drive::Fault {
             return if self.drive == Drive::Installed {
                 "Le disque neuf est en place. Redémarre pour vérifier son état."
@@ -288,6 +309,17 @@ impl Activity {
                         "Tester la liaison"
                     }
                 }
+                Ip4 | Ip6 | Routing if self.path.is_some() => {
+                    for (i, node) in self.nodes().into_iter().enumerate() {
+                        let row = (i / 2) as i32;
+                        add(
+                            Rect::new(167 + (i % 2) as i32 * 298, 167 + row * 116, 282, 58),
+                            node.into(),
+                            self.path.unwrap()[row as usize] == Some(i),
+                        );
+                    }
+                    "Envoyer un ping"
+                }
                 Ip4 | Ip6 | Routing => {
                     let (names, values) = self.config();
                     for i in 0..3 {
@@ -326,7 +358,7 @@ impl Activity {
                 ],
             ),
             Ip6 => (
-                ["Longueur", "Préfixe", "Réseau"],
+                ["Adresse entière", "Préfixe", "Réseau"],
                 [
                     ["?", "32 bits", "64 bits", "128 bits"],
                     ["?", "/64", "/32", "/128"],
@@ -354,6 +386,25 @@ impl Activity {
         }
     }
     fn check(&self) -> Result<(), &'static str> {
+        if let Some([hop, host]) = self.path {
+            let remote = self.task == Routing;
+            return match (hop, host) {
+                (None, _) | (_, None) => Err("Relie le PC à un équipement puis à une destination."),
+                (Some(0), _) if remote => {
+                    Err("Hors du LAN. Le switch seul ne route pas entre les deux réseaux.")
+                }
+                (Some(1), _) if !remote => {
+                    Err("Sur le même réseau, utilise le switch local sans passerelle.")
+                }
+                (_, Some(2)) if !remote => {
+                    Err("Ce poste est sur un autre réseau. Compare les préfixes.")
+                }
+                (_, Some(3)) if remote => {
+                    Err("Ce poste est local. Cible le serveur du réseau 192.168.60.0/24.")
+                }
+                _ => Ok(()),
+            };
+        }
         let error = match self.task {
             Disk if self.drive != Drive::Installed => {
                 "Repère l’alerte SMART et les erreurs de lecture."
@@ -498,6 +549,11 @@ impl Activity {
                 return StayHere;
             }
             match self.check() {
+                Ok(()) if matches!(self.task, Ip4 | Ip6 | Routing) && self.path.is_none() => {
+                    self.path = Some([None; 2]);
+                    self.cursor = 0;
+                    self.message = "Configuration appliquée. Choisis un équipement et une cible.";
+                }
                 Ok(()) => {
                     self.won = true;
                     self.cursor = 0;
@@ -573,6 +629,15 @@ impl Activity {
                 } else {
                     self.message = "Choisis d’abord un connecteur en haut.";
                 }
+            }
+            Ip4 | Ip6 | Routing if self.path.is_some() => {
+                let path = self.path.as_mut().unwrap();
+                path[i / 2] = Some(i);
+                self.message = if path.contains(&None) {
+                    "Circuit ouvert. Relie le second segment."
+                } else {
+                    "Trajet prêt. Teste le retour du paquet."
+                };
             }
             Ip4 | Ip6 | Routing => self.fields[i] = (self.fields[i] + 1) % 4,
             _ => unreachable!(),
