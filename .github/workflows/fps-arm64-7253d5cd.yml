@@ -1,0 +1,23 @@
+name: Joindre le compteur FPS ARM64 au brouillon 493583041
+on:
+  push:
+    branches: [tmp-publish-fps-7253d5cd-jo4Beo]
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'loghanmrsn/Console-logiciel' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Vérifier le ZIP et le brouillon puis joindre le binaire ARM64
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: loghanmrsn/Console-logiciel
+          ZIP: Console-CIEL-Compteur-FPS-ARM64-7253d5cd.zip
+        run: |
+          set -euo pipefail
+          curl --retry 4 -fsSL "https://raw.githubusercontent.com/loghanmrsn/Console-logiciel/$GITHUB_SHA/rust-ciel/distributions/$ZIP" -o "$ZIP"
+          echo "5a27a25914199908a7dba1d11d3df9e5531ba5ddfa237d72fb0628ee308801f2  $ZIP" | sha256sum -c -
+          gh api "repos/$GH_REPO/releases/493583041" | jq -e '.draft and .tag_name == "rust-fps-7253d5cd" and .target_commitish == "7253d5cdcb4eb09e2640c3b2569e4af9c474c6ec" and (.assets | length == 0)'
+          gh release upload rust-fps-7253d5cd "$ZIP" --repo "$GH_REPO"
