@@ -152,9 +152,9 @@ impl Menu<'_> {
             Corridor=>"Porte sécurisée sur la droite →     ·     Salle cyber ↓",
             Lab=>"Tableau ↑     ·     IPv4 à gauche, IPv6 au centre, routage à droite     ·     Sortie ↓",
             Web=>"Nora, web designer   ·   Titre à gauche   ·   Lien à droite   ·   Sortie ↓",
-            Hardware|Storage|Ethernet=>{
-                self.footer(&format!("Approche un poste   ·   Espace   ·   {} / 6 missions CIEL   ·   Sortie ↓",(g.stay.progress&63).count_ones()));return;
-            }
+            Hardware=>"RAM à gauche   ·   Écran noir au centre   ·   SSD à droite   ·   Sortie ↓",
+            Storage=>"Disques à gauche   ·   Restauration à droite   ·   Sortie ↓",
+            Ethernet=>"Port à gauche   ·   Câblage à droite   ·   Sortie ↓",
             Hall=>"Hôtel Ritz     ·     Visite libre     ·     Sortie au sud du tapis ↓",
             A=>"Façade sud dans la ville pour les boutiques CIEL     ·     Sortie en bas à gauche",
             _=>"Espace ou bouton pour agir      ·      Sortie au sud ↓      ·      Échap  Pause",
@@ -241,6 +241,7 @@ impl Menu<'_> {
             if d.won {
                 let result = match d.task {
                     Port | Link => "VLAN 10    /    PC connecté au serveur",
+                    Video => "Bureau affiché    /    Signal HDMI stable    ·    800 × 480",
                     Disk => "Baie 03    /    ST-512    ·    SMART OK    ·    0 erreur",
                     Backup => "TEST    /    128 fichiers sur 128    ·    Copie lisible",
                     Ip4 | Ip6 | Routing => {
@@ -257,6 +258,44 @@ impl Menu<'_> {
             self.center(400, 93, SMALL, INK, d.description());
         }
         let buttons = d.buttons();
+        if d.task == Video && !d.won {
+            let v = &d.display;
+            let live = v.status().is_ok();
+            self.panel(CARD, Rect::new(26, 121, 278, 202));
+            self.center(165, 156, NORMAL, INK, "Sorties de la tour");
+            s.fill(Rect::new(496, 121, 278, 200), TEAL);
+            s.fill(
+                Rect::new(513, 132, 244, 52),
+                if live {
+                    [36, 132, 110, 255]
+                } else {
+                    [24, 38, 53, 255]
+                },
+            );
+            self.center(
+                635,
+                158,
+                NORMAL,
+                [255; 3],
+                if live { "Bienvenue" } else { "Aucun signal" },
+            );
+            let color = if live {
+                [30, 136, 104, 255]
+            } else {
+                [153, 99, 53, 255]
+            };
+            let y = |port: Option<usize>| port.map_or(254, |i| 223 + 65 * i as i32);
+            let (a, b) = (y(v.output), y(v.input));
+            self.center(400, 179, SMALL, BLUE, "HDMI");
+            for (x, w, t) in [
+                (if v.output.is_some() { 286 } else { 345 }, 400, a),
+                (400, if v.input.is_some() { 514 } else { 455 }, b),
+            ] {
+                s.fill(Rect::new(x, t - 4, w - x, 8), color);
+            }
+            s.fill(Rect::new(396, a.min(b) - 4, 8, (a - b).abs() + 8), color);
+            self.text(44, 349, SMALL, MUTED, "Bleu foncé   ·   fiche branchée");
+        }
         if let Some(path) = d.path.filter(|_| !d.won) {
             self.text(42, 137, SMALL, BLUE, "PC  →  Équipement  →  Destination");
             for (i, label) in ["Relais", "Cible"].iter().enumerate() {
