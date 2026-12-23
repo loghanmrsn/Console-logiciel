@@ -154,7 +154,7 @@ impl Menu<'_> {
             Web=>"Nora, web designer   ·   Titre à gauche   ·   Lien à droite   ·   Sortie ↓",
             Hardware=>"RAM à gauche   ·   Écran noir au centre   ·   SSD à droite   ·   Sortie ↓",
             Storage=>"Disques à gauche   ·   Restauration à droite   ·   Sortie ↓",
-            Ethernet=>"Port à gauche   ·   Câblage à droite   ·   Sortie ↓",
+            Ethernet=>"Port à gauche   ·   Maintenance au centre   ·   Câblage à droite   ·   Sortie ↓",
             Hall=>"Hôtel Ritz     ·     Visite libre     ·     Sortie au sud du tapis ↓",
             A=>"Façade sud dans la ville pour les boutiques CIEL     ·     Sortie en bas à gauche",
             _=>"Espace ou bouton pour agir      ·      Sortie au sud ↓      ·      Échap  Pause",
@@ -221,7 +221,15 @@ impl Menu<'_> {
             46,
             TITLE,
             [255; 3],
-            if d.won { "Mission réussie" } else { d.title },
+            if d.won && d.first_badge {
+                "Mission réussie   ·   +1 badge"
+            } else if d.won && d.task.bit() != 0 {
+                "Réussite   ·   Badge déjà obtenu"
+            } else if d.won {
+                "Mission réussie"
+            } else {
+                d.title
+            },
         );
         self.panel(BUTTON, QUIT);
         self.center(711, 35, NORMAL, INK, "Quitter");
@@ -240,6 +248,7 @@ impl Menu<'_> {
             self.paragraph(d.description(), 137, NORMAL, INK);
             if d.won {
                 let result = match d.task {
+                    Repair => "192.168.10.5    /    4 réponses sur 4    ·    Liaison rétablie",
                     Port | Link => "VLAN 10    /    PC connecté au serveur",
                     Video => "Bureau affiché    /    Signal HDMI stable    ·    800 × 480",
                     Disk => "Baie 03    /    ST-512    ·    SMART OK    ·    0 erreur",
@@ -258,6 +267,65 @@ impl Menu<'_> {
             self.center(400, 93, SMALL, INK, d.description());
         }
         let buttons = d.buttons();
+        if d.task == Repair && !d.won {
+            let r = &d.repair;
+            self.panel(CARD, Rect::new(25, 126, 259, 248));
+            self.center(154, 151, NORMAL, INK, "PC de maintenance");
+            s.fill(Rect::new(46, 174, 217, 54), TEAL);
+            self.center(154, 201, NORMAL, [255; 3], r.status());
+            s.fill(Rect::new(482, 117, 292, 248), TEAL);
+            self.center(628, 135, SMALL, [255; 3], "SWITCH ETHERNET");
+            for i in 0..3 {
+                let y = 180 + 67 * i;
+                let lit = r.socket == Some(i as usize) && i != 2;
+                s.fill(Rect::new(492, y - 14, 35, 28), [12, 29, 44, 255]);
+                s.fill(
+                    Rect::new(505, y - 23, 14, 7),
+                    if lit {
+                        [115, 249, 170, 255]
+                    } else {
+                        [154, 166, 172, 255]
+                    },
+                );
+            }
+            let (end, y) = r.socket.map_or(
+                (
+                    if r.held { 450 } else { 383 },
+                    if r.held { 215 } else { 302 },
+                ),
+                |i| (517, 180 + 67 * i as i32),
+            );
+            let blue = [42, 106, 167, 255];
+            s.fill(Rect::new(260, 265, 54, 10), blue);
+            s.fill(
+                Rect::new(304, y.min(270) - 5, 10, (y - 270).abs() + 10),
+                blue,
+            );
+            s.fill(Rect::new(304, y - 5, end - 304, 10), blue);
+            s.fill(
+                Rect::new(end - 42, y - 12, 44, 24),
+                if r.held { GOLD } else { [89, 120, 139, 255] },
+            );
+            for i in 0..4 {
+                s.fill(
+                    Rect::new(end - 12, y - 10 + 6 * i, 12, 3),
+                    [251, 212, 111, 255],
+                );
+            }
+            self.center(
+                381,
+                349,
+                SMALL,
+                BLUE,
+                if r.held {
+                    "Choisis le port"
+                } else if r.socket.is_none() {
+                    "Câble libre"
+                } else {
+                    "Câble branché"
+                },
+            );
+        }
         if d.task == Video && !d.won {
             let v = &d.display;
             let live = v.status().is_ok();
