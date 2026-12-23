@@ -78,7 +78,7 @@ pub struct Stay {
     pub reserved: bool,
     pub clues: u8,
     pub repaired: bool,
-    // Bits 0..5: shops, 6..8: City CIEL, 9..11: secure door, 12..13: studio, 14: HDMI.
+    // Bits 0..5: shops, 6..8: City CIEL, 9..11: secure door, 12..13: studio, 14: HDMI, 15: RJ45.
     pub progress: u16,
 }
 impl Stay {
@@ -86,7 +86,6 @@ impl Stay {
         self.clues <= 15
             && (!self.repaired || self.clues == 15)
             && (self.reserved || (self.zone != Zone::Local && self.clues == 0))
-            && self.progress < 32768
     }
 }
 use Zone::*;
@@ -213,6 +212,7 @@ impl Zone {
                 const {
                     &[
                         point(376., 532., "Port Ethernet", Port),
+                        point(700., 532., "Maintenance", Repair),
                         point(1020., 532., "Relier le réseau", Link),
                     ]
                 }
