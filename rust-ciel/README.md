@@ -7,7 +7,7 @@ Ce prototype Rust/SDL2 fonctionne hors ligne en 800 × 480. Il reprend la place 
 Utiliser Raspberry Pi OS **64 bits** avec bureau (Bookworm ou plus récent). Extraire le ZIP puis ouvrir un terminal dans `Console_CIEL_Rust/`.
 
 ```bash
-sh Essai_separe.sh  # profils de comparaison dans ~/ciel-essai-diagnostic/
+sh Essai_separe.sh  # profils de comparaison dans ~/ciel-essai-tiloloti/
 # Pour utiliser les profils habituels après sauvegarde du dossier
 sh Lancer_Console_CIEL.sh
 ```
@@ -18,7 +18,11 @@ Si le lancement échoue, vérifier que `dpkg --print-architecture` affiche `arm6
 
 ## Accueil, Jeux, Profils et Paramètres
 
-Le grand bouton **Reprendre** ouvre la dernière position enregistrée. Sans profil actif, il propose de créer ou de choisir un profil. **Jeux** donne le même accès au clavier. Le compteur regroupe les sept ateliers des boutiques, les trois postes de City CIEL et les deux exercices du studio. Le câblage de la porte reste indépendant.
+Le ZIP tiloloti comprend le compteur désactivable avec F3 ou au toucher. Le dossier [compteur-fps](compteur-fps/) reste amovible dans le dépôt. La compilation Cargo standard l’omet. Pour le réintégrer, lancer `python3 compteur-fps/preparer.py /tmp/ciel-avec-mesures` avec une destination neuve, puis compiler dans ce dossier. Le ZIP embarque les sources déjà préparées.
+
+Voir [le guide des commandes](COMMANDES.md) pour le test des boutons et la configuration facultative des axes. GPIO désactivé par défaut.
+
+Le grand bouton **Reprendre** ouvre la dernière position enregistrée. Sans profil actif, il propose de créer ou de choisir un profil. **Jeux** donne le même accès au clavier. Le compteur regroupe les huit ateliers des boutiques, les trois postes de City CIEL et les deux exercices du studio. Le câblage de la porte reste indépendant.
 
 Sur l’accueil, **Où sont les ateliers ?** ou **F1** indique les directions depuis la fontaine et le détail des validations par lieu. Toucher **Retour** ou appuyer sur Échap pour fermer l’aide. Le bouton Plan situe les boutiques CIEL, le lycée, le Ritz et Sudo Hack. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
 
@@ -42,13 +46,13 @@ Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans 
 
 **Manette SDL2.** Utilise la croix ou le stick gauche pour naviguer, A pour confirmer, B pour revenir, Y pour l’aide, Start pour la pause et une gâchette haute pour sprinter. Le stick droit déplace un pointeur jaune. A clique à cet endroit, y compris sur le clavier AZERTY. Une direction à la croix ou au stick gauche masque le pointeur.
 
-**Performance.** Activé par défaut, ce mode anime uniquement les jets à six images par seconde au lieu de douze. Le réglage de réduction des animations reste prioritaire. La simulation et la marche gardent leur cadence. Les quatre fonds à zoom fixe sont déjà préparés en 896 × 589. Pour les régénérer hors jeu avec ImageMagick, exécuter `sh tools/bake-floors.sh`.
+**Performance.** Activé par défaut, ce mode anime uniquement les jets à six images par seconde au lieu de douze. Le réglage de réduction des animations reste prioritaire. La simulation et la marche gardent leur cadence. Les fonds des trois boutiques et du studio sont préparés en 896 × 589, ceux de dix commerces en 952 × 626. Pour les régénérer hors jeu avec ImageMagick, exécuter `sh tools/bake-floors.sh`.
 
 ## Ville et activités
 
 **18 entrées sur la carte.** Approcher une porte, toucher Entrer ou appuyer sur Espace. Les sorties ramènent sur le trottoir. Les dix commerces et lieux publics de quartier sont visitables, ainsi que le hall du Ritz, le bâtiment A, le hall Sudo Hack, le lycée, la maison du web designer et les trois boutiques. L’internat reste en travaux. Une ancienne partie dans le local du Ritz peut ressortir par le bas. La réservation et le diagnostic du Ritz restent archivés.
 
-Les boutiques se trouvent sur le côté sud du bâtiment A, à l’ouest de la fontaine. Les boutiques disposent de deux postes, avec un troisième en informatique. Utiliser Espace, puis les boutons ou les flèches et Entrée. Échap quitte un exercice. Après la correction, Rejouer conserve la validation.
+Les boutiques se trouvent sur le côté sud du bâtiment A, à l’ouest de la fontaine. Les boutiques disposent de deux postes, avec un troisième en informatique et en réseau. Utiliser Espace, puis les boutons ou les flèches et Entrée. Échap quitte un exercice. Après la correction, Rejouer conserve la validation.
 
 | Lieu | Poste gauche | Poste droit |
 | --- | --- | --- |
@@ -57,9 +61,11 @@ Les boutiques se trouvent sur le côté sud du bâtiment A, à l’ouest de la f
 | Réseau | Déplacer le cordon du PC sur le switch Ethernet | Relier PC et serveur au même VLAN |
 | Studio web, au nord-est | Corriger le titre avec Nora | Réparer le lien vers la section Projets |
 
+**Maintenance au centre de la boutique Réseau.** Repère la fiche libre, reconnecte le PC sur le réseau Atelier, demande un bail DHCP et réalise un ping simulé. Le voyant et l’adresse du PC changent selon le raccordement. Touche de nouveau la fiche pour la retirer. Aucun accès au réseau réel. Chaque mission donne un badge unique. Le compteur de 13 badges est calculé à partir des réussites du profil, y compris les anciennes. Aucun doublon au rejeu.
+
 **Écran noir au centre de la boutique informatique.** Repère la sortie de la tour et l’entrée du moniteur. Touche la prise occupée pour retirer la fiche, puis la nouvelle prise. Règle la source, observe le signal et valide avec Tester l’affichage. La réussite est enregistrée pour le profil actif.
 
-**Tour éteinte.** Le vendeur fournit les pièces. Touche la fiche à gauche, puis le panneau. Libère les deux loquets de chaque barrette et dépose chaque ancienne pièce sur le tapis. Ouvre le kit, sélectionne une pièce puis touche son emplacement. Compare le repère orange de l’encoche et du support. Utilise Retourner si nécessaire. Appuie aux deux extrémités, vérifie les loquets, remets le panneau, rebranche et démarre avec ON. Au clavier, déplace le cadre jaune avec les flèches et confirme avec Entrée. Les sauvegardes du PC en réparation et la restauration du SSD sont simulées.
+**Tour éteinte.** Le vendeur fournit les pièces. Touche la fiche à gauche, puis le panneau. Libère les deux loquets de chaque barrette et dépose chaque ancienne pièce sur le tapis. Ouvre le kit, sélectionne une pièce puis touche son emplacement. Compare le repère orange de l’encoche et du support. Utilise Retourner si nécessaire. Appuie aux deux extrémités, vérifie les loquets, remets le panneau, rebranche et démarre avec ON. Au clavier, déplace le cadre jaune avec les flèches et confirme avec Entrée. Pour le SSD, touche Visser avant le contrôle de fixation. Les sauvegardes du PC en réparation et la restauration du SSD sont simulées.
 
 **Studio web.** Touche le code pour déplacer le curseur, puis utilise Effacer et le clavier AZERTY ou le clavier physique. Tester ou Entrée actualise l’aperçu. Le mini-éditeur accepte un titre ou un lien simple sur deux lignes (55 caractères). Le rendu local ne lance aucun script et ne suit aucune URL. Le niveau du titre et la cible du lien sont vérifiés en Rust.
 
@@ -73,6 +79,8 @@ Les boutiques se trouvent sur le côté sud du bâtiment A, à l’ouest de la f
 - Les trois boutiques et les intérieurs des dix façades décoratives sont des ajouts. Les salles de visite libre ne lancent pas les anciens chapitres ni les épreuves Sudo Hack. Le fichier `tools/rooms.mjs` sert uniquement à préparer les décors depuis le dépôt avec Node et ImageMagick. Toutes les images requises par le jeu et la compilation sont incluses.
 
 ## Sauvegardes locales
+
+**La première validation du dépannage RJ45 passe le profil en v7. Les anciennes versions ne peuvent pas relire ce profil.** Le bit 15 du champ progress indique ce badge. Le chargement seul ne convertit aucun profil.
 
 Les fichiers texte UTF-8 portent une signature et une version. Les profils AZERTY v1, Ritz v3 et Ville v4 restent lisibles, validations comprises. **Après la réussite HDMI, le profil est en v6. Fluidité ne relit pas la v6. Utiliser Essai_separe.sh pour comparer les versions sans modifier le dossier habituel.** La v5 est utilisée dans le studio ou dès la validation d’un exercice web. Ville ne peut pas lire un profil v5. Une ancienne position sous le nouveau bâtiment est replacée devant sa porte. Pour garder la possibilité de revenir à l’ancienne version, copier le dossier avant de jouer ou utiliser le dossier d’essai indiqué plus bas. Ils se trouvent dans `$XDG_DATA_HOME/console-ciel-rust/`, ou par défaut dans `~/.local/share/console-ciel-rust/`.
 
@@ -140,7 +148,7 @@ Le binaire est produit dans `target/aarch64-unknown-linux-gnu/release/console-ci
 
 ### Rejouer les mesures Linux
 
-Le dossier `mesures/` du paquet contient le compte rendu et les séries brutes. Les chiffres proviennent du PC virtuel. Pour répéter le protocole dans une session X11 à 800 × 480, placer les sources de Fluidité `c58ba5f5` dans un dossier voisin nommé `reference`. Utiliser Python 3, Rust et les bibliothèques de compilation indiquées plus haut. Depuis les nouvelles sources, exécuter les deux commandes sans utiliser le clavier ni déplacer la fenêtre pendant les séries.
+Le dossier `mesures/` du paquet contient le compte rendu et les séries brutes. Les chiffres proviennent du PC virtuel. Pour répéter le protocole dans une session X11 à 800 × 480, placer les sources avec compteur `7253d5cd` dans un dossier voisin nommé `reference`. Utiliser Python 3, Rust et les bibliothèques de compilation indiquées plus haut. Depuis les nouvelles sources, exécuter les deux commandes sans utiliser le clavier ni déplacer la fenêtre pendant les séries.
 
 ```bash
 python3 tools/measure.py ../reference avant.csv
@@ -153,7 +161,7 @@ Le script instrumente une copie temporaire de la boucle, force le rendu logiciel
 
 Les sprites et le sol reprennent `console-ciel/assets/art/character/walk.png` et `console-ciel/assets/art/town_ground/courtyard.png` de la référence Godot 4.6.3, commit `e705bb06`. Une collision a été ajoutée pour le studio. Les 93 formes de collision initiales, le zoom de 0,68 et la suspension de l’animation de l’eau hors champ sont conservés. Le rendu vise 30 images/s et la simulation utilise un pas de 1/60 s. La ville ne redimensionne que la partie visible du sol, avec une marge de filtrage. À l’arrêt, le rendu suit les changements de sprite, de jet d’eau et d’interface. Les mouvements de souris seuls ne déclenchent plus de dessin.
 
-En ville, seule la dernière petite salle reste disponible pour une nouvelle entrée. La limite est de 1 288 000 pixels, soit 4,91 Mio de données RGBA brutes, hors surcoût éventuel du pilote. Un autre intérieur ou le retour au lanceur libère cette texture. Quand Entrer apparaît devant une boutique CIEL ou le studio, un seul décodage PNG peut démarrer en arrière-plan. SDL crée la texture à l’entrée. Si la préparation est inachevée, l’entrée attend la fin du décodage. Le tampon temporaire peut coexister avec la texture pendant son transfert. Le mode Performance dispose de son propre fichier et le diagnostic HDMI utilise la version 6 du profil.
+En ville, seule la dernière petite salle reste disponible pour une nouvelle entrée. La limite est de 1 288 000 pixels, soit 4,91 Mio de données RGBA brutes, hors surcoût éventuel du pilote. Un autre intérieur ou le retour au lanceur libère cette texture. Le décodage PNG peut commencer à 175 unités de la porte des quatorze petits intérieurs, avant la zone d’action de 110 unités. Un transfert SDL anticipé est possible quand le PNG est prêt et qu’il reste au moins la moitié du budget d’image. Si la préparation est inachevée, l’entrée attend la fin du décodage. Le tampon temporaire peut coexister avec la texture pendant son transfert. Le mode Performance dispose de son propre fichier et le diagnostic HDMI utilise la version 6 du profil.
 
 Les scènes Blender 4.3.2 et leurs rendus PNG sont dans `assets/ateliers/`. Le fichier `tour.blend` regroupe le décor et les pièces de l’atlas manipulées par Rust. Les scènes `facade.blend` et `studio.blend` contiennent la maison et les postes. Pour reproduire ces ressources dans un dossier de travail, utiliser `blender -b -t 4 --python tools/ateliers.py -- sortie-ateliers`. Le jeu utilise les PNG intégrés au binaire.
 
