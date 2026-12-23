@@ -4,6 +4,7 @@ use crate::{app::Action, platform::Rect, rooms::Stay};
 pub enum Task {
     Ram,
     Video,
+    Repair,
     Heading,
     WebLink,
     Ssd,
@@ -28,6 +29,7 @@ impl Task {
     pub fn bit(self) -> u16 {
         match self {
             Video => return 1 << 14,
+            Repair => return 1 << 15,
             Heading => return 1 << 12,
             WebLink => return 1 << 13,
             _ => (),
@@ -44,6 +46,7 @@ impl Task {
             }
             WebLink => "Nora · Répare mon lien vers la section projets. Garde son texte.",
             Ram | Ssd => "",
+            Repair=>"PC hors ligne. Repère la fiche libre, raccorde le PC au réseau Atelier et teste le serveur.",
             Video=>"Tour sans vidéo intégrée. Débranche la fiche, relie la carte graphique et règle la source.",
             Disk => {
                 "Serveur arrêté, copie vérifiée. Repère le disque en panne avant de le retirer."
@@ -66,6 +69,7 @@ impl Task {
     }
     pub fn solution(self) -> &'static str {
         match self {
+            Repair=>"Le câble fournit la liaison physique. Le DHCP attribue une adresse du réseau Atelier. Le ping confirme que le serveur répond. Un voyant allumé seul ne suffit pas.",
             Video=>"Le processeur de cette tour n’a pas de circuit vidéo. Seule la carte graphique émet un signal. La source sélectionnée doit correspondre à la prise utilisée sur le moniteur.",
             Ram=>"Les deux barrettes sont détectées. L’encoche indique le sens de pose et les loquets maintiennent les contacts en place.",
             Ssd=>"Le nouveau SSD est détecté. La copie vérifiée permet de retrouver le système et ses fichiers.",
@@ -128,7 +132,60 @@ impl DisplayLink {
         }
     }
 }
+#[derive(Default)]
+pub struct RepairState {
+    pub held: bool,
+    pub socket: Option<usize>,
+    pub lease: bool,
+}
+impl RepairState {
+    pub fn status(&self) -> &'static str {
+        match (self.socket, self.lease) {
+            (None, _) => "Pas de liaison",
+            (Some(2), _) => "Port désactivé",
+            (Some(0), true) => "192.168.10.42 /24",
+            (Some(1), true) => "192.168.20.42 /24",
+            _ => "Lien actif · sans IP",
+        }
+    }
+    fn operate(&mut self, i: usize) -> Result<&'static str, &'static str> {
+        match i {
+            0 => {
+                self.held = true;
+                self.lease = false;
+                self.socket = None;
+                Ok("Fiche en main. Touche un port du commutateur.")
+            }
+            1..=3 if self.held => {
+                self.socket = Some(i - 1);
+                self.held = false;
+                if i == 3 {
+                    Err("Port coupé. Reprends la fiche et choisis un port actif.")
+                } else {
+                    Ok("Le voyant s’allume. Demande une adresse au serveur DHCP.")
+                }
+            }
+            1..=3 => Err("Touche la fiche RJ45 pour la prendre ou la débrancher."),
+            _ if matches!(self.socket, Some(0 | 1)) => {
+                self.lease = true;
+                Ok("Adresse reçue. Compare le réseau à celui du serveur, puis envoie un ping.")
+            }
+            _ => Err("Aucun lien physique. Vérifie le câble et le voyant du port."),
+        }
+    }
+    fn ping(&self) -> Result<(), &'static str> {
+        match (self.socket, self.lease) {
+            (None, _) => Err("Fiche débranchée. Sélectionne le connecteur RJ45."),
+            (Some(2), _) => Err("Le port est désactivé. Reprends la fiche."),
+            (_, false) => Err("Pas encore d’adresse IP. Lance le DHCP."),
+            (Some(0), true) => Ok(()),
+            _ => Err("Réseau invité isolé. Reprends la fiche et change de port."),
+        }
+    }
+}
 pub struct Activity {
+    pub repair: RepairState,
+    pub first_badge: bool,
     pub display: DisplayLink,
     drive: Drive,
     spare: bool,
@@ -175,6 +232,8 @@ impl Activity {
                 input: Some(1),
                 source: 0,
             },
+            repair: RepairState::default(),
+            first_badge: false,
             drive: Drive::Fault,
             spare: false,
             bench: matches!(task, Ram | Ssd).then(|| crate::bench::Bench::new(task == Ssd)),
@@ -253,6 +312,36 @@ impl Activity {
             let row = |i: usize| Rect::new(40, 119 + 51 * i as i32, 720, 47);
             let run = match self.task {
                 Ram | Ssd | Heading | WebLink => return buttons,
+                Repair => {
+                    add(
+                        Rect::new(48, 244, 213, 53),
+                        if self.repair.socket.is_some() {
+                            "Retirer la fiche"
+                        } else if self.repair.held {
+                            "Fiche en main"
+                        } else {
+                            "Fiche RJ45"
+                        }
+                        .into(),
+                        self.repair.held,
+                    );
+                    for (i, name) in ["P1 · Atelier", "P2 · Invités", "P3 · Coupé"]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        add(
+                            Rect::new(540, 153 + i as i32 * 67, 207, 54),
+                            name.into(),
+                            self.repair.socket == Some(i),
+                        );
+                    }
+                    add(
+                        Rect::new(48, 310, 213, 54),
+                        "Demander DHCP".into(),
+                        self.repair.lease,
+                    );
+                    "Ping 192.168.10.5"
+                }
                 Video => {
                     let v = &self.display;
                     for (i, t) in ["Carte mère", "Carte graphique", "HDMI 1", "HDMI 2"]
@@ -462,6 +551,7 @@ impl Activity {
             };
         }
         let error = match self.task {
+            Repair => return self.repair.ping(),
             Video => return self.display.status(),
             Disk if self.drive != Drive::Installed => {
                 "Repère l’alerte SMART et les erreurs de lecture."
@@ -543,6 +633,7 @@ impl Activity {
                 self.message = r.err().unwrap_or("");
                 if r == Ok(true) {
                     self.cursor = 0;
+                    self.first_badge = self.task.bit() != 0 && stay.progress & self.task.bit() == 0;
                     self.won = true;
                     stay.progress |= self.task.bit();
                 }
@@ -612,6 +703,7 @@ impl Activity {
                     self.message = "Configuration appliquée. Choisis un équipement et une cible.";
                 }
                 Ok(()) => {
+                    self.first_badge = self.task.bit() != 0 && stay.progress & self.task.bit() == 0;
                     self.won = true;
                     self.cursor = 0;
                     stay.progress |= self.task.bit();
@@ -624,6 +716,13 @@ impl Activity {
             return StayHere;
         }
         match self.task {
+            Repair => match self.repair.operate(i) {
+                Ok(msg) => self.message = msg,
+                Err(msg) => {
+                    self.error = true;
+                    self.message = msg;
+                }
+            },
             Video => {
                 let v = &mut self.display;
                 let result = match i {
@@ -640,11 +739,10 @@ impl Activity {
                         self.message = msg;
                     }
                     Ok(()) => {
-                        self.message = if v.status().is_ok() {
-                            "Image reçue. Lance le test pour valider."
-                        } else {
-                            "Touche la prise active pour libérer la fiche. Source change l’entrée."
-                        }
+                        self.message = v
+                            .status()
+                            .err()
+                            .unwrap_or("Image reçue. Lance le test pour valider.");
                     }
                 }
             }
@@ -680,6 +778,11 @@ impl Activity {
                 self.message = "Lance le diagnostic de la baie 03.";
             }
             Backup | Disk => {
+                self.message=match (self.task,i){
+                    (Disk,2)=>"Alerte SMART et erreurs de lecture. Isole la baie avant de remplacer le disque.",
+                    (Disk,_)=>"Aucune alerte SMART. Compare le nombre d’erreurs avec les autres disques.",
+                    _=>"Copie choisie. Restaure dans TEST pour vérifier les fichiers sans écraser les originaux.",
+                };
                 self.selected = Some(i);
                 self.sandbox.clear();
             }
@@ -701,6 +804,13 @@ impl Activity {
                     } else if self.task == Wires && socket != 2 - k {
                         self.message = "Les couleurs doivent correspondre.";
                     } else {
+                        self.message = if self.task == Wires {
+                            "Connexion correcte."
+                        } else if socket == 2 {
+                            "Voyant orange. Le port invité est isolé du réseau Atelier."
+                        } else {
+                            "Voyant vert. Teste la communication quand les liaisons sont prêtes."
+                        };
                         self.cables[k] = Some(socket);
                         self.selected = None;
                         if self.task == Wires {
