@@ -116,9 +116,10 @@ impl Art {
         if let Some((_, old)) = self.room.take() {
             s.release(old);
         }
+        let bgra = s.bgra;
         if let Ok(decode) = std::thread::Builder::new()
             .name("ciel-png".into())
-            .spawn(move || Pixels::decode(zone.map().art))
+            .spawn(move || Pixels::decode(zone.map().art, bgra))
         {
             self.incoming = Some(Incoming { zone, decode });
         }
@@ -184,7 +185,7 @@ impl Art {
                 .take()
                 .filter(|pending| pending.zone == zone)
                 .and_then(|pending| pending.decode.join().ok());
-            let pixels = ready.unwrap_or_else(|| Pixels::decode(zone.map().art))?;
+            let pixels = ready.unwrap_or_else(|| Pixels::decode(zone.map().art, s.bgra))?;
             let texture = Self::upload_room(s, zone, pixels)?;
             self.room = Some((zone, texture));
         }
