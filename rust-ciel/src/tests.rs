@@ -1052,3 +1052,47 @@ fn hdmi_repair_retry_replay_and_upgrade() {
     assert_eq!(again.game.stay.progress, Video.bit());
     assert_eq!(crate::menu::progress(&again), (1, 12));
 }
+
+#[test]
+fn handheld_keyboard_and_test_panel() {
+    let dir = Scratch::new();
+    let mut app = dir.launch();
+    press(&mut app, &[Click(550, 400), Select]);
+    assert_eq!(app.panel, Panel::Test);
+    press(
+        &mut app,
+        &[Click(200, 265), Confirm, Vertical(true), Text('a')],
+    );
+    assert_eq!(app.panel, Panel::Test);
+    assert!(app.profiles.is_empty());
+    press(&mut app, &[Click(707, 23), Click(400, 317)]);
+    assert_eq!(app.panel, Panel::Test);
+    press(
+        &mut app,
+        &[
+            Back,
+            Back,
+            Click(201, 279),
+            Help,
+            Cursor(true),
+            PadAccept,
+            Erase,
+            Help,
+            PadAccept,
+        ],
+    );
+    assert_eq!(app.input, "Z");
+    for _ in 0..7 {
+        app.action(Cursor(true));
+    }
+    app.action(PadAccept);
+    for _ in 0..3 {
+        app.action(Vertical(true));
+    }
+    for _ in 0..4 {
+        app.action(Cursor(false));
+    }
+    press(&mut app, &[PadAccept, Select]);
+    assert_eq!(dir.launch().profile().unwrap().name, "Zoé");
+    assert_eq!(app.page, Page::Play);
+}
