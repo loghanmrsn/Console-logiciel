@@ -608,6 +608,8 @@ fn solve(app: &mut App, t: Task) {
                     (660, 319),
                     (650, 295),
                     (200, 356),
+                    (640, 444), // missing screw
+                    (379, 357),
                     (640, 444),
                     (640, 444),
                     (55, 355),
@@ -871,7 +873,7 @@ fn home_guide_resume_and_shared_settings_survive_relaunch() {
     solve(&mut app, Ram);
     press(&mut app, &[Back, Back, Click(550, 405)]);
     assert_eq!(app.page, Page::Menu);
-    assert_eq!(crate::menu::progress(&app), (1, 12));
+    assert_eq!(crate::menu::progress(&app), (1, 13));
     let original = fs::read(dir.profile(&app)).unwrap();
     press(
         &mut app,
@@ -887,7 +889,7 @@ fn home_guide_resume_and_shared_settings_survive_relaunch() {
     let mut again = dir.launch();
     assert!(again.game.reduce_motion && again.fullscreen);
     assert_eq!(fs::read(dir.profile(&again)).unwrap(), original);
-    assert_eq!(crate::menu::progress(&again), (1, 12));
+    assert_eq!(crate::menu::progress(&again), (1, 13));
     press(&mut again, &[Help, Confirm, Click(210, 278)]);
     assert_eq!(again.page, Page::Play);
     assert_eq!(again.game.stay.zone, Hardware);
@@ -900,12 +902,12 @@ fn progress_ignores_partial_lock_and_tracks_selected_profile() {
     let mut app = first_player(&dir);
     app.game.stay.progress = 0xE00 | Heading.bit() | Ip4.bit() | Ssd.bit();
     press(&mut app, &[Back, Click(550, 405)]);
-    assert_eq!(crate::menu::progress(&app), (3, 12));
+    assert_eq!(crate::menu::progress(&app), (3, 13));
     press(&mut app, &[Click(400, 405), Click(400, 312)]);
     type_name(&mut app, "Alice");
-    assert_eq!(crate::menu::progress(&app), (0, 12));
+    assert_eq!(crate::menu::progress(&app), (0, 13));
     press(&mut app, &[Click(400, 405), Next, Confirm]);
-    assert_eq!(crate::menu::progress(&app), (3, 12));
+    assert_eq!(crate::menu::progress(&app), (3, 13));
 }
 
 #[test]
@@ -1050,7 +1052,7 @@ fn hdmi_repair_retry_replay_and_upgrade() {
         .starts_with("CIEL PROFILE 6"));
     let again = dir.launch();
     assert_eq!(again.game.stay.progress, Video.bit());
-    assert_eq!(crate::menu::progress(&again), (1, 12));
+    assert_eq!(crate::menu::progress(&again), (1, 13));
 }
 
 #[test]
@@ -1095,4 +1097,57 @@ fn handheld_keyboard_and_test_panel() {
     press(&mut app, &[PadAccept, Select]);
     assert_eq!(dir.launch().profile().unwrap().name, "Zoé");
     assert_eq!(app.page, Page::Play);
+}
+
+#[test]
+fn repair_wrong_network_retry_replay_exit_and_two_profiles() {
+    let dir = Scratch::new();
+    let mut app = first_player(&dir);
+    station(&mut app, Ethernet, Repair);
+    for i in [5, 0, 3, 4, 0, 2, 4, 5] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().error);
+    assert_eq!(dir.launch().game.stay.progress, 0);
+    for i in [0, 1, 5] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().error);
+    for i in [4, 5] {
+        tap(&mut app, i);
+    }
+    assert!(app.activity.as_ref().unwrap().first_badge);
+    assert!(fs::read_to_string(dir.profile(&app))
+        .unwrap()
+        .starts_with("CIEL PROFILE 7"));
+    assert_eq!(dir.launch().game.stay.progress, Repair.bit());
+    for i in [0, 0, 1, 4, 5] {
+        tap(&mut app, i);
+    }
+    let a = app.activity.as_ref().unwrap();
+    assert!(a.won && !a.first_badge);
+    app.action(Back);
+    travel(&mut app, V(0., 1.), 60);
+    app.action(Space);
+    assert_eq!(app.game.stay.zone, Place);
+    press(&mut app, &[Back, Next, Confirm, Next, Confirm]);
+    type_name(&mut app, "Alice");
+    assert_eq!(crate::menu::progress(&app), (0, 13));
+    let mut restart = dir.launch();
+    assert_eq!(restart.game.stay.progress, 0);
+    press(&mut restart, &[Next, Confirm, Next, Confirm]);
+    assert_eq!(crate::menu::progress(&restart), (1, 13));
+    assert_eq!(restart.game.stay.zone, Place);
+}
+#[test]
+fn every_badge_is_unique_and_door_wires_never_count() {
+    let mut bits = 0;
+    for task in [
+        Ram, Ssd, Disk, Backup, Port, Link, Ip4, Ip6, Routing, Heading, WebLink, Video, Repair,
+    ] {
+        assert_eq!(task.bit().count_ones(), 1);
+        assert_eq!(task.bit() & bits, 0);
+        bits |= task.bit();
+    }
+    assert_eq!(bits, 0xf1ff);
 }
