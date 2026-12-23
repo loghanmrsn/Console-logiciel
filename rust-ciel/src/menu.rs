@@ -129,7 +129,7 @@ impl<'a> Menu<'a> {
         };
         self.text(46, 136, NORMAL, MUTED, place);
         let (done, total) = progress(app);
-        self.text(46, 185, SMALL, BLUE, "ATELIERS VALIDÉS");
+        self.text(46, 185, SMALL, BLUE, "BADGES ATELIERS");
         let score = format!("{done} / {total}");
         self.text(370 - self.width(NORMAL, &score), 185, NORMAL, INK, &score);
         for i in 0..total {
@@ -159,8 +159,8 @@ impl<'a> Menu<'a> {
             (
                 "←  Ouest",
                 "Boutiques CIEL",
-                "Sous le bâtiment A, de gauche à droite : informatique, serveurs, réseau.",
-                0x403fu16,
+                "Sous le bâtiment A, entre dans Réseau et vise le poste central RJ45.",
+                0xc03fu16,
             ),
             (
                 "↑  Nord",
@@ -575,11 +575,11 @@ fn characters(shift: bool) -> impl Iterator<Item = (Rect, char)> {
     })
 }
 
-// Seven shop stations, three lab stations and two web exercises. The three
+// Eight shop stations, three lab stations and two web exercises. The three
 // wiring bits track a door mechanism, not additional completed workshops.
 pub(crate) fn progress(app: &App) -> (i32, i32) {
     let bits = app.profile().map_or(0, |p| p.stay.progress);
-    ((bits & 0x71ff).count_ones() as i32, 12)
+    ((bits & 0xf1ff).count_ones() as i32, 13)
 }
 const PLAY: Rect = Rect::new(46, 245, 324, 66);
 const HELP: Rect = Rect::new(408, 256, 354, 56);
