@@ -7,40 +7,25 @@ pub struct Map {
     pub name: &'static str,
     pub size: V,
     pub zoom: f32,
+    pub obstacles: std::sync::OnceLock<Vec<crate::world::Body>>,
     pub walls: &'static str,
     pub art: &'static [u8],
 }
 
 // Shop floors are already sampled at the game's fixed zoom. Collision maps
 // keep their original world coordinates. No resize or extra assets at run time.
-macro_rules! floor {
-    (Hardware,$path:literal,$id:literal) => {
-        include_bytes!("../assets/compact/hardware.png")
-    };
-    (Storage,$path:literal,$id:literal) => {
-        include_bytes!("../assets/compact/storage.png")
-    };
-    (Ethernet,$path:literal,$id:literal) => {
-        include_bytes!("../assets/compact/ethernet.png")
-    };
-    (Web,$path:literal,$id:literal) => {
-        include_bytes!("../assets/compact/studio.png")
-    };
-    ($zone:ident,$path:literal,$id:literal) => {
-        include_bytes!(concat!("../assets/", $path, $id, ".png"))
-    };
-}
 macro_rules! maps {
-    ($($zone:ident,$path:literal,$id:literal,$name:literal,$w:literal,$h:literal,$z:expr;)+) => {
+    ($($zone:ident,$path:literal,$id:literal,$name:literal,$w:literal,$h:literal,$z:expr $(,$compact:literal)?;)+) => {
         #[derive(Clone, Copy, PartialEq, Debug)]
         pub enum Zone { $($zone,)+ }
         impl Zone {
             pub fn map(self) -> &'static Map {
                 // One address per room, even when LLVM inlines map() in multiple units.
-                static MAPS:&[Map]=&[$(Map {
+                static MAPS:[Map; [$(stringify!($zone)),+].len()]=[$(Map {
                     id:$id, name:$name,size:V($w,$h),zoom:$z,
+                    obstacles:std::sync::OnceLock::new(),
                     walls:include_str!(concat!("../assets/",$path,$id,".txt")),
-                    art:floor!($zone,$path,$id),
+                    art:include_bytes!(concat!("../assets/", $path, $($compact,)? $id, ".png")),
                 },)+];
                 &MAPS[self as usize]
             }
@@ -57,20 +42,20 @@ Local,"ritz/","hotel_it","Ritz · local",1400.,900.,0.8;
 School,"rooms/","school_reception","Louise Michel",1600.,1100.,0.8;
 A,"rooms/","room_01","Bâtiment A",1000.,520.,0.82;
 Ctf,"rooms/","ctf_lobby","Sudo Hack",1800.,1300.,0.72;
-Web,"ateliers/","studio","Studio web",1400.,920.,0.64;
-Hardware,"rooms/","hardware","Informatique",1400.,920.,0.64;
-Storage,"rooms/","storage","Serveurs",1400.,920.,0.64;
-Ethernet,"rooms/","ethernet","Réseau",1400.,920.,0.64;
-Bakery,"rooms/","bakery","Boulangerie",1400.,920.,0.68;
-Grocery,"rooms/","grocery","Épicerie du centre",1400.,920.,0.68;
-Pharmacy,"rooms/","pharmacy","Pharmacie",1400.,920.,0.68;
-Post,"rooms/","post","La Poste",1400.,920.,0.68;
-Cafe,"rooms/","cafe","Café des amis",1400.,920.,0.68;
-Mayor,"rooms/","mayor","Mairie",1400.,920.,0.68;
-Media,"rooms/","media","Médiathèque",1400.,920.,0.68;
-Library,"rooms/","library","Bibliothèque",1400.,920.,0.68;
-Flowers,"rooms/","flowers","Fleuriste",1400.,920.,0.68;
-Restaurant,"rooms/","restaurant","Restaurant",1400.,920.,0.68;
+Web,"ateliers/","studio","Studio web",1400.,920.,0.64,"../compact/";
+Hardware,"rooms/","hardware","Informatique",1400.,920.,0.64,"../compact/";
+Storage,"rooms/","storage","Serveurs",1400.,920.,0.64,"../compact/";
+Ethernet,"rooms/","ethernet","Réseau",1400.,920.,0.64,"../compact/";
+Bakery,"rooms/","bakery","Boulangerie",1400.,920.,0.68,"../compact/";
+Grocery,"rooms/","grocery","Épicerie du centre",1400.,920.,0.68,"../compact/";
+Pharmacy,"rooms/","pharmacy","Pharmacie",1400.,920.,0.68,"../compact/";
+Post,"rooms/","post","La Poste",1400.,920.,0.68,"../compact/";
+Cafe,"rooms/","cafe","Café des amis",1400.,920.,0.68,"../compact/";
+Mayor,"rooms/","mayor","Mairie",1400.,920.,0.68,"../compact/";
+Media,"rooms/","media","Médiathèque",1400.,920.,0.68,"../compact/";
+Library,"rooms/","library","Bibliothèque",1400.,920.,0.68,"../compact/";
+Flowers,"rooms/","flowers","Fleuriste",1400.,920.,0.68,"../compact/";
+Restaurant,"rooms/","restaurant","Restaurant",1400.,920.,0.68,"../compact/";
 Passage,"rooms/","school_passage","Couloir ateliers",3000.,700.,0.68;
 Workshop,"rooms/","school_workshop","1 · BAC PRO CIEL",2600.,1800.,0.66;
 Tne,"rooms/","school_tne","2 · 2TNE",2400.,1600.,0.68;
@@ -318,14 +303,14 @@ impl Game {
     pub fn nearby(&self) -> Option<Spot> {
         let zone = self.stay.zone;
         for e in ENTRANCES {
-            if zone == Place && (self.pos - e.outside).length() <= 110. {
+            if zone == Place && (self.pos - e.outside).squared() <= 110. * 110. {
                 return Some(Spot {
                     at: e.outside,
                     label: "Entrer",
                     interaction: Travel(e.room, e.spawn, Face::Up),
                 });
             }
-            if zone == e.room && (self.pos - e.exit).length() <= 120. {
+            if zone == e.room && (self.pos - e.exit).squared() <= 120. * 120. {
                 return Some(Spot {
                     at: e.exit,
                     label: "Sortir",
@@ -340,11 +325,11 @@ impl Game {
         zone.spots()
             .iter()
             .copied()
-            .filter(|s| (self.pos - s.at).length() <= 122.)
+            .filter(|s| (self.pos - s.at).squared() <= 122. * 122.)
             .min_by(|a, b| {
                 (self.pos - a.at)
-                    .length()
-                    .total_cmp(&(self.pos - b.at).length())
+                    .squared()
+                    .total_cmp(&(self.pos - b.at).squared())
             })
     }
     pub fn go(&mut self, zone: Zone, pos: V, face: Face) {
