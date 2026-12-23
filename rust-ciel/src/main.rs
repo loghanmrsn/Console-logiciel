@@ -1,6 +1,7 @@
 mod activities;
 mod app;
 mod bench;
+mod controls;
 mod editor;
 mod menu;
 mod pad;
@@ -340,6 +341,7 @@ fn main() -> Result<(), String> {
     let mut deadline = last;
     loop {
         let start = Instant::now();
+        s.pad.borrow_mut().testing = app.panel == Panel::Test;
         let (dir, fast, changed) = s.input(|event| app.action(event));
         app.apply_display(|yes| s.fullscreen(yes));
         if app.page == Page::Quit {
