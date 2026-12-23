@@ -7,10 +7,18 @@ Raspberry Pi OS 64 bits avec bureau, Bookworm ou plus récent
 
 sh Essai_separe.sh
 
-Les essais restent dans ~/ciel-essai-diagnostic/ après redémarrage.
+Les essais restent dans ~/ciel-essai-tiloloti/ après redémarrage.
 Pour jouer avec tes profils habituels, sauvegarde le dossier existant
 avant de lancer sh Lancer_Console_CIEL.sh. La première réussite HDMI
-passe le profil en v6. Fluidité ne sait pas relire cette version.
+passe le profil en v6. Le nouveau dépannage RJ45 passe le profil en v7.
+La version 7253d5cd ne relit pas la v7. Utilise Essai_separe.sh pour
+comparer les versions sans convertir tes profils habituels.
+
+F3 ou toucher le bandeau pour masquer ou retrouver les mesures.
+Paramètres → Tester les commandes affiche les boutons et les quatre axes.
+Le GPIO est désactivé par défaut. Lire COMMANDES.md avant toute activation.
+Au clavier virtuel, utiliser la croix puis A, Y pour Maj, X pour effacer
+et Select pour valider.
 
 Le premier lancement passe en plein écran sur une dalle 800 × 480.
 F11 change de mode. Le choix reste enregistré dans Paramètres.
@@ -24,7 +32,7 @@ Un clavier physique reste utilisable avec Entrée et Échap.
 
 Commandes du lanceur et du jeu
 - Reprendre ou Jeux ouvre ta partie. Sans profil actif, crée ou choisis
-  un profil. Le compteur regroupe 12 ateliers.
+  un profil. Le compteur regroupe 13 badges, un par atelier.
 - Touche « Où sont les ateliers ? » ou appuie sur F1 pour afficher
   les directions et ta progression par lieu.
 - Paramètres affiche le mode écran et les commandes. Touche un réglage
@@ -57,12 +65,15 @@ De gauche à droite
   débrancher le câble. Rebranche-le et vérifie la source de l’écran.
 - Serveurs : change le disque en panne ou restaure une copie dans le simulateur.
 - Réseau : corrige le port Ethernet et câble le PC et le serveur.
+  Au centre, ouvre Maintenance. Raccorde la fiche au réseau Atelier,
+  demande une adresse IP avec DHCP et teste le serveur avec le ping.
 
 Tour PC
 Débranche la fiche à gauche. Touche le panneau puis les loquets.
 Sélectionne la pièce, puis sa destination. Pose les anciennes pièces
 sur le tapis vert. Utilise Retourner pour aligner l’encoche orange.
 Appuie aux deux extrémités puis contrôle, referme et redémarre avec ON.
+Pour le SSD, utilise Visser avant le contrôle.
 
 Maison du web designer
 Sur le plan, cherche Studio web au nord-est, au-dessus du CTF.
