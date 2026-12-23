@@ -22,17 +22,24 @@ impl Default for Pad {
         Self {
             handle: std::ptr::null_mut(),
             held: 0,
+            controls: Default::default(),
+            axes: [0; 4],
+            testing: false,
             pointer: None,
         }
     }
 }
 pub struct Pad {
     handle: Handle,
-    held: u16,
+    pub held: u16,
+    pub axes: [i16; 4],
+    pub testing: bool,
+    pub controls: crate::controls::Controls,
     pointer: Option<(i32, i32)>,
 }
 impl Pad {
     pub fn init(&mut self) {
+        self.controls = crate::controls::Controls::load();
         if unsafe { SDL_InitSubSystem(0x2000) } == 0 {
             self.refresh();
         }
@@ -41,7 +48,9 @@ impl Pad {
         if !self.handle.is_null() {
             unsafe { SDL_GameControllerClose(self.handle) }
         }
-        *self = Self::default();
+        self.handle = std::ptr::null_mut();
+        self.held = 0;
+        self.pointer = None;
     }
     pub fn refresh(&mut self) {
         unsafe {
@@ -59,6 +68,9 @@ impl Pad {
             }
         }
     }
+    pub fn connected(&self) -> bool {
+        !self.handle.is_null()
+    }
     pub fn draw(&self, s: &Screen) {
         if let Some((x, y)) = self.pointer {
             s.fill(Rect::new(x - 6, y - 6, 13, 13), [26, 45, 65, 255]);
@@ -66,17 +78,24 @@ impl Pad {
         }
     }
     pub fn poll(&mut self, send: impl FnMut(Action)) -> (V, bool, bool) {
-        if self.handle.is_null() {
-            return (V::default(), false, false);
-        }
         let mut buttons = 0;
-        for i in [0, 1, 2, 3, 6, 9, 10, 11, 12, 13, 14] {
-            if unsafe { SDL_GameControllerGetButton(self.handle, i) } != 0 {
-                buttons |= 1 << i;
+        let mut axes = [0; 4];
+        if self.connected() {
+            for i in [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14] {
+                if unsafe { SDL_GameControllerGetButton(self.handle, i) } != 0 {
+                    buttons |= 1 << i;
+                }
+            }
+            axes = std::array::from_fn(|i| unsafe {
+                SDL_GameControllerGetAxis(self.handle, i as i32)
+            });
+            for (axis, bit) in [(4, 5), (5, 15)] {
+                if unsafe { SDL_GameControllerGetAxis(self.handle, axis) } > 12000 {
+                    buttons |= 1 << bit;
+                }
             }
         }
-        let axes =
-            std::array::from_fn(|i| unsafe { SDL_GameControllerGetAxis(self.handle, i as i32) });
+        let (buttons, axes) = self.controls.merge(buttons, axes);
         self.update(buttons, axes, send)
     }
     fn update(
@@ -87,6 +106,9 @@ impl Pad {
     ) -> (V, bool, bool) {
         use Action::*;
         let previous = self.pointer;
+        let digital = buttons;
+        let old = self.axes;
+        self.axes = [x, y, u, v];
         for (i, pressed) in [
             (11, y < -14000),
             (12, y > 14000),
@@ -98,12 +120,24 @@ impl Pad {
             }
         }
         let edge = buttons & !self.held;
+        let released = self.held & !buttons;
         self.held = buttons;
+        if self.testing {
+            self.pointer = None;
+            if buttons & 0x50 == 0x50 && edge & 0x50 != 0 {
+                send(Back);
+            }
+            return (
+                V::default(),
+                false,
+                edge != 0 || released != 0 || self.axes != old,
+            );
+        }
         let delta = |n: i16| {
-            if n.unsigned_abs() < 9000 {
+            if n == 0 {
                 0
             } else {
-                n as i32 / 3200
+                i32::from(n.signum()) * (1 + i32::from(n.unsigned_abs()) / 3400)
             }
         };
         if edge & 0x7800 != 0 {
@@ -113,10 +147,11 @@ impl Pad {
             self.pointer = Some(((a + delta(u)).clamp(0, 799), (b + delta(v)).clamp(0, 479)));
         }
         for (i, action) in [
-            (0, self.pointer.map_or(Confirm, |(a, b)| Click(a, b))),
+            (0, self.pointer.map_or(PadAccept, |(a, b)| Click(a, b))),
             (1, Back),
             (2, Erase),
             (3, Help),
+            (4, Select),
             (6, PauseKey),
             (11, Vertical(false)),
             (12, Vertical(true)),
@@ -127,10 +162,17 @@ impl Pad {
                 send(action);
             }
         }
-        let on = |i: u32| ((buttons >> i) & 1) as f32;
+        let on = |i: u32| ((digital >> i) & 1) as f32;
+        let axis = |buttons: f32, value: i16| {
+            if buttons != 0. {
+                buttons
+            } else {
+                (value as f32 / 28000.).clamp(-1., 1.)
+            }
+        };
         (
-            V(on(14) - on(13), on(12) - on(11)),
-            buttons & 0x600 != 0,
+            V(axis(on(14) - on(13), x), axis(on(12) - on(11), y)),
+            buttons & 0x8620 != 0,
             edge != 0 || previous != self.pointer,
         )
     }
@@ -144,7 +186,25 @@ fn pad_edges_pointer_and_sprint() {
         assert_eq!(dir, V(1., 0.));
         assert!(fast);
     }
-    assert_eq!(out, [Action::Confirm, Action::Cursor(true)]);
+    assert_eq!(out, [Action::PadAccept, Action::Cursor(true)]);
     pad.update(0, [0, 0, 32000, 0], |_| {});
     pad.update(1, [0; 4], |a| assert_eq!(a, Action::Click(410, 240)));
+}
+#[test]
+fn controller_test_swallows_presses_until_exit_chord() {
+    let mut pad = Pad {
+        testing: true,
+        ..Default::default()
+    };
+    let mut actions = vec![];
+    for bits in [1, 2, 4, 8, 16, 32, 64, 1 << 15, 0x50, 0x50] {
+        let (dir, fast, _) = pad.update(bits, [15000, 0, 18000, 0], |a| actions.push(a));
+        assert_eq!(dir, V::default());
+        assert!(!fast);
+    }
+    assert_eq!(actions, [Action::Back]);
+    pad.testing = false;
+    let (dir, fast, _) = pad.update(1 << 15, [14000, 0, 0, 0], |_| {});
+    assert_eq!(dir, V(0.5, 0.));
+    assert!(fast);
 }
