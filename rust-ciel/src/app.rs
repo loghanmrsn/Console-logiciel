@@ -17,6 +17,7 @@ pub enum Page {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Panel {
     Guide,
+    Test,
     None,
     Profiles,
     Settings,
@@ -50,6 +51,8 @@ pub const MENU: &[Choice] = &[
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Action {
     Help,
+    Select,
+    PadAccept,
     Cursor(bool),
     Previous,
     Next,
@@ -77,6 +80,8 @@ pub struct App {
     pub fullscreen: bool,
     pub change_display: bool,
     pub setting: usize,
+    pub key_focus: Option<(usize, usize)>,
+    pub feedback: &'static str,
     pub performance: bool,
     pub page: Page,
     pub panel: Panel,
@@ -144,6 +149,8 @@ impl App {
                 .unwrap_or(compact_screen),
             change_display: false,
             setting: 0,
+            key_focus: None,
+            feedback: "Appuie sur une touche ou touche l’écran.",
             performance: store
                 .performance()
                 .unwrap_or_else(|_| {
@@ -352,6 +359,58 @@ impl App {
         if self.page == Page::Quit {
             return;
         }
+        if matches!(self.panel, Panel::Create { .. }) {
+            match action {
+                Vertical(down) | Cursor(down) => {
+                    let (r, c) = self.key_focus.unwrap_or((1, 0));
+                    let row = if matches!(action, Vertical(_)) {
+                        (r + if down { 1 } else { 5 }) % 6
+                    } else {
+                        r
+                    };
+                    let len = crate::menu::key_count(row);
+                    let col = if r == row {
+                        (c + if down { 1 } else { len - 1 }) % len
+                    } else {
+                        c.min(len - 1)
+                    };
+                    self.key_focus = Some((row, col));
+                    return;
+                }
+                PadAccept => {
+                    let (r, c) = self.key_focus.unwrap_or((1, 0));
+                    self.action(crate::menu::key_action(r, c, self.shift));
+                    return;
+                }
+                Help => {
+                    self.action(Shift);
+                    return;
+                }
+                Select => {
+                    self.action(Confirm);
+                    return;
+                }
+                _ => (),
+            }
+        } else {
+            self.key_focus = None;
+        }
+        let action = match action {
+            PadAccept => Confirm,
+            Select if self.panel == Panel::Settings => {
+                self.panel = Panel::Test;
+                return;
+            }
+            Select
+                if self.page == Page::Play
+                    && self.activity.is_none()
+                    && self.game.stay.zone == Zone::Place =>
+            {
+                Click(700, 140)
+            }
+            Select => Help,
+            a => a,
+        };
         // A gesture starts only on the free game surface. An interaction,
         // a transition or losing focus always releases the virtual stick.
         match action {
@@ -488,8 +547,23 @@ impl App {
                     self.panel = Panel::None;
                 }
             }
+            Panel::Test => match action {
+                Back => self.panel = Panel::Settings,
+                _ => {
+                    self.feedback = match action {
+                        Next => "Direction suivante",
+                        Previous => "Direction précédente",
+                        Confirm => "Valider",
+                        Space => "Espace",
+                        Text(_) => "Clavier actif",
+                        Erase => "Effacer",
+                        _ => "Commande reçue",
+                    }
+                }
+            },
             Panel::Settings => match action {
-                Vertical(down) => self.setting = (self.setting + if down { 1 } else { 2 }) % 3,
+                Confirm | Space | Previous | Next if self.setting == 3 => self.panel = Panel::Test,
+                Vertical(down) => self.setting = (self.setting + if down { 1 } else { 3 }) % 4,
                 Confirm | Space | Previous | Next if self.setting == 2 => {
                     if self.store.set_performance(!self.performance).is_ok() {
                         self.performance = !self.performance;
