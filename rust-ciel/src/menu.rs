@@ -2,6 +2,7 @@
 use crate::app::{Action, App, Choice, Page, Panel};
 use crate::platform::{Rect, Screen, Texture};
 mod city;
+mod devices;
 mod workshop;
 use crate::activities::{Activity, Task};
 use crate::rooms::Zone;
@@ -216,7 +217,7 @@ impl<'a> Menu<'a> {
             );
         }
         self.footer(
-            "← →  Choisir       Entrée ou A  Valider       B  Retour       F11  Plein écran",
+            "Croix  Choisir    ·    A  Valider    ·    Y  Aide    ·    F11  Écran    ·    B  Retour",
         );
         if let Some(message) = app.message {
             self.panel(WARNING, Rect::new(56, 332, 688, 40));
@@ -268,25 +269,33 @@ impl<'a> Menu<'a> {
             );
             self.text(r.x + 26, r.y + 54, SMALL, MUTED, detail);
         }
-        self.text(43, 312, NORMAL, INK, "Commandes");
+        let test = setting(3);
+        self.panel(if app.setting == 3 { PRIMARY } else { BUTTON }, test);
+        self.center(
+            400,
+            test.y + 24,
+            NORMAL,
+            if app.setting == 3 { [255; 3] } else { BLUE },
+            "Tester les commandes    ·    Select",
+        );
         for (i, (label, description)) in [
             (
-                "Flèches ou ZQSD",
-                "Marcher   ·   Maj pour sprinter   ·   Échap ou P pour la pause",
+                "Marcher",
+                "ZQSD, flèches ou glisser   ·   Maj ou L/R pour sprinter",
             ),
             (
-                "Espace",
-                "Agir ou entrer   ·   Glisse pour marcher, touche pour agir.",
+                "Agir et pause",
+                "Espace, A ou toucher   ·   Échap, P ou Start pour la pause",
             ),
             (
-                "Clavier AZERTY",
-                "Touche les lettres, puis Valider. Maj change la prochaine lettre.",
+                "AZERTY",
+                "Toucher ou croix + A   ·   Y Maj   ·   X effacer   ·   Select valider",
             ),
         ]
         .iter()
         .enumerate()
         {
-            let y = 343 + i as i32 * 32;
+            let y = 360 + i as i32 * 30;
             self.text(43, y, SMALL, BLUE, label);
             self.text(209, y, SMALL, INK, description);
         }
@@ -337,6 +346,13 @@ impl<'a> Menu<'a> {
                 Rect::new(142, y, 516, 46),
             );
             self.text(161, y + 23, NORMAL, INK, &p.name);
+            self.text(
+                490,
+                y + 23,
+                SMALL,
+                BLUE,
+                &format!("{} / 13", (p.stay.progress & 0xf1ff).count_ones()),
+            );
             if Some(p.id) == app.profile().map(|p| p.id) {
                 self.text(590, y + 23, SMALL, BLUE, "Actif");
             }
@@ -397,8 +413,10 @@ impl<'a> Menu<'a> {
         );
         self.screen
             .fill(Rect::new(0, 150, 800, 330), [221, 231, 241, 255]);
-        for (r, c) in characters(app.shift) {
-            self.panel(BUTTON, r);
+        let (row, col) = app.key_focus.unwrap_or((1, 0));
+        let index = (0..row).map(key_count).sum::<usize>() + col;
+        for (i, (r, c)) in characters(app.shift).enumerate() {
+            self.panel(if i == index { FOCUS } else { BUTTON }, r);
             self.center(
                 r.x + r.w / 2,
                 r.y + r.h / 2,
@@ -407,9 +425,18 @@ impl<'a> Menu<'a> {
                 c.encode_utf8(&mut [0; 4]),
             );
         }
-        for (r, label, action) in CONTROLS {
+        for (i, (r, label, action)) in CONTROLS.into_iter().enumerate() {
             let active = action == Action::Confirm || (action == Action::Shift && app.shift);
-            self.panel(if active { PRIMARY } else { BUTTON }, r);
+            self.panel(
+                if active {
+                    PRIMARY
+                } else if row == 5 && col == i {
+                    FOCUS
+                } else {
+                    BUTTON
+                },
+                r,
+            );
             self.center(
                 r.x + r.w / 2,
                 r.y + r.h / 2,
@@ -492,6 +519,7 @@ impl<'a> Menu<'a> {
         match app.panel {
             Panel::Guide => self.guide(app),
             Panel::Settings => self.settings(app),
+            Panel::Test => self.devices(app),
             Panel::Profiles => self.profiles(app),
             Panel::Create { .. } | Panel::None => {}
         }
@@ -516,6 +544,18 @@ const CONTROLS: [(Rect, &str, Action); 4] = [
     (Rect::new(438, 416, 154, 52), "Effacer", Action::Erase),
     (Rect::new(600, 416, 182, 52), "Valider", Action::Confirm),
 ];
+
+pub(crate) fn key_count(r: usize) -> usize {
+    ROWS.get(r)
+        .map_or(CONTROLS.len(), |row| row.chars().count())
+}
+pub(crate) fn key_action(r: usize, c: usize, shift: bool) -> Action {
+    if r == ROWS.len() {
+        return CONTROLS[c].2;
+    }
+    let index = (0..r).map(key_count).sum::<usize>() + c;
+    Action::Text(characters(shift).nth(index).unwrap().1)
+}
 
 fn characters(shift: bool) -> impl Iterator<Item = (Rect, char)> {
     ROWS.iter().enumerate().flat_map(move |(row, letters)| {
@@ -563,6 +603,7 @@ fn setting(i: usize) -> Rect {
     match i {
         0 => Rect::new(36, 118, 356, 80),
         1 => Rect::new(36, 208, 728, 80),
+        3 => Rect::new(36, 295, 728, 48),
         _ => Rect::new(406, 118, 358, 80),
     }
 }
@@ -600,6 +641,7 @@ pub fn click(app: &mut App, x: i32, y: i32) {
             }
         }
         Panel::Guide => {}
+        Panel::Test => app.feedback = "Contact tactile ou clic reçu.",
         Panel::None if app.page == Page::Menu && hit(HELP) => app.action(Action::Help),
         Panel::None => {
             let selected = if app.page == Page::Menu && hit(PLAY) {
@@ -613,7 +655,7 @@ pub fn click(app: &mut App, x: i32, y: i32) {
             }
         }
         Panel::Settings => {
-            for i in 0..3 {
+            for i in 0..4 {
                 if hit(setting(i)) {
                     app.setting = i;
                     app.action(Action::Confirm);
