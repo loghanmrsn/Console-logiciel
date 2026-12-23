@@ -80,8 +80,20 @@ union Event {
     storage: [u64; 7],
     kind: u32,
 }
+// SDL_RendererInfo, queried once at startup.
+#[repr(C)]
+struct RendererInfo {
+    name: *const c_char,
+    flags: u32,
+    count: u32,
+    formats: [u32; 16],
+    max_width: i32,
+    max_height: i32,
+}
 #[link(name = "libSDL2-2.0.so.0", kind = "dylib", modifiers = "+verbatim")]
 extern "C" {
+    fn SDL_GetRendererInfo(renderer: Handle, info: *mut RendererInfo) -> i32;
+    fn SDL_GetWindowPixelFormat(window: Handle) -> u32;
     fn SDL_Init(flags: u32) -> i32;
     fn SDL_Quit();
     fn SDL_GetError() -> *const c_char;
@@ -175,14 +187,14 @@ pub struct Pixels {
     buf: Vec<u8>,
 }
 impl Pixels {
-    pub fn decode(data: &[u8]) -> Result<Self, String> {
+    pub fn decode(data: &[u8], bgra: bool) -> Result<Self, String> {
         unsafe {
             let mut png: Png = std::mem::zeroed();
             png.version = 1;
             if png_image_begin_read_from_memory(&mut png, data.as_ptr(), data.len()) == 0 {
                 return Err("En-tête PNG illisible".into());
             }
-            png.format = 3; // PNG_FORMAT_RGBA, straight alpha
+            png.format = if bgra { 0x13 } else { 3 }; // PNG_FORMAT_BGRA or PNG_FORMAT_RGBA
             let (w, h) = (png.width as i32, png.height as i32);
             if !(1..=2048).contains(&w) || !(1..=2048).contains(&h) {
                 return Err("Taille de texture invalide".into());
@@ -199,6 +211,7 @@ impl Pixels {
 }
 
 pub struct Screen {
+    pub bgra: bool,
     pub(crate) pad: std::cell::RefCell<crate::pad::Pad>,
     finger: std::cell::Cell<Option<i64>>,
     focused: std::cell::Cell<bool>,
@@ -227,6 +240,7 @@ impl Screen {
             check(SDL_Init(0x20))?; // SDL_INIT_VIDEO
             let mut s = Self {
                 window: null_mut(),
+                bgra: false,
                 pad: Default::default(),
                 finger: Default::default(),
                 focused: std::cell::Cell::new(true),
@@ -249,6 +263,12 @@ impl Screen {
             if s.renderer.is_null() {
                 return Err(error());
             }
+            // Match the native channel order for software blits. Let GPU
+            // renderers keep their existing RGBA upload path.
+            let mut info: RendererInfo = std::mem::zeroed();
+            s.bgra = SDL_GetRendererInfo(s.renderer, &mut info) == 0
+                && info.flags & 1 != 0
+                && matches!(SDL_GetWindowPixelFormat(s.window), 0x16161804 | 0x16362004);
             check(SDL_RenderSetLogicalSize(s.renderer, 800, 480))?;
             check(SDL_SetRenderDrawBlendMode(s.renderer, 1))?;
             s.pad.get_mut().init();
@@ -279,12 +299,13 @@ impl Screen {
         unsafe { SDL_DestroyTexture(texture.0) }
     }
     pub fn texture(&self, data: &[u8], smooth: bool) -> Result<Texture, String> {
-        self.upload(Pixels::decode(data)?, smooth)
+        self.upload(Pixels::decode(data, self.bgra)?, smooth)
     }
     pub fn upload(&self, pixels: Pixels, smooth: bool) -> Result<Texture, String> {
         let Pixels { w, h, buf } = pixels;
         unsafe {
-            let t = SDL_CreateTexture(self.renderer, 0x16762004, 0, w, h); // ABGR8888 on little endian
+            let format = if self.bgra { 0x16362004 } else { 0x16762004 };
+            let t = SDL_CreateTexture(self.renderer, format, 0, w, h);
             if t.is_null() {
                 return Err(error());
             }
@@ -467,6 +488,7 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
     unsafe { check(SDL_Init(0x4000)).unwrap() }; // SDL_INIT_EVENTS
     let screen = Screen {
         window: null_mut(),
+        bgra: false,
         pad: Default::default(),
         finger: Default::default(),
         focused: std::cell::Cell::new(true),
@@ -581,5 +603,16 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
                 V(560., 1356.)
             }
         );
+    }
+}
+
+#[test]
+fn software_channel_order_preserves_pixel_art() {
+    let png = include_bytes!("../assets/walk.png");
+    let rgba = Pixels::decode(png, false).unwrap();
+    let bgra = Pixels::decode(png, true).unwrap();
+    assert_eq!(rgba.buf.len(), bgra.buf.len());
+    for (a, b) in rgba.buf.chunks_exact(4).zip(bgra.buf.chunks_exact(4)) {
+        assert_eq!([a[2], a[1], a[0], a[3]], b);
     }
 }
