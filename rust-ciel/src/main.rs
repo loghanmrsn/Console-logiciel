@@ -100,7 +100,7 @@ impl Art {
         );
     }
 
-    // Start only at an actionable door. Replacing a retained room frees its
+    // Start near a small shop door. Replacing a retained room frees its
     // texture first. The worker never touches the renderer or the profile.
     fn approach(&mut self, s: &Screen, zone: Zone) {
         if self.room.as_ref().is_some_and(|(z, _)| *z == zone)
@@ -120,6 +120,30 @@ impl Art {
             .spawn(move || Pixels::decode(zone.map().art))
         {
             self.incoming = Some(Incoming { zone, decode });
+        }
+    }
+
+    // With no queueing of textures, transfer a finished PNG in a spare
+    // slice of the frame. Never wait here or touch SDL on the worker.
+    fn stage_ready(&mut self, s: &Screen) -> Result<(), String> {
+        if self.room.is_none()
+            && self
+                .incoming
+                .as_ref()
+                .is_some_and(|j| j.decode.is_finished())
+        {
+            let pending = self.incoming.take().unwrap();
+            if let Ok(pixels) = pending.decode.join() {
+                self.room = Some((pending.zone, Self::upload_room(s, pending.zone, pixels?)?));
+            }
+        }
+        Ok(())
+    }
+    fn upload_room(s: &Screen, zone: Zone, pixels: Pixels) -> Result<Texture, String> {
+        let texture = s.upload(pixels, true)?;
+        match zone {
+            Zone::Hardware | Zone::Ethernet | Zone::Storage => texture.opaque(),
+            _ => Ok(texture),
         }
     }
 
@@ -146,15 +170,11 @@ impl Art {
         let g = &app.game;
         let (extent, zoom) = g.view();
         if zone == Zone::Place && app.page == Page::Play {
-            if let Some(rooms::Interaction::Travel(target, _, _)) =
-                g.nearby().map(|spot| spot.interaction)
-            {
-                if matches!(
-                    target,
-                    Zone::Hardware | Zone::Storage | Zone::Ethernet | Zone::Web
-                ) {
-                    self.approach(s, target);
-                }
+            // Start the bounded worker before the 110-unit interaction radius.
+            if let Some(door) = rooms::ENTRANCES.iter().find(|e| {
+                (g.pos - e.outside).squared() <= 175. * 175. && e.room.map().size == V(1400., 920.)
+            }) {
+                self.approach(s, door.room);
             }
         }
         if self.room.is_none() && zone != Zone::Place {
@@ -163,14 +183,8 @@ impl Art {
                 .take()
                 .filter(|pending| pending.zone == zone)
                 .and_then(|pending| pending.decode.join().ok());
-            let texture = match ready {
-                Some(result) => s.upload(result?, true)?,
-                None => s.texture(zone.map().art, true)?,
-            };
-            let texture = match zone {
-                Zone::Hardware | Zone::Ethernet | Zone::Storage => texture.opaque()?,
-                _ => texture,
-            };
+            let pixels = ready.unwrap_or_else(|| Pixels::decode(zone.map().art))?;
+            let texture = Self::upload_room(s, zone, pixels)?;
             self.room = Some((zone, texture));
         }
 
@@ -247,7 +261,7 @@ impl Art {
         };
         let mut player_drawn = false;
         let mut visible = false;
-        for obj in &g.bodies {
+        for obj in g.bodies {
             if obj.image == "-" {
                 continue;
             }
@@ -347,6 +361,9 @@ fn main() -> Result<(), String> {
             s.draw_pointer();
             s.present();
             first = false;
+        }
+        if art.incoming.is_some() && start.elapsed() < budget / 2 {
+            art.stage_ready(&s)?;
         }
         // Avoid accumulating sleep jitter. After a slow frame, resume from
         // now instead of drawing a burst of catch-up frames.
