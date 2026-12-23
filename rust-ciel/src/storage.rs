@@ -14,6 +14,7 @@ const PROFILE: &str = "CIEL PROFILE 1";
 const HOTEL_PROFILE: &str = "CIEL PROFILE 3";
 const CITY_PROFILE: &str = "CIEL PROFILE 4";
 const STUDIO_PROFILE: &str = "CIEL PROFILE 5";
+const REPAIR_PROFILE: &str = "CIEL PROFILE 7";
 const VIDEO_PROFILE: &str = "CIEL PROFILE 6";
 const MAX_BYTES: u64 = 1024;
 pub const MAX_NAME: usize = 16;
@@ -135,7 +136,9 @@ impl Profile {
             } else {
                 fields.push_str(&format!("progress={progress}\n"));
                 (
-                    if progress & crate::activities::Task::Video.bit() != 0 {
+                    if progress & crate::activities::Task::Repair.bit() != 0 {
+                        REPAIR_PROFILE
+                    } else if progress & crate::activities::Task::Video.bit() != 0 {
                         VIDEO_PROFILE
                     } else if zone == Zone::Web || progress >= 4096 {
                         STUDIO_PROFILE
@@ -166,6 +169,7 @@ impl Profile {
             && version != CITY_PROFILE
             && version != STUDIO_PROFILE
             && version != VIDEO_PROFILE
+            && version != REPAIR_PROFILE
         {
             return Err(invalid());
         }
@@ -188,7 +192,10 @@ impl Profile {
                 reserved: field("reserved=")?.parse().map_err(|_| invalid())?,
                 clues: field("clues=")?.parse().map_err(|_| invalid())?,
                 repaired: field("repaired=")?.parse().map_err(|_| invalid())?,
-                progress: if matches!(version, CITY_PROFILE | STUDIO_PROFILE | VIDEO_PROFILE) {
+                progress: if matches!(
+                    version,
+                    CITY_PROFILE | STUDIO_PROFILE | VIDEO_PROFILE | REPAIR_PROFILE
+                ) {
                     field("progress=")?.parse().map_err(|_| invalid())?
                 } else {
                     0
@@ -213,7 +220,10 @@ impl Profile {
         };
         if !stay.valid()
             || !valid_name(&p.name)
-            || !map.valid_saved_position(p.pos, !matches!(version, STUDIO_PROFILE | VIDEO_PROFILE))
+            || !map.valid_saved_position(
+                p.pos,
+                !matches!(version, STUDIO_PROFILE | VIDEO_PROFILE | REPAIR_PROFILE),
+            )
             || p.encode() != text
         {
             return Err(invalid());
