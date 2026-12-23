@@ -20,6 +20,7 @@ pub enum Gesture {
     Turn,
     Inspect,
     Drive,
+    Lock,
 }
 use Gesture::*;
 impl Gesture {
@@ -35,6 +36,7 @@ impl Gesture {
             Pick(i) => Rect::new(539, 269 + i as i32 * 59, 240, 58),
             Turn => Rect::new(275, 418, 207, 52),
             Inspect => Rect::new(497, 418, 289, 52),
+            Lock => Rect::new(330, 328, 98, 59),
             Drive => Rect::new(117, 328, 202, 59),
         }
     }
@@ -101,6 +103,9 @@ impl Bench {
         } else {
             if self.ssd {
                 v.push(Drive);
+                if self.slots[0].part == New && !self.slots[0].seated() {
+                    v.push(Lock);
+                }
             } else {
                 for i in 0..2 {
                     for g in [Clip(i, 0), Slot(i), Clip(i, 1)] {
@@ -150,7 +155,10 @@ impl Bench {
                 Empty if !self.kit => "Ouvre la boîte du nouveau SSD.",
                 Empty if self.hand == New => "Place le SSD dans la baie libre, en bas à gauche.",
                 Empty => "Prends le SSD de 1 To dans la boîte.",
-                New => "Fixe le SSD dans sa baie avant de refermer.",
+                New if !self.slots[0].seated() => {
+                    "Touche la vis orange pour fixer le SSD dans la baie."
+                }
+                New => "SSD fixé. Vérifie la fixation avant de refermer.",
             };
         }
         if self
@@ -228,6 +236,8 @@ impl Bench {
                     }
                 }
             }
+            Lock if self.ssd && self.slots[0].part == New => self.slots[0].closed = [true; 2],
+            Lock => return Err("Insère le SSD avant de le visser."),
             Drive => match self.slots[0].part {
                 Old => {
                     self.slots[0].part = Empty;
@@ -235,6 +245,7 @@ impl Bench {
                 }
                 Empty if self.hand == New => {
                     self.slots[0].part = New;
+                    self.slots[0].closed = [false; 2];
                     self.hand = Empty;
                 }
                 _ => return Err("Vérifie la baie et le SSD sélectionné."),
@@ -259,6 +270,9 @@ impl Bench {
             Turn => self.flipped = !self.flipped,
             Inspect if self.checked => self.open = false,
             Inspect if self.slots[..self.count()].iter().all(|s| s.seated()) => self.checked = true,
+            Inspect if self.ssd && self.slots[0].part == New => {
+                return Err("Le SSD bouge encore. Serre la vis orange.")
+            }
             Inspect if self.ssd => {
                 return Err("Place le nouveau SSD dans sa baie avant de le fixer.")
             }
