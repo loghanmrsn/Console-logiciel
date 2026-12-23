@@ -29,6 +29,9 @@ impl Mul<f32> for V {
     }
 }
 impl V {
+    pub fn squared(self) -> f32 {
+        self.0 * self.0 + self.1 * self.1
+    }
     pub fn length(self) -> f32 {
         self.0.hypot(self.1)
     }
@@ -87,10 +90,13 @@ impl Body {
 
     // Project the feet out along the contact normal, retaining tangential motion.
     // The maximum step (286/60) is smaller than the radius, even at full sprint.
+    fn outside(&self, d: V) -> bool {
+        let V(x, y) = self.half;
+        d.0.abs() >= x + RADIUS || d.1.abs() >= (if y == 0. { x } else { y }) + RADIUS
+    }
     fn resolve(&self, point: &mut V) {
         let d = *point - self.center;
-        let V(x, y) = self.half;
-        if d.0.abs() >= x + RADIUS || d.1.abs() >= (if y == 0. { x } else { y }) + RADIUS {
+        if self.outside(d) {
             return;
         }
         let (normal, reach) = self.contact(d);
@@ -112,7 +118,7 @@ pub enum Face {
 pub struct Game {
     pub stay: Stay,
     pub pos: V,
-    pub bodies: Vec<Body>,
+    pub bodies: &'static [Body],
     pub face: Face,
     pub water: f32,
     pub reduce_motion: bool,
@@ -126,16 +132,19 @@ impl Game {
         Self::in_zone(Zone::Place)
     }
     pub fn in_zone(zone: Zone) -> Self {
-        let map = zone.map().walls;
-        let mut bodies: Vec<_> = map.lines().map(Body::parse).collect();
-        // The local is a separate map. Close the gap at its interactive threshold.
-        if zone == Zone::Hall {
-            bodies.push(Body::parse("2238 3500 12 126 3500 - 0 0"));
-        }
-        if zone == Zone::Place {
-            bodies.push(Body::parse("3690 875 170 72 947 studio -136 -208"));
-        }
-        bodies.sort_by(|a, b| a.sort_y().total_cmp(&b.sort_y()));
+        let bodies = zone.map().obstacles.get_or_init(|| {
+            let map = zone.map().walls;
+            let mut bodies: Vec<_> = map.lines().map(Body::parse).collect();
+            // The local is a separate map. Close the gap at its interactive threshold.
+            if zone == Zone::Hall {
+                bodies.push(Body::parse("2238 3500 12 126 3500 - 0 0"));
+            }
+            if zone == Zone::Place {
+                bodies.push(Body::parse("3690 875 170 72 947 studio -136 -208"));
+            }
+            bodies.sort_by(|a, b| a.sort_y().total_cmp(&b.sort_y()));
+            bodies
+        });
         Self {
             stay: Stay {
                 zone,
@@ -198,7 +207,11 @@ impl Game {
                 .iter()
                 .filter(|b| !before_studio || b.image != "studio")
                 .all(|b| {
-                    let (normal, reach) = b.contact(pos - b.center);
+                    let delta = pos - b.center;
+                    if b.outside(delta) {
+                        return true;
+                    }
+                    let (normal, reach) = b.contact(delta);
                     normal.length() + 0.001 >= reach
                 })
     }
@@ -257,7 +270,7 @@ impl Game {
             let desired = self.pos;
             for _ in 0..4 {
                 let prior = self.pos;
-                for b in &self.bodies {
+                for b in self.bodies {
                     b.resolve(&mut self.pos);
                 }
                 if prior == self.pos {
