@@ -199,7 +199,7 @@ impl Pixels {
 }
 
 pub struct Screen {
-    pad: std::cell::RefCell<crate::pad::Pad>,
+    pub(crate) pad: std::cell::RefCell<crate::pad::Pad>,
     finger: std::cell::Cell<Option<i64>>,
     focused: std::cell::Cell<bool>,
     window: Handle,
