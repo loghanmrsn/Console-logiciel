@@ -100,6 +100,25 @@ impl Menu<'_> {
             }
             if b.ssd && b.slots[0].part != Empty {
                 draw(piece(b.slots[0].part == New), 124, 337);
+                if b.slots[0].part == New {
+                    let locked = b.slots[0].seated();
+                    let r = Lock.hit();
+                    s.fill(
+                        r,
+                        if locked {
+                            [40, 126, 97, 255]
+                        } else {
+                            [172, 77, 20, 255]
+                        },
+                    );
+                    self.center(
+                        379,
+                        357,
+                        NORMAL,
+                        [255; 3],
+                        if locked { "Fixé" } else { "Visser" },
+                    );
+                }
                 if b.checked {
                     self.outline(Drive.hit());
                 }
@@ -114,7 +133,7 @@ impl Menu<'_> {
                 if b.checked {
                     "Remettre le panneau"
                 } else if b.ssd {
-                    "Fixer le SSD"
+                    "Contrôler la fixation"
                 } else {
                     "Vérifier les loquets"
                 },
@@ -165,7 +184,13 @@ impl Menu<'_> {
                 445,
                 SMALL,
                 MUTED,
-                if b.open {
+                if b.open && !b.ssd && b.kit {
+                    match b.slots.iter().filter(|s| s.seated()).count() {
+                        0 => "RAM clipsée   ·   0 / 2   ·   0 Go",
+                        1 => "RAM clipsée   ·   1 / 2   ·   8 Go",
+                        _ => "RAM clipsée   ·   2 / 2   ·   16 Go",
+                    }
+                } else if b.open {
                     "Sélectionne la pièce, puis sa destination."
                 } else {
                     "Fiche à gauche    ·    Bouton ON à droite"
@@ -181,15 +206,42 @@ impl Menu<'_> {
         }
         s.fill(SOURCE, DARK);
         self.text(24, 132, SMALL, MINT, "index.html");
+        self.text(
+            177,
+            132,
+            SMALL,
+            [210, 224, 237],
+            if e.link {
+                "Cible attendue  #projets"
+            } else {
+                "Titre principal  ·  h1"
+            },
+        );
+        let mut in_tag = false;
         for (i, c) in e.code.iter().enumerate() {
+            if *c == '<' {
+                in_tag = true;
+            } else if *c == '>' {
+                in_tag = false;
+            }
             let x = 32 + 16 * (i % COLS) as i32;
             let y = 161 + 32 * (i / COLS) as i32;
             self.center(
                 x,
                 y,
                 NORMAL,
-                if "<>/=".contains(*c) { MINT } else { [255; 3] },
-                &c.to_string(),
+                if "<>/=".contains(*c) {
+                    MINT
+                } else if in_tag && !e.link && c.is_ascii_digit() {
+                    if *c == '1' {
+                        MINT
+                    } else {
+                        [255, 191, 110]
+                    }
+                } else {
+                    [255; 3]
+                },
+                c.encode_utf8(&mut [0; 4]),
             );
         }
         if !d.won {
@@ -249,7 +301,7 @@ impl Menu<'_> {
                     r.y + 22,
                     NORMAL,
                     if "<>/=#\"".contains(c) { MINT } else { INK },
-                    &if e.caps { c.to_ascii_uppercase() } else { c }.to_string(),
+                    (if e.caps { c.to_ascii_uppercase() } else { c }).encode_utf8(&mut [0; 4]),
                 );
             }
         }
