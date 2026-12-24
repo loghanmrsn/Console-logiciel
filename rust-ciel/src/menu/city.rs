@@ -128,7 +128,11 @@ impl Menu<'_> {
         if let Some(p) = spot {
             let interact = hud_rect(app, INTERACT);
             self.panel(PRIMARY, interact);
-            self.center(400, interact.y + 25, NORMAL, [255; 3], p.label);
+            let label = match p.interaction {
+                Interaction::Start(t) if app.investigating(t) => "Enquête   ·   Examiner",
+                _ => p.label,
+            };
+            self.center(400, interact.y + 25, NORMAL, [255; 3], label);
             if let Interaction::Travel(target, ..) = p.interaction {
                 if zone == Place {
                     self.footer(&format!(
@@ -266,7 +270,11 @@ impl Menu<'_> {
         } else {
             self.center(400, 93, SMALL, INK, d.description());
         }
-        let buttons = d.buttons();
+        let mut buttons = d.buttons();
+        if d.won && app.investigating(d.task) {
+            buttons.truncate(1);
+            buttons[0].text = "Ouvrir le rapport".into();
+        }
         if d.task == Repair && !d.won {
             let r = &d.repair;
             self.panel(CARD, Rect::new(25, 126, 259, 248));
