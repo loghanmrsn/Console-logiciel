@@ -1151,3 +1151,133 @@ fn every_badge_is_unique_and_door_wires_never_count() {
     }
     assert_eq!(bits, 0xf1ff);
 }
+
+#[test]
+fn investigations_require_evidence_a_fresh_repair_and_signature() {
+    use crate::cases::{CASES, DIAG, PROOF};
+    let d = Scratch::new();
+    let mut a = first_player(&d);
+    press(&mut a, &[Back, Click(550, 405)]);
+    for (i, c) in CASES.iter().enumerate() {
+        press(
+            &mut a,
+            &[
+                Touch(95, 390),
+                Touch(100, 145 + 80 * i as i32),
+                Touch(595, 384),
+            ],
+        );
+        assert_eq!(a.game.stay.zone, c.zone);
+        assert!(a.game.can_stand(a.game.pos));
+        a.action(PadAccept);
+        assert_eq!(a.panel, Panel::Desk);
+        let at = a.game.pos;
+        walk(&mut a, V(1., 0.));
+        assert_eq!(at, a.game.pos);
+        press(&mut a, &[Touch(80, 191), Touch(325, 191), Touch(444, 375)]);
+        assert!(a.message.is_some());
+        assert_eq!(a.journal.notes[i], 3);
+        press(
+            &mut a,
+            &[
+                Help,
+                Help,
+                Touch(610, 191),
+                Touch(80 + 248 * ((c.fault + 1) % 3) as i32, 195),
+                Touch(460, 380),
+            ],
+        );
+        assert!(a.message.is_some());
+        assert_eq!(a.journal.notes[i], 7);
+        press(
+            &mut a,
+            &[Touch(80 + 248 * c.fault as i32, 190), Touch(440, 370)],
+        );
+        assert_eq!(a.journal.notes[i], 7 | DIAG);
+        a.action(PadAccept);
+        solve(&mut a, c.task);
+        a.action(Confirm);
+        assert_eq!(a.journal.notes[i], 7 | DIAG | PROOF);
+        assert_eq!(a.journal.medals & (1 << i), 0);
+        a = d.launch();
+        press(
+            &mut a,
+            &[
+                Click(100, 380),
+                Click(100, 140 + 80 * i as i32),
+                Confirm,
+                Space,
+                Confirm,
+            ],
+        );
+        if i == 1 || i == 2 {
+            assert!(!a.case.awarded);
+            assert!(a.message.is_some());
+            if i == 1 {
+                press(&mut a, &[Touch(115, 304), Touch(568, 304)])
+            } else {
+                for _ in 0..4 {
+                    a.action(Touch(568, 305))
+                }
+            }
+            a.action(Touch(397, 384));
+        }
+        assert!(a.case.awarded);
+        assert_eq!(a.journal.notes[i], 0);
+        assert_eq!(a.journal.medals, (2 << i) - 1);
+        press(&mut a, &[PadAccept, Back, Click(550, 400)]);
+        assert_eq!(a.page, Page::Menu);
+    }
+    press(&mut a, &[Click(705, 391), Click(440, 350), Back]);
+    assert_eq!(d.launch().journal.theme, 2);
+    press(
+        &mut a,
+        &[
+            Click(90, 380),
+            Click(120, 145),
+            Confirm,
+            Space,
+            Click(440, 380),
+        ],
+    );
+    assert_eq!(a.panel, Panel::Desk);
+    assert!(a.activity.is_none());
+    assert_eq!(a.journal.medals, 15);
+    press(
+        &mut a,
+        &[Back, Back, Click(550, 400), Click(400, 400), Next, Confirm],
+    );
+    type_name(&mut a, "Lina");
+    assert_eq!(a.journal, Default::default());
+}
+#[test]
+fn journal_audio_backup_and_corruption() {
+    let d = Scratch::new();
+    let mut a = first_player(&d);
+    press(
+        &mut a,
+        &[
+            Back,
+            Click(550, 404),
+            Click(550, 401),
+            Click(575, 384),
+            Click(165, 384),
+        ],
+    );
+    assert!(d.launch().audio);
+    assert!(fs::read_dir(d.0.join("saves"))
+        .unwrap()
+        .flatten()
+        .any(|e| e.file_name().to_string_lossy().starts_with("copie-")));
+    let path = d.0.join(format!(
+        "saves/journal-{:016x}.ciel",
+        a.profile().unwrap().id
+    ));
+    fs::write(&path, "corrompu").unwrap();
+    let mut b = d.launch();
+    assert!(b.message.is_some());
+    let mut next = b.journal;
+    next.notes[0] = 1;
+    assert!(!b.update_journal(next));
+    assert_eq!(fs::read_to_string(path).unwrap(), "corrompu");
+}
