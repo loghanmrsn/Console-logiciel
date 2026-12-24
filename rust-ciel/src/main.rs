@@ -1,6 +1,7 @@
 mod activities;
 mod app;
 mod bench;
+mod cases;
 mod controls;
 mod editor;
 mod journal;
