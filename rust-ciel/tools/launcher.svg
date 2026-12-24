@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="620">
+<defs>
+<clipPath id="frame"><rect width="760" height="188" rx="24"/></clipPath>
+<linearGradient id="sky" x2="95%" y2="20%">
+ <stop stop-color="#122344"/><stop offset=".46" stop-color="#243d6b"/><stop offset="1" stop-color="#68c7cc"/>
+</linearGradient>
+<linearGradient id="sunset"><stop stop-color="#361939"/><stop offset=".49" stop-color="#873c5c"/><stop offset="1" stop-color="#ffac73"/></linearGradient>
+<linearGradient id="night"><stop stop-color="#101732"/><stop offset=".6" stop-color="#36286c"/><stop offset="1" stop-color="#9978ec"/></linearGradient>
+<path id="star" d="M0 -7L2 -2 6 0 2 2 0 7 -2 2 -6 0 -2 -2Z" fill="#ffefb2"/>
+<path id="fir" d="M0 0 L-7 15 -4 15 -11 29 -6 29 -15 45 15 45 6 29 11 29 4 15 7 15 Z"/>
+<g id="house">
+<path d="M0 0h44v55H0zM-4 0L22 -22 48 0Z" fill="#14284c"/>
+<path d="M4 0L22 -16 39 0Z" fill="#344877"/>
+<path fill="#ffe59e" d="M6 8h6v9H6zm13 0h6v9h-6zm13 0h6v9h-6zM6 24h6v9H6zm26 0h6v9h-6z"/>
+</g>
+<g id="scene" clip-path="url(#frame)">
+<circle cx="640" cy="72" r="52" fill="#fff3ba" opacity=".14"/>
+<circle cx="640" cy="72" r="42" fill="#fff3ba"/>
+<g fill="#eafbff" opacity=".48">
+<path d="M422 70q4-8 12-6q7-17 19-6q10-2 12 6q14-1 16 6zM663 56q16-10 23-5q9-14 19-2q14-2 20 7z"/>
+</g>
+<use xlink:href="#star" x="507" y="34"/><use xlink:href="#star" x="567" y="59"/><use xlink:href="#star" x="379" y="104"/>
+<path d="M315 186L481 79 516 110 555 78 660 139 734 73 778 89V190Z" fill="#bedce7" opacity=".36"/>
+<path d="M315 185L440 116 476 129 520 101 623 140 715 105 776 135V190Z" fill="#264367" opacity=".8"/>
+<g fill="#223759"><use xlink:href="#fir" x="393" y="117"/><use xlink:href="#fir" x="411" y="102"/><use xlink:href="#fir" x="718" y="85"/><use xlink:href="#fir" x="695" y="99"/></g>
+<use xlink:href="#house" x="426" y="131"/><use xlink:href="#house" x="466" y="117"/><use xlink:href="#house" x="654" y="136"/><use xlink:href="#house" x="712" y="124"/>
+<path fill="#101e38" d="M291 188Q430 139 603 150T775 130V190Z"/>
+<ellipse cx="581" cy="155" rx="65" ry="7" fill="#0c142e"/>
+<g fill="#ffdc90"><circle cx="446" cy="35" r="1.8"/><circle cx="548" cy="20" r="2"/><circle cx="371" cy="51" r="2"/><circle cx="725" cy="32" r="2"/><circle cx="641" cy="123" r="2"/><circle cx="515" cy="79" r="1.7"/></g>
+</g>
+</defs>
+<g clip-path="url(#frame)"><rect width="760" height="188" fill="url(#sky)"/><use xlink:href="#scene"/></g>
+<g transform="translate(0 188)" clip-path="url(#frame)"><rect width="760" height="188" fill="url(#sunset)"/><use xlink:href="#scene"/></g>
+<g transform="translate(0 376)" clip-path="url(#frame)"><rect width="760" height="188" fill="url(#night)"/><use xlink:href="#scene"/></g>
+<g transform="translate(0 564)" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fff">
+<circle cx="24" cy="23" r="13"/><path d="M34 33L46 45M16 23q0-7 8-7"/>
+<path transform="translate(56)" d="M17 10Q14 8 14 13V43Q14 48 18 46L43 30Q46 28 43 26Z" fill="white"/>
+<g transform="translate(112)"><circle cx="28" cy="17" r="9"/><path d="M11 45V42C11 25 45 25 45 42V45Z"/></g>
+<g transform="translate(168)"><path d="M9 15h38M9 28h38M9 41h38"/><g fill="#FFF" stroke="#fff"><circle cx="18" cy="15" r="4"/><circle cx="38" cy="28" r="4"/><circle cx="23" cy="41" r="4"/></g></g>
+<path transform="translate(224)" d="M12 19H44L46 45H10Z M21 23V16a7 7 0 0 1 14 0v7"/>
+<path transform="translate(280)" d="M28 8V26 M18 14a17 17 0 1 0 20 0"/>
+<path transform="translate(336)" d="M11 29L22 40 45 14"/>
+</g></svg>
