@@ -175,6 +175,8 @@ impl Editor {
             }
             _ => (),
         }
+        // Refresh the inert local projection as the user types. Only Tester awards success.
+        let _ = self.test();
         Ok(false)
     }
 }
