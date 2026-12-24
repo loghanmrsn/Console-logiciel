@@ -28,6 +28,7 @@ struct Incoming {
 struct Art {
     incoming: Option<Incoming>,
     ground: Texture,
+    patch: Option<(Texture, Rect)>,
     room: Option<(Zone, Texture)>,
     walk: Texture,
     town: Texture,
@@ -78,6 +79,9 @@ impl Art {
         Ok(Self {
             room: None,
             incoming: None,
+            patch: s
+                .ground_target(1020, 612)
+                .map(|t| (t, Rect::new(0, 0, 0, 0))),
             ground: s.texture(Zone::Place.map().art, true)?.opaque()?,
             facade: s.texture(include_bytes!("../assets/ateliers/facade.png"), true)?,
             walk: s.texture(include_bytes!("../assets/walk.png"), false)?,
@@ -143,6 +147,33 @@ impl Art {
         }
     }
 
+    fn ground(&mut self, s: &Screen, view: Rect, x: i32, y: i32) -> Result<(), String> {
+        let (src, dst) = courtyard_crop(self.ground.1, x, y, view);
+        if src.w % 25 == 0 && src.h % 25 == 0 {
+            if let Some((target, region)) = &mut self.patch {
+                if src.x < region.x
+                    || src.y < region.y
+                    || src.x + src.w > region.x + region.w
+                    || src.y + src.h > region.y + region.h
+                {
+                    let left = (src.x - 50).clamp(0, (self.ground.1.w - 500) / 25 * 25);
+                    let top = (src.y - 50).clamp(0, (self.ground.1.h - 300) / 25 * 25);
+                    *region = Rect::new(left, top, 500, 300);
+                    if !s.resample(&self.ground, *region, target)? {
+                        s.release(self.patch.take().unwrap().0);
+                    }
+                }
+            }
+            if let Some((target, region)) = &self.patch {
+                let cropped = dst.moved((src.x - region.x) / 25 * 51, (src.y - region.y) / 25 * 51);
+                s.draw(target, cropped, dst);
+                return Ok(());
+            }
+        }
+        s.draw(&self.ground, src, dst);
+        Ok(())
+    }
+
     fn render(&mut self, s: &Screen, app: &App, menu: &Menu) -> Result<bool, String> {
         s.clear();
         let zone = app.game.stay.zone;
@@ -203,8 +234,7 @@ impl Art {
             (extent.1 * zoom).round() as i32,
         );
         if zone == Zone::Place {
-            let (src, dst) = courtyard_crop(self.ground.1, x, y, view);
-            s.draw(&self.ground, src, dst);
+            self.ground(s, view, x, y)?;
             menu.shops(&screen_pos);
         } else if let Some((_, room)) = &self.room {
             s.draw(room, room.1, dest);
@@ -267,11 +297,10 @@ impl Art {
             }
             if obj.image == "studio" {
                 let (x, y) = screen_pos(V(obj.center.0, obj.depth));
-                s.draw(
-                    &self.facade,
-                    self.facade.1,
-                    Rect::new(x + obj.offset.0, y + obj.offset.1, 272, 212),
-                );
+                let r = Rect::new(x + obj.offset.0, y + obj.offset.1, 272, 212);
+                if r.overlaps(view) {
+                    s.draw(&self.facade, self.facade.1, r);
+                }
                 continue;
             }
             let mut src = self.rect[obj.image];
