@@ -236,7 +236,7 @@ fn filename(id: u64) -> String {
     format!("profil-{id:016x}.ciel")
 }
 
-fn read(path: &Path) -> io::Result<Option<String>> {
+pub(crate) fn read(path: &Path) -> io::Result<Option<String>> {
     match fs::symlink_metadata(path) {
         Err(err) if err.kind() == ErrorKind::NotFound => return Ok(None),
         Err(err) => return Err(err),
@@ -288,7 +288,7 @@ impl Store {
 
     // Only replace the exact record previously validated by the caller.
     // flock serializes writers from two running instances on Linux.
-    fn commit(&self, name: &str, old: Option<&str>, new: &str) -> io::Result<()> {
+    pub(crate) fn commit(&self, name: &str, old: Option<&str>, new: &str) -> io::Result<()> {
         use std::os::fd::AsRawFd;
         extern "C" {
             fn flock(fd: i32, operation: i32) -> i32;
@@ -431,6 +431,19 @@ impl Store {
         self.set_flag("performance.ciel", Self::PERFORMANCE, value)
     }
 
+    pub fn audio(&self) -> io::Result<Option<bool>> {
+        self.flag("audio.ciel", "CIEL AUDIO 1\nenabled=")
+    }
+    pub fn set_audio(&self, v: bool) -> io::Result<()> {
+        self.set_flag("audio.ciel", "CIEL AUDIO 1\nenabled=", v)
+    }
+    pub fn snapshot(&self, p: &Profile) -> io::Result<()> {
+        self.verify(p)?;
+        let name = format!("copie-{:016x}-{:016x}.txt", p.id, random_id()?);
+        let journal =
+            read(&self.0.join(format!("journal-{:016x}.ciel", p.id)))?.unwrap_or_default();
+        self.commit(&name, None, &format!("{}{}", p.encode(), journal))
+    }
     pub fn session(&self) -> io::Result<Option<u64>> {
         let Some(text) = read(&self.0.join(SESSION))? else {
             return Ok(None);
