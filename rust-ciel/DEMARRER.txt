@@ -7,7 +7,7 @@ Raspberry Pi OS 64 bits avec bureau, Bookworm ou plus récent
 
 sh Essai_separe.sh
 
-Les essais restent dans ~/ciel-essai-tiloloti/ après redémarrage.
+Les essais restent dans ~/ciel-essai-enquetes/ après redémarrage.
 Pour jouer avec tes profils habituels, sauvegarde le dossier existant
 avant de lancer sh Lancer_Console_CIEL.sh. La première réussite HDMI
 passe le profil en v6. Le nouveau dépannage RJ45 passe le profil en v7.
@@ -23,15 +23,15 @@ et Select pour valider.
 Le premier lancement passe en plein écran sur une dalle 800 × 480.
 F11 change de mode. Le choix reste enregistré dans Paramètres.
 
-Le clavier AZERTY intégré s’ouvre au premier lancement de Jeux et
-dans Profils → Créer un profil. Touche les boutons ou clique dessus.
+Le clavier AZERTY intégré s’ouvre au premier lancement de Jouer et
+dans Profil → Créer un profil. Touche les boutons ou clique dessus.
 Pour écrire Zoé, appuie sur Maj, z, o, é puis Valider.
 Maj s’applique à la prochaine lettre. Effacer retire le dernier caractère.
 Retour annule la création. Le pseudo est limité à 16 caractères.
 Un clavier physique reste utilisable avec Entrée et Échap.
 
 Commandes du lanceur et du jeu
-- Reprendre ou Jeux ouvre ta partie. Sans profil actif, crée ou choisis
+- Reprendre ou Jouer ouvre ta partie. Sans profil actif, crée ou choisis
   un profil. Le compteur regroupe 13 badges, un par atelier.
 - Touche « Où sont les ateliers ? » ou appuie sur F1 pour afficher
   les directions et ta progression par lieu.
@@ -51,6 +51,22 @@ Commandes du lanceur et du jeu
 Les profils Rust restent séparés dans ~/.local/share/console-ciel-rust/
 ou sous $XDG_DATA_HOME si ce dossier est configuré. Les profils Godot
 sont indépendants. Les graphismes sont intégrés dans le programme.
+
+Journal et enquêtes
+Crée ou sélectionne un profil puis ouvre Enquêtes sur l’accueil.
+Choisis un dossier et le niveau Guidé ou Expert pour rejoindre le poste.
+Touche Examiner, ou appuie sur A ou Espace. Compare deux ou trois relevés.
+Sélectionne le relevé suspect puis Isole la panne. Y donne un indice.
+Une fois le diagnostic confirmé, lance la réparation, teste le résultat
+et signe le rapport. Ouvre Enquêtes pour retrouver tes relevés et reprendre.
+Les manipulations non terminées reprennent au début de leur étape.
+
+Chaque dossier rapporte une médaille unique. La boutique permet d’appliquer
+des fonds débloqués par tes résultats. Aucune dépense ni connexion.
+Aide puis Mes badges affiche les 13 ateliers. Les enquêtes restent facultatives.
+Paramètres propose le son des confirmations et une copie du profil actif.
+Les copies copie-*.txt se trouvent dans le même dossier que les sauvegardes.
+Copie tout ce dossier pour transférer les profils et les journaux du jeu.
 
 Ville et missions CIEL
 Depuis la fontaine, va à gauche jusqu’à l’avenue, remonte un peu puis
@@ -106,7 +122,7 @@ Essai de quatre minutes
 2:00  Ouvre l’atelier RAM. Débranche, ouvre le panneau, touche les loquets.
 2:30  Au centre, teste l’écran, corrige le câble et la source, puis valide.
 3:30  Reviens à l’accueil puis relance avec le même script. Vérifie le
-      profil, les réglages et la progression. Compare le trajet à Fluidité.
+      profil, les réglages et la progression. Compare le trajet à tiloloti 7c173405.
 
 Les mesures PC sont dans mesures/RESULTATS.txt. La cible reste 30 images/s.
 
