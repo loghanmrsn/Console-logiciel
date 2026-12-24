@@ -3,10 +3,12 @@ mod app;
 mod bench;
 mod controls;
 mod editor;
+mod journal;
 mod menu;
 mod pad;
 mod platform;
 mod rooms;
+mod sound;
 mod storage;
 mod world;
 use app::{App, Page, Panel};
@@ -86,18 +88,9 @@ impl Art {
 
     fn preview(&self, s: &Screen) {
         s.draw(
-            &self.ground,
-            Rect::new(704, 457, 332, 146),
-            Rect::new(419, 88, 332, 146),
-        );
-        let mut water = self.rect["water"];
-        water.w /= 6;
-        water.h /= 4;
-        s.draw(&self.town, water, Rect::new(547, 114, 79, 84));
-        s.draw(
             &self.walk,
             Rect::new(0, 0, 49, 49),
-            Rect::new(625, 165, 64, 64),
+            Rect::new(527, 85, 147, 147),
         );
     }
 
@@ -317,9 +310,16 @@ impl Art {
 
 // Compare just the visible, animated layers. Advancing a timer alone does
 // not change a pixel. Inputs and OS requests are handled separately.
-fn layers(app: &App) -> (V, Face, i32, i32, u8) {
+fn layers(app: &App) -> (V, Face, i32, i32, u8, u8) {
     let g = &app.game;
-    (g.pos, g.face, g.frame(), app.water_frame(), app.escort)
+    (
+        g.pos,
+        g.face,
+        g.frame(),
+        app.water_frame(),
+        app.escort,
+        app.lift,
+    )
 }
 
 fn main() -> Result<(), String> {
@@ -334,6 +334,8 @@ fn main() -> Result<(), String> {
         app.fullscreen = false;
         app.message = Some("Plein écran indisponible. Mode fenêtré actif.");
     }
+    let mut sound = sound::Sound::default();
+    let mut enabled = false;
     let mut first = true;
     let mut last = Instant::now();
     let mut debt = 0.;
@@ -344,6 +346,17 @@ fn main() -> Result<(), String> {
         let start = Instant::now();
         s.pad.borrow_mut().testing = app.panel == Panel::Test;
         let (dir, fast, changed) = s.input(|event| app.action(event));
+        if app.audio != enabled {
+            if sound.set(app.audio) {
+                enabled = app.audio
+            } else {
+                app.audio = false;
+                app.message = Some("Sortie audio indisponible sur cet appareil.");
+            }
+        }
+        if std::mem::take(&mut app.chime) {
+            sound.confirm();
+        }
         app.apply_display(|yes| s.fullscreen(yes));
         if app.page == Page::Quit {
             break;
