@@ -1,6 +1,7 @@
 //! Launcher and game input. Only the active page receives input. Disk I/O is restricted
 //! to startup and explicit menu actions, never to the simulation loop.
 use crate::activities::{Activity, Event};
+use crate::journal::Journal;
 use crate::rooms::Zone;
 use crate::storage::{check_new_name, name_char, Profile, Store, MAX_NAME};
 use crate::world::Face;
@@ -17,6 +18,8 @@ pub enum Page {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Panel {
     Guide,
+    Shop,
+    Cases,
     Test,
     None,
     Profiles,
@@ -26,6 +29,8 @@ pub enum Panel {
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Choice {
+    Cases,
+    Shop,
     Play,
     Profiles,
     Settings,
@@ -34,11 +39,11 @@ pub enum Choice {
 }
 
 pub const LAUNCHER: &[Choice] = &[
-    Choice::Home,
+    Choice::Cases,
     Choice::Play,
     Choice::Profiles,
     Choice::Settings,
-    Choice::Quit,
+    Choice::Shop,
 ];
 pub const MENU: &[Choice] = &[
     Choice::Play,
@@ -75,6 +80,12 @@ pub enum Action {
 
 pub struct App {
     pub game: Game,
+    pub journal: Journal,
+    pub lift: u8,
+    pub audio: bool,
+    pub chime: bool,
+    pub theme_cursor: usize,
+    pub folder: usize,
     pub activity: Option<Activity>,
     pub escort: u8,
     pub fullscreen: bool,
@@ -136,7 +147,20 @@ impl App {
                 None
             }
         };
+        let journal = active
+            .and_then(|i| {
+                Journal::load(&store, profiles[i].id)
+                    .map_err(|_| message = Some("Journal illisible conservé."))
+                    .ok()
+            })
+            .unwrap_or_default();
         Self {
+            journal,
+            lift: 0,
+            chime: false,
+            theme_cursor: 0,
+            folder: 0,
+            audio: store.audio().unwrap_or_default().unwrap_or(false),
             game,
             activity: None,
             escort: 0,
@@ -188,6 +212,7 @@ impl App {
     }
 
     pub fn tick(&mut self, movement: V, sprint: bool, water_visible: bool) {
+        self.lift = self.lift.saturating_sub(1);
         if self.escort > 0 {
             self.escort -= 1;
         } else if self.page == Page::Play && self.activity.is_none() {
@@ -242,6 +267,8 @@ impl App {
         let result = self.store.select(p.id);
         self.game.resume(p.stay, p.pos, p.face);
         self.active = Some(index);
+        let journal = Journal::load(&self.store, p.id);
+        self.folder = 0;
         self.panel = Panel::None;
         self.menu = 1;
         self.page = if launch && result.is_ok() {
@@ -253,6 +280,32 @@ impl App {
             eprintln!("Sélection non enregistrée : {e}");
             "Profil actif pour cette session seulement. Vérifie session.ciel."
         });
+        self.journal = journal.unwrap_or_else(|_| {
+            self.message = Some("Journal illisible conservé.");
+            Journal::default()
+        });
+    }
+
+    pub fn update_journal(&mut self, new: Journal) -> bool {
+        let Some(p) = self.profile() else {
+            return false;
+        };
+        if self.journal.save(&self.store, p.id, new).is_err() {
+            self.message = Some("Journal non enregistré. Vérifie le fichier et relance.");
+            return false;
+        }
+        self.message = None;
+        self.journal = new;
+        true
+    }
+
+    pub fn theme_available(&self, i: usize) -> bool {
+        match i {
+            0 => true,
+            1 => crate::menu::progress(self).0 > 0,
+            2 => self.journal.medals != 0,
+            _ => false,
+        }
     }
 
     fn create(&mut self, launch: bool) {
@@ -326,7 +379,10 @@ impl App {
         match action {
             Previous | Next => {
                 let n = self.choices().len();
-                Self::navigate(&mut self.menu, n, action)
+                Self::navigate(&mut self.menu, n, action);
+                if self.page == Page::Menu && !self.game.reduce_motion {
+                    self.lift = 9;
+                }
             }
             Help if self.page == Page::Menu => self.panel = Panel::Guide,
             Back | PauseKey if self.page == Page::Pause => self.page = Page::Play,
@@ -336,6 +392,12 @@ impl App {
                     self.menu = 1;
                     self.page = Page::Menu;
                 }
+                Choice::Cases | Choice::Shop if self.active.is_none() => self.show_profiles(),
+                Choice::Shop => {
+                    self.theme_cursor = self.journal.theme;
+                    self.panel = Panel::Shop;
+                }
+                Choice::Cases => self.panel = Panel::Cases,
                 Choice::Quit => self.page = Page::Quit,
                 Choice::Profiles => self.show_profiles(),
                 Choice::Settings => {
@@ -444,6 +506,9 @@ impl App {
             }
             _ => self.drag = None,
         }
+        if self.page != Page::Play && matches!(action, Confirm | Space | Click(..)) {
+            self.chime = true;
+        }
         if action == Fullscreen {
             self.change_display = !self.change_display;
             return;
@@ -542,6 +607,33 @@ impl App {
         }
         match self.panel {
             Panel::None => self.menu_action(action),
+            Panel::Shop => match action {
+                Back => {
+                    self.panel = Panel::None;
+                    self.message = None;
+                }
+                Previous | Next => {
+                    Self::navigate(&mut self.theme_cursor, 3, action);
+                    self.message = None;
+                }
+                Confirm | Space if self.theme_available(self.theme_cursor) => {
+                    if self.update_journal(Journal {
+                        theme: self.theme_cursor,
+                        ..self.journal
+                    }) {
+                        self.message = Some("Fond d’écran appliqué.")
+                    }
+                }
+                Confirm | Space => {
+                    self.message = Some("Termine le défi indiqué pour débloquer ce fond.")
+                }
+                _ => (),
+            },
+            Panel::Cases => match action {
+                Back => self.panel = Panel::None,
+                Previous | Next => Self::navigate(&mut self.folder, 4, action),
+                _ => (),
+            },
             Panel::Guide => {
                 if matches!(action, Help | Back | Confirm | Space) {
                     self.panel = Panel::None;
@@ -563,7 +655,26 @@ impl App {
             },
             Panel::Settings => match action {
                 Confirm | Space | Previous | Next if self.setting == 3 => self.panel = Panel::Test,
-                Vertical(down) => self.setting = (self.setting + if down { 1 } else { 3 }) % 4,
+                Vertical(down) => self.setting = (self.setting + if down { 1 } else { 5 }) % 6,
+                Confirm | Space | Previous | Next if self.setting == 4 => {
+                    if self.store.set_audio(!self.audio).is_ok() {
+                        self.audio = !self.audio;
+                        self.chime = true;
+                        self.message = None;
+                    } else {
+                        self.message = Some("Réglage audio illisible ou non enregistré.")
+                    }
+                }
+                Confirm | Space if self.setting == 5 => {
+                    self.message = Some(match self.profile() {
+                        None => "Choisis d’abord un profil.",
+                        Some(p) if self.store.snapshot(p).is_ok() => {
+                            "Copie du profil et du journal créée dans les sauvegardes."
+                        }
+                        _ => "Copie impossible. Vérifie le dossier de sauvegarde.",
+                    })
+                }
+                Previous | Next if self.setting == 5 => (),
                 Confirm | Space | Previous | Next if self.setting == 2 => {
                     if self.store.set_performance(!self.performance).is_ok() {
                         self.performance = !self.performance;
