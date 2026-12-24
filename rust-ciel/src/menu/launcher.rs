@@ -161,15 +161,8 @@ impl Menu<'_> {
             MUTED,
             &format!("{} / 4 dossiers résolus", app.journal.medals.count_ones()),
         );
-        for (i, (place, name)) in [
-            ("Informatique", "La tour silencieuse"),
-            ("Réseau", "La salle déconnectée"),
-            ("Studio web", "Un titre introuvable"),
-            ("Lycée Louise Michel", "Le poste de City CIEL"),
-        ]
-        .iter()
-        .enumerate()
-        {
+        for (i, c) in crate::cases::CASES.iter().enumerate() {
+            let (place, name) = (c.place, c.name);
             let r = file(i);
             self.panel(if app.folder == i { FOCUS } else { BUTTON }, r);
             self.text(52, r.y + 34, TITLE, BLUE, &format!("0{}", i + 1));
@@ -190,5 +183,84 @@ impl Menu<'_> {
             );
         }
         self.footer("↑ ↓   Sélectionner        A   Ouvrir le dossier        B   Retour");
+    }
+}
+impl Menu<'_> {
+    pub(super) fn badges(&self, a: &App) {
+        use Task::*;
+        let bits = a.profile().map_or(0, |p| p.stay.progress);
+        self.text(41, 88, TITLE, INK, "Badges des ateliers");
+        for (i, (task, label)) in [
+            (Ram, "Mémoire RAM"),
+            (Video, "Affichage HDMI"),
+            (Ssd, "Remplacement SSD"),
+            (Disk, "Disque serveur"),
+            (Backup, "Restauration"),
+            (Port, "Port Ethernet"),
+            (Repair, "Maintenance RJ45"),
+            (Link, "Câblage réseau"),
+            (Heading, "Titre HTML"),
+            (WebLink, "Lien HTML"),
+            (Ip4, "Labo IPv4"),
+            (Ip6, "Labo IPv6"),
+            (Routing, "Routage"),
+        ]
+        .iter()
+        .enumerate()
+        {
+            let x = 40 + 365 * (i / 7) as i32;
+            let y = 135 + 46 * (i % 7) as i32;
+            let done = bits & task.bit() != 0;
+            self.screen.fill(
+                Rect::new(x, y - 14, 28, 28),
+                if done {
+                    [20, 128, 117, 255]
+                } else {
+                    [177, 190, 204, 255]
+                },
+            );
+            if done {
+                self.icon(6, x + 14, y, 26, [255; 3]);
+            }
+            self.text(x + 45, y, NORMAL, if done { INK } else { MUTED }, label);
+        }
+        self.footer("Les coches indiquent les badges obtenus.    ·    B   Retour au guide");
+    }
+    pub(super) fn manual(&self) {
+        self.text(42, 86, TITLE, INK, "Touches et gestes");
+        for (i, (a, b)) in [
+            (
+                "Se déplacer",
+                "Flèches, ZQSD, stick gauche ou glisser sur la carte",
+            ),
+            (
+                "Interagir",
+                "Espace, A ou toucher l’action en haut de l’écran",
+            ),
+            ("Sprinter", "Maintenir Maj, L ou R en marchant"),
+            (
+                "Plan et pause",
+                "Select en ville   ·   Échap, P, Start ou bouton Pause",
+            ),
+            (
+                "Pointer",
+                "Stick droit puis A pour cliquer. Croix pour masquer.",
+            ),
+            (
+                "Clavier AZERTY",
+                "Croix et A   ·   Y Maj   ·   X effacer   ·   Select valider",
+            ),
+            (
+                "Journal",
+                "Y affiche un indice au poste. B ferme le dossier.",
+            ),
+        ]
+        .iter()
+        .enumerate()
+        {
+            self.text(42, 137 + i as i32 * 45, SMALL, BLUE, a);
+            self.text(216, 137 + i as i32 * 45, SMALL, INK, b);
+        }
+        self.footer("F11   Plein écran     ·     F1   Aide     ·     Échap   Retour");
     }
 }
