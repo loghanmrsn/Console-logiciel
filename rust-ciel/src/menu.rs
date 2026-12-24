@@ -3,6 +3,7 @@ use crate::app::{Action, App, Choice, Page, Panel};
 use crate::platform::{Rect, Screen, Texture};
 mod city;
 mod devices;
+mod launcher;
 mod workshop;
 use crate::activities::{Activity, Task};
 use crate::rooms::Zone;
@@ -27,6 +28,7 @@ pub struct Menu<'a> {
     screen: &'a Screen,
     atlas: Texture,
     parts: Texture,
+    skin: Texture,
     widths: Vec<i32>,
 }
 
@@ -41,6 +43,7 @@ impl<'a> Menu<'a> {
         Ok(Self {
             screen,
             atlas,
+            skin: screen.texture(include_bytes!("../assets/launcher.png"), true)?,
             parts: screen.texture(include_bytes!("../assets/ateliers/tour.png"), false)?,
             widths,
         })
@@ -105,52 +108,6 @@ impl<'a> Menu<'a> {
         self.center(400, 460, SMALL, MUTED, text);
     }
 
-    fn launcher(&self, app: &App) {
-        let profile = app.profile();
-        let name = profile.map_or("Aucun profil actif".into(), |p| {
-            format!("Profil   ·   {}", p.name)
-        });
-        let w = self.width(NORMAL, &name);
-        self.screen.fill(
-            Rect::new(749 - w, 25, 10, 10),
-            if profile.is_some() {
-                [39, 138, 117, 255]
-            } else {
-                [150, 168, 181, 255]
-            },
-        );
-        self.text(774 - w, 30, NORMAL, INK, &name);
-        self.panel(FOCUS, Rect::new(20, 62, 760, 273));
-        self.text(46, 102, TITLE, INK, "Caramiel");
-        let (place, label) = match profile {
-            Some(p) => (p.stay.zone.map().name, "Reprendre"),
-            None if app.profiles.is_empty() => ("Commence ton aventure", "Créer un profil"),
-            None => ("Retrouve ta partie", "Choisir un profil"),
-        };
-        self.text(46, 136, NORMAL, MUTED, place);
-        let (done, total) = progress(app);
-        self.text(46, 185, SMALL, BLUE, "BADGES ATELIERS");
-        let score = format!("{done} / {total}");
-        self.text(370 - self.width(NORMAL, &score), 185, NORMAL, INK, &score);
-        for i in 0..total {
-            let x = 46 + i * 328 / total;
-            let end = 46 + (i + 1) * 328 / total;
-            self.screen.fill(
-                Rect::new(x, 207, end - x - 4, 10),
-                if i < done {
-                    [31, 130, 113, 255]
-                } else {
-                    [192, 212, 226, 255]
-                },
-            );
-        }
-        self.panel(PRIMARY, PLAY);
-        self.center(208, 278, TITLE, [255; 3], label);
-        self.panel(CARD, Rect::new(408, 78, 354, 166));
-        self.panel(BUTTON, HELP);
-        self.center(585, 284, NORMAL, BLUE, "Où sont les ateliers ?   ·   F1");
-    }
-
     fn guide(&self, app: &App) {
         self.panel(CARD, Rect::new(30, 68, 740, 353));
         self.text(55, 103, TITLE, INK, "Depuis la fontaine");
@@ -200,12 +157,13 @@ impl<'a> Menu<'a> {
             let title = match choice {
                 Choice::Play if app.page == Page::Pause => "Reprendre",
                 Choice::Play => "Jeux",
+                Choice::Cases | Choice::Shop => unreachable!(),
                 Choice::Home => "Accueil",
                 Choice::Profiles => "Profils",
                 Choice::Settings => "Paramètres",
                 Choice::Quit => "Quitter",
             };
-            let r = nav(i);
+            let r = pause_nav(i);
             let selected = app.menu == i;
             self.panel(if selected { PRIMARY } else { BUTTON }, r);
             self.center(
@@ -278,29 +236,29 @@ impl<'a> Menu<'a> {
             if app.setting == 3 { [255; 3] } else { BLUE },
             "Tester les commandes    ·    Select",
         );
-        for (i, (label, description)) in [
+        for (i, label, detail) in [
             (
-                "Marcher",
-                "ZQSD, flèches ou glisser   ·   Maj ou L/R pour sprinter",
+                4,
+                if app.audio {
+                    "Audio   ·   Oui"
+                } else {
+                    "Audio   ·   Non"
+                },
+                "Son de confirmation des menus",
             ),
             (
-                "Agir et pause",
-                "Espace, A ou toucher   ·   Échap, P ou Start pour la pause",
+                5,
+                "Sauvegardes   ·   Copier",
+                "Profil et journal sur cet appareil",
             ),
-            (
-                "AZERTY",
-                "Toucher ou croix + A   ·   Y Maj   ·   X effacer   ·   Select valider",
-            ),
-        ]
-        .iter()
-        .enumerate()
-        {
-            let y = 360 + i as i32 * 30;
-            self.text(43, y, SMALL, BLUE, label);
-            self.text(209, y, SMALL, INK, description);
+        ] {
+            let r = setting(i);
+            self.panel(if app.setting == i { FOCUS } else { BUTTON }, r);
+            self.text(r.x + 18, r.y + 23, NORMAL, INK, label);
+            self.text(r.x + 18, r.y + 49, SMALL, MUTED, detail);
         }
         self.footer(
-            "↑ ↓  Choisir      ·      Entrée  Modifier et enregistrer      ·      Échap  Retour",
+            "↑ ↓   Choisir       Entrée   Valider       Select   Commandes       Échap   Retour",
         );
     }
 
@@ -472,6 +430,7 @@ impl<'a> Menu<'a> {
             self.text(26, 30, TITLE, BLUE, "Console CIEL");
             if !overlay {
                 self.launcher(app);
+                return;
             }
         } else if let Some(p) = app.profile() {
             self.screen.fill(Rect::new(60, 0, 500, 54), BG);
@@ -518,6 +477,8 @@ impl<'a> Menu<'a> {
         self.center(722, 28, SMALL, INK, "←  Retour");
         match app.panel {
             Panel::Guide => self.guide(app),
+            Panel::Shop => self.shop(app),
+            Panel::Cases => self.cases(app),
             Panel::Settings => self.settings(app),
             Panel::Test => self.devices(app),
             Panel::Profiles => self.profiles(app),
@@ -581,8 +542,8 @@ pub(crate) fn progress(app: &App) -> (i32, i32) {
     let bits = app.profile().map_or(0, |p| p.stay.progress);
     ((bits & 0xf1ff).count_ones() as i32, 13)
 }
-const PLAY: Rect = Rect::new(46, 245, 324, 66);
-const HELP: Rect = Rect::new(408, 256, 354, 56);
+const PLAY: Rect = Rect::new(20, 256, 370, 52);
+const HELP: Rect = Rect::new(404, 256, 376, 52);
 // Keep the northern doors and the character visible. Clicks and rendering
 // use the same transform even on a letterboxed touchscreen.
 fn hud_rect(app: &App, r: Rect) -> Rect {
@@ -597,6 +558,9 @@ const INTERACT: Rect = Rect::new(226, 66, 348, 50);
 const PAUSE: Rect = Rect::new(658, 68, 116, 42);
 const BACK: Rect = Rect::new(660, 6, 124, 44);
 fn nav(i: usize) -> Rect {
+    Rect::new(18 + i as i32 * 154, 334, 148, 88)
+}
+fn pause_nav(i: usize) -> Rect {
     Rect::new(18 + i as i32 * 154, 380, 148, 50)
 }
 fn setting(i: usize) -> Rect {
@@ -604,6 +568,8 @@ fn setting(i: usize) -> Rect {
         0 => Rect::new(36, 118, 356, 80),
         1 => Rect::new(36, 208, 728, 80),
         3 => Rect::new(36, 295, 728, 48),
+        4 => Rect::new(36, 353, 356, 71),
+        5 => Rect::new(405, 353, 359, 71),
         _ => Rect::new(406, 118, 358, 80),
     }
 }
@@ -641,13 +607,32 @@ pub fn click(app: &mut App, x: i32, y: i32) {
             }
         }
         Panel::Guide => {}
+        Panel::Shop => {
+            if let Some(i) = (0..3).find(|&i| hit(launcher::item(i))) {
+                app.theme_cursor = i;
+                app.action(Action::Confirm);
+            }
+        }
+        Panel::Cases => {
+            if let Some(i) = (0..4).find(|&i| hit(launcher::file(i))) {
+                app.folder = i;
+                app.action(Action::Confirm);
+            }
+        }
+        Panel::None if app.page == Page::Menu && hit(launcher::POWER) => app.action(Action::Back),
         Panel::Test => app.feedback = "Contact tactile ou clic reçu.",
         Panel::None if app.page == Page::Menu && hit(HELP) => app.action(Action::Help),
         Panel::None => {
             let selected = if app.page == Page::Menu && hit(PLAY) {
                 Some(1)
             } else {
-                (0..app.choices().len()).find(|&i| hit(nav(i)))
+                (0..app.choices().len()).find(|&i| {
+                    hit(if app.page == Page::Menu {
+                        nav(i)
+                    } else {
+                        pause_nav(i)
+                    })
+                })
             };
             if let Some(i) = selected {
                 app.menu = i;
@@ -655,7 +640,7 @@ pub fn click(app: &mut App, x: i32, y: i32) {
             }
         }
         Panel::Settings => {
-            for i in 0..4 {
+            for i in 0..6 {
                 if hit(setting(i)) {
                     app.setting = i;
                     app.action(Action::Confirm);
