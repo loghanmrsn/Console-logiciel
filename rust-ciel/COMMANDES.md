@@ -85,3 +85,17 @@ commune et la compatibilité des tensions avec la carte. Ne jamais appliquer
 Le prototype ne détecte pas automatiquement le câblage et n’écrit pas de
 calibration dans les sauvegardes. Contrôleur USB, GPIO, SPI, dalle tactile
 et performances sur Raspberry Pi restent à valider physiquement.
+
+## Enquêtes
+
+À l’accueil, ouvrir Enquêtes après avoir choisi un profil. Au poste, A ou
+Espace ouvre le dossier. Sélectionner un élément avec les flèches ou la
+croix puis A pour le mesurer. Un contact tactile effectue ces deux actions.
+Une deuxième sélection relit le relevé. Y ou F1 bascule l’indice.
+Valider le diagnostic, lancer la réparation et tester. Utiliser le stick
+droit et A dans l’éditeur web pour les touches virtuelles. Au rapport,
+parcourir les commandes avec la croix, puis A pour tester et signer.
+B revient au poste. En cas d’interruption, rouvrir le dossier via Enquêtes.
+
+Dans Paramètres, Y ou F1 affiche les gestes. Select ouvre le test de la
+manette. Le bouton Audio active le son de confirmation des menus.
