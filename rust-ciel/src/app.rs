@@ -17,8 +17,11 @@ pub enum Page {
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Panel {
+    Badges,
+    Controls,
     Guide,
     Shop,
+    Desk,
     Cases,
     Test,
     None,
@@ -81,6 +84,7 @@ pub enum Action {
 pub struct App {
     pub game: Game,
     pub journal: Journal,
+    pub case: crate::cases::Session,
     pub lift: u8,
     pub audio: bool,
     pub chime: bool,
@@ -155,6 +159,7 @@ impl App {
             })
             .unwrap_or_default();
         Self {
+            case: Default::default(),
             journal,
             lift: 0,
             chime: false,
@@ -215,7 +220,7 @@ impl App {
         self.lift = self.lift.saturating_sub(1);
         if self.escort > 0 {
             self.escort -= 1;
-        } else if self.page == Page::Play && self.activity.is_none() {
+        } else if self.page == Page::Play && self.activity.is_none() && self.panel == Panel::None {
             let movement = if movement == V::default() {
                 self.drag.map_or(movement, |(_, v)| v)
             } else {
@@ -225,7 +230,7 @@ impl App {
         }
     }
 
-    fn save(&mut self) -> bool {
+    pub(crate) fn save(&mut self) -> bool {
         let Some(i) = self.active else { return true };
         let profile = &self.profiles[i];
         if profile.pos == self.game.pos
@@ -268,6 +273,7 @@ impl App {
         self.game.resume(p.stay, p.pos, p.face);
         self.active = Some(index);
         let journal = Journal::load(&self.store, p.id);
+        self.case = Default::default();
         self.folder = 0;
         self.panel = Panel::None;
         self.menu = 1;
@@ -389,6 +395,7 @@ impl App {
             Back => self.page = Page::Quit,
             Confirm | Space => match self.choices()[self.menu] {
                 Choice::Home => {
+                    self.case = Default::default();
                     self.menu = 1;
                     self.page = Page::Menu;
                 }
@@ -477,14 +484,19 @@ impl App {
         // a transition or losing focus always releases the virtual stick.
         match action {
             Touch(x, y) => {
-                let walking = self.page == Page::Play
+                let walking = self.panel == Panel::None
+                    && self.page == Page::Play
                     && self.activity.is_none()
                     && self.escort == 0
                     && !self.save_failed
                     && (14..786).contains(&x)
                     && (172..444).contains(&y);
                 self.action(Click(x, y));
-                if walking && self.page == Page::Play && self.activity.is_none() {
+                if walking
+                    && self.page == Page::Play
+                    && self.activity.is_none()
+                    && self.panel == Panel::None
+                {
                     self.drag = Some((V(x as f32, y as f32), V::default()));
                 }
                 return;
@@ -564,11 +576,40 @@ impl App {
             }
             return;
         }
+        if self.panel == Panel::Desk {
+            if let Click(x, y) = action {
+                crate::menu::click(self, x, y)
+            } else {
+                self.case_action(action);
+            }
+            return;
+        }
+        let in_case = self
+            .activity
+            .as_ref()
+            .is_some_and(|t| self.investigating(t.task));
         if let Some(task) = &mut self.activity {
+            if in_case && task.won {
+                if matches!(action, Back | Confirm | Space | PauseKey)
+                    || matches!(action,Click(x,y) if [crate::activities::QUIT,crate::activities::RUN,crate::activities::RESET].iter().any(|r|r.overlaps(crate::platform::Rect::new(x,y,1,1))))
+                {
+                    self.activity = None;
+                    self.desk();
+                    let mut j = self.journal;
+                    j.notes[self.folder] |= crate::cases::PROOF;
+                    self.update_journal(j);
+                }
+                return;
+            }
             let before = self.game.stay;
             match task.handle(action, &mut self.game.stay) {
                 Event::StayHere => (),
-                Event::Close => self.activity = None,
+                Event::Close => {
+                    self.activity = None;
+                    if in_case {
+                        self.desk();
+                    }
+                }
                 Event::Escort | Event::Unlock => {
                     let escort = task.task == crate::activities::Task::Guide;
                     self.activity = None;
@@ -582,8 +623,13 @@ impl App {
                     }
                 }
             }
-            if before != self.game.stay {
-                self.save();
+            if before != self.game.stay && !self.save() {
+                return;
+            }
+            if in_case && self.activity.as_ref().is_some_and(|t| t.won) {
+                let mut j = self.journal;
+                j.notes[self.folder] |= crate::cases::PROOF;
+                self.update_journal(j);
             }
             return;
         }
@@ -594,6 +640,12 @@ impl App {
         if self.page == Page::Play {
             if matches!(action, Space | Confirm) {
                 if let Some(door) = self.game.nearby() {
+                    if let crate::rooms::Interaction::Start(t) = door.interaction {
+                        if self.investigating(t) {
+                            self.desk();
+                            return;
+                        }
+                    }
                     self.activity = self.game.interact(door);
                     self.save();
                 }
@@ -629,11 +681,28 @@ impl App {
                 }
                 _ => (),
             },
+            Panel::Desk => unreachable!(),
             Panel::Cases => match action {
+                Confirm | Space => {
+                    self.panel = Panel::Desk;
+                    self.case = Default::default();
+                    self.case.cursor = usize::from(self.journal.expert & (1 << self.folder) != 0);
+                }
                 Back => self.panel = Panel::None,
                 Previous | Next => Self::navigate(&mut self.folder, 4, action),
                 _ => (),
             },
+            Panel::Badges => {
+                if matches!(action, Next | Previous | Help | Confirm | Back | Space) {
+                    self.panel = Panel::Guide
+                }
+            }
+            Panel::Controls => {
+                if matches!(action, Help | Confirm | Back | Space) {
+                    self.panel = Panel::Settings
+                }
+            }
+            Panel::Guide if matches!(action, Next | Previous) => self.panel = Panel::Badges,
             Panel::Guide => {
                 if matches!(action, Help | Back | Confirm | Space) {
                     self.panel = Panel::None;
@@ -654,6 +723,7 @@ impl App {
                 }
             },
             Panel::Settings => match action {
+                Help => self.panel = Panel::Controls,
                 Confirm | Space | Previous | Next if self.setting == 3 => self.panel = Panel::Test,
                 Vertical(down) => self.setting = (self.setting + if down { 1 } else { 5 }) % 6,
                 Confirm | Space | Previous | Next if self.setting == 4 => {
