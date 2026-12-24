@@ -92,6 +92,7 @@ struct RendererInfo {
 }
 #[link(name = "libSDL2-2.0.so.0", kind = "dylib", modifiers = "+verbatim")]
 extern "C" {
+    fn SDL_SetRenderTarget(renderer: Handle, texture: Handle) -> i32;
     fn SDL_GetRendererInfo(renderer: Handle, info: *mut RendererInfo) -> i32;
     fn SDL_GetWindowPixelFormat(window: Handle) -> u32;
     fn SDL_Init(flags: u32) -> i32;
@@ -295,6 +296,35 @@ impl Screen {
         }
     }
 
+    // Software renderer only. Store a single opaque patch at the logical
+    // resolution. A GPU can scale the original directly, without a second pass.
+    pub fn ground_target(&self, w: i32, h: i32) -> Option<Texture> {
+        if !self.bgra {
+            return None;
+        }
+        unsafe {
+            let target = SDL_CreateTexture(self.renderer, 0x16362004, 2, w, h);
+            if target.is_null() {
+                return None;
+            }
+            if SDL_SetTextureBlendMode(target, 0) != 0 {
+                SDL_DestroyTexture(target);
+                return None;
+            }
+            Some(Texture(target, Rect::new(0, 0, w, h)))
+        }
+    }
+    pub fn resample(&self, source: &Texture, area: Rect, target: &Texture) -> Result<bool, String> {
+        unsafe {
+            if SDL_SetRenderTarget(self.renderer, target.0) != 0 {
+                return Ok(false);
+            }
+            let ok = SDL_RenderCopy(self.renderer, source.0, &area, &target.1) == 0;
+            // Restore the logical viewport even if the intermediate copy failed.
+            check(SDL_SetRenderTarget(self.renderer, null_mut()))?;
+            Ok(ok)
+        }
+    }
     pub fn release(&self, texture: Texture) {
         unsafe { SDL_DestroyTexture(texture.0) }
     }
