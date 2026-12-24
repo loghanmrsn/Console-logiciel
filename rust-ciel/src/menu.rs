@@ -2,6 +2,7 @@
 use crate::app::{Action, App, Choice, Page, Panel};
 use crate::platform::{Rect, Screen, Texture};
 mod city;
+mod desk;
 mod devices;
 mod launcher;
 mod workshop;
@@ -111,6 +112,8 @@ impl<'a> Menu<'a> {
     fn guide(&self, app: &App) {
         self.panel(CARD, Rect::new(30, 68, 740, 353));
         self.text(55, 103, TITLE, INK, "Depuis la fontaine");
+        self.panel(BUTTON, BADGES);
+        self.center(632, 101, SMALL, BLUE, "Mes badges    →");
         let p = app.profile().map_or(0, |p| p.stay.progress);
         for (i, (direction, place, detail, bits)) in [
             (
@@ -227,10 +230,12 @@ impl<'a> Menu<'a> {
             );
             self.text(r.x + 26, r.y + 54, SMALL, MUTED, detail);
         }
+        self.panel(BUTTON, MANUAL);
+        self.center(628, 319, SMALL, BLUE, "Touches et gestes   ·   Y");
         let test = setting(3);
         self.panel(if app.setting == 3 { PRIMARY } else { BUTTON }, test);
         self.center(
-            400,
+            261,
             test.y + 24,
             NORMAL,
             if app.setting == 3 { [255; 3] } else { BLUE },
@@ -436,7 +441,7 @@ impl<'a> Menu<'a> {
             self.screen.fill(Rect::new(60, 0, 500, 54), BG);
             self.text(64, 27, NORMAL, INK, &p.name);
         }
-        if app.page == Page::Play {
+        if app.page == Page::Play && !overlay {
             self.hud(app);
             return;
         }
@@ -477,8 +482,11 @@ impl<'a> Menu<'a> {
         self.center(722, 28, SMALL, INK, "←  Retour");
         match app.panel {
             Panel::Guide => self.guide(app),
+            Panel::Badges => self.badges(app),
+            Panel::Controls => self.manual(),
             Panel::Shop => self.shop(app),
             Panel::Cases => self.cases(app),
+            Panel::Desk => self.desk(app),
             Panel::Settings => self.settings(app),
             Panel::Test => self.devices(app),
             Panel::Profiles => self.profiles(app),
@@ -542,6 +550,8 @@ pub(crate) fn progress(app: &App) -> (i32, i32) {
     let bits = app.profile().map_or(0, |p| p.stay.progress);
     ((bits & 0xf1ff).count_ones() as i32, 13)
 }
+const MANUAL: Rect = Rect::new(495, 295, 269, 48);
+const BADGES: Rect = Rect::new(524, 79, 216, 44);
 const PLAY: Rect = Rect::new(20, 256, 370, 52);
 const HELP: Rect = Rect::new(404, 256, 376, 52);
 // Keep the northern doors and the character visible. Clicks and rendering
@@ -567,7 +577,7 @@ fn setting(i: usize) -> Rect {
     match i {
         0 => Rect::new(36, 118, 356, 80),
         1 => Rect::new(36, 208, 728, 80),
-        3 => Rect::new(36, 295, 728, 48),
+        3 => Rect::new(36, 295, 450, 48),
         4 => Rect::new(36, 353, 356, 71),
         5 => Rect::new(405, 353, 359, 71),
         _ => Rect::new(406, 118, 358, 80),
@@ -606,7 +616,13 @@ pub fn click(app: &mut App, x: i32, y: i32) {
                 app.action(Action::PauseKey);
             }
         }
-        Panel::Guide => {}
+        Panel::Desk => app.case_action(Action::Click(x, y)),
+        Panel::Guide => {
+            if hit(BADGES) {
+                app.action(Action::Next)
+            }
+        }
+        Panel::Badges | Panel::Controls => {}
         Panel::Shop => {
             if let Some(i) = (0..3).find(|&i| hit(launcher::item(i))) {
                 app.theme_cursor = i;
@@ -639,6 +655,7 @@ pub fn click(app: &mut App, x: i32, y: i32) {
                 app.action(Action::Confirm);
             }
         }
+        Panel::Settings if hit(MANUAL) => app.action(Action::Help),
         Panel::Settings => {
             for i in 0..6 {
                 if hit(setting(i)) {
