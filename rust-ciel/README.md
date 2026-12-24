@@ -7,7 +7,7 @@ Ce prototype Rust/SDL2 fonctionne hors ligne en 800 × 480. Il reprend la place 
 Utiliser Raspberry Pi OS **64 bits** avec bureau (Bookworm ou plus récent). Extraire le ZIP puis ouvrir un terminal dans `Console_CIEL_Rust/`.
 
 ```bash
-sh Essai_separe.sh  # profils de comparaison dans ~/ciel-essai-tiloloti/
+sh Essai_separe.sh  # profils de comparaison dans ~/ciel-essai-enquetes/
 # Pour utiliser les profils habituels après sauvegarde du dossier
 sh Lancer_Console_CIEL.sh
 ```
@@ -16,21 +16,38 @@ Le binaire embarque ses ressources. Rust et Godot ne sont pas nécessaires pour 
 
 Si le lancement échoue, vérifier que `dpkg --print-architecture` affiche `arm64` et que `ldd ./console-ciel-arm64` trouve SDL2 ≥ 2.0.12, libpng 1.6, libgcc et la glibc. Les paquets graphiques sont `libsdl2-2.0-0` et `libpng16-16` sur Bookworm (`libpng16-16t64` sur Trixie). Une fois les bibliothèques présentes, le jeu fonctionne sans réseau. En cas de problème de pilote, essayer `SDL_RENDER_DRIVER=software ./console-ciel-arm64`.
 
-## Accueil, Jeux, Profils et Paramètres
+## Jouer, Enquêtes, Profil, Paramètres et Boutique
+
+La dernière partie indique le lieu enregistré et la progression du profil actif. Sélectionner **Où sont les ateliers ? → Mes badges** ou F1 puis → pour voir les 13 badges. Les flèches ou la croix changent la sélection, Entrée ou A confirme, Échap ou B revient. Le bouton d’alimentation quitte. La pause garde ses cinq raccourcis.
+
+| Dossier | Lieu | Intervention |
+|---|---|---|
+| La tour silencieuse | Boutique informatique | Comparer les tests, remplacer le kit RAM et contrôler le démarrage |
+| La salle déconnectée | Boutique réseau | Rebrasser le réseau local, relier le switch au routeur, vérifier les trois postes |
+| Un titre introuvable | Studio web | Corriger les deux balises du titre, ajuster la couleur CSS et vérifier le contraste sur blanc |
+| Le poste de City CIEL | Lycée Louise Michel | Corriger le plan IPv4 du poste, tracer la liaison et tester le ping |
+
+Choisir un profil puis un dossier. Le niveau **Guidé** demande deux mesures et signale une anomalie en orange. **Expert** exige les trois mesures sans ce signal. La sélection du niveau place Caramiel devant le poste de la salle. Toucher **Examiner** ou utiliser A. Sélectionner le relevé suspect puis isoler la panne. Le bouton Indice ou Y fournit une aide. La réussite de l’atelier permet de tester et signer le rapport. Une ancienne réussite en jeu libre ne suffit pas. Le journal conserve les indices, le diagnostic et la réparation validée. Pour reprendre après fermeture, rouvrir le dossier via **Enquêtes**. Les gestes intermédiaires, le câble du routeur et le curseur de contraste sont réinitialisés à la reprise de leur étape.
+
+Chaque dossier classé donne une médaille unique. La **Boutique** propose trois fonds. Lagon est inclus, Crépuscule demande un badge et Aurore une enquête. Aucun paiement, aucune tenue. Les simulations réseau sont locales. Le mini-éditeur affiche un aperçu sans exécuter de script. La correction CSS est limitée à la couleur du titre sur fond blanc.
+
+**Paramètres** permet de tester la manette et les commandes, de lire les gestes, de régler l’affichage et les animations, d’activer le son de confirmation existant et de créer une copie locale du profil et de son journal. Le son est désactivé au départ. En l’absence de sortie audio, le jeu continue en silence.
+
+### Utilisation du lanceur
 
 Le ZIP tiloloti comprend le compteur désactivable avec F3 ou au toucher. Le dossier [compteur-fps](compteur-fps/) reste amovible dans le dépôt. La compilation Cargo standard l’omet. Pour le réintégrer, lancer `python3 compteur-fps/preparer.py /tmp/ciel-avec-mesures` avec une destination neuve, puis compiler dans ce dossier. Le ZIP embarque les sources déjà préparées.
 
 Voir [le guide des commandes](COMMANDES.md) pour le test des boutons et la configuration facultative des axes. GPIO désactivé par défaut.
 
-Le grand bouton **Reprendre** ouvre la dernière position enregistrée. Sans profil actif, il propose de créer ou de choisir un profil. **Jeux** donne le même accès au clavier. Le compteur regroupe les huit ateliers des boutiques, les trois postes de City CIEL et les deux exercices du studio. Le câblage de la porte reste indépendant.
+Le grand bouton **Reprendre** ouvre la dernière position enregistrée. Sans profil actif, il propose de créer ou de choisir un profil. **Jouer** donne le même accès au clavier. Le compteur regroupe les huit ateliers des boutiques, les trois postes de City CIEL et les deux exercices du studio. Le câblage de la porte reste indépendant.
 
 Sur l’accueil, **Où sont les ateliers ?** ou **F1** indique les directions depuis la fontaine et le détail des validations par lieu. Toucher **Retour** ou appuyer sur Échap pour fermer l’aide. Le bouton Plan situe les boutiques CIEL, le lycée, le Ritz et Sudo Hack. **Échap → Accueil** enregistre la position et revient au lanceur. La partie reste arrêtée dans les menus.
 
 Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans bordure. **F11** ou **Paramètres → Affichage** permet de le modifier. Les menus se pilotent au toucher, à la souris ou au clavier.
 
-- **Jeux** au premier lancement et **Profils → Créer un profil** ouvrent le même clavier AZERTY intégré. Aucun clavier système à installer. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre.
+- **Jouer** au premier lancement et **Profil → Créer un profil** ouvrent le même clavier AZERTY intégré. Aucun clavier système à installer. Le pseudo peut comporter 1 à 16 caractères, dont au moins une lettre ou un chiffre.
 - Pour créer **Zoé**, toucher **Maj**, **z**, **o**, **é**, puis **Valider**. La rangée des accents se trouve juste au-dessus des commandes. **Maj** s’applique à la prochaine lettre. **Effacer** retire un caractère et **Retour** annule sans créer de profil. Au clavier physique, utiliser Entrée et Échap pour valider et annuler.
-- Dans le menu ou la pause, ouvrir **Profils**. Choisir un autre joueur ou **Créer un profil**, puis **Jeux**. Le nom actif apparaît en haut à droite du lanceur et à gauche en jeu. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage jouable.
+- Dans le menu ou la pause, ouvrir **Profil**. Choisir un autre joueur ou **Créer un profil**, puis **Jouer**. Le nom actif apparaît en haut à droite du lanceur et à gauche en jeu. Chaque joueur retrouve sa position et son orientation. Caramiel reste le seul personnage jouable.
 - Dans **Paramètres**, sélectionner **Réduire les animations** avec ↑ ou ↓ puis modifier avec Entrée ou ← →. Au tactile, toucher le réglage pour le changer. Le réglage est enregistré immédiatement pour tous les profils. Avec **Oui**, les jets et Caramiel au repos restent fixes. La marche et le sprint restent animés.
 
 | Action | Clavier |
@@ -80,6 +97,10 @@ Les boutiques se trouvent sur le côté sud du bâtiment A, à l’ouest de la f
 
 ## Sauvegardes locales
 
+Les fichiers de profil gardent leur format. Un journal distinct `journal-<id>.ciel` commence par `CIEL JOURNAL 1`. Une ligne contient le fond, les masques de médailles et de difficulté puis les quatre états d’enquête. Bits 0 à 2 pour les relevés, bit 3 pour le diagnostic, bit 4 pour la réparation. Un journal invalide est préservé. Le choix du son est commun dans `audio.ciel`. Les fichiers manuels `copie-*.txt` regroupent le profil et le journal disponible. Ils ne sont jamais chargés automatiquement. Pour conserver une copie restaurable, sauvegarder tout le dossier de données jeu fermé.
+
+Le mode d’essai utilise un nouveau dossier indépendant de celui de tiloloti 7c173405.
+
 **La première validation du dépannage RJ45 passe le profil en v7. Les anciennes versions ne peuvent pas relire ce profil.** Le bit 15 du champ progress indique ce badge. Le chargement seul ne convertit aucun profil.
 
 Les fichiers texte UTF-8 portent une signature et une version. Les profils AZERTY v1, Ritz v3 et Ville v4 restent lisibles, validations comprises. **Après la réussite HDMI, le profil est en v6. Fluidité ne relit pas la v6. Utiliser Essai_separe.sh pour comparer les versions sans modifier le dossier habituel.** La v5 est utilisée dans le studio ou dès la validation d’un exercice web. Ville ne peut pas lire un profil v5. Une ancienne position sous le nouveau bâtiment est replacée devant sa porte. Pour garder la possibilité de revenir à l’ancienne version, copier le dossier avant de jouer ou utiliser le dossier d’essai indiqué plus bas. Ils se trouvent dans `$XDG_DATA_HOME/console-ciel-rust/`, ou par défaut dans `~/.local/share/console-ciel-rust/`.
@@ -101,13 +122,13 @@ Pour récupérer une copie, fermer le jeu, copier tout le dossier en lieu sûr e
 ## Checklist sur le Pi
 
 - [ ] Lancer hors ligne depuis le bureau et vérifier que le menu, les boutons et les indications sont visibles en 800 × 480.
-- [ ] Sans clavier physique, ouvrir **Jeux**, écrire **Zoé**, annuler et vérifier que la liste est vide. Recommencer depuis **Profils**, valider et relancer. Vérifier les accents et l’absence de doubles frappes sur la dalle.
+- [ ] Sans clavier physique, ouvrir **Jouer**, écrire **Zoé**, annuler et vérifier que la liste est vide. Recommencer depuis **Profil**, valider et relancer. Vérifier les accents et l’absence de doubles frappes sur la dalle.
 - [ ] Créer Alice, avancer jusqu’au bassin, le contourner, sprinter avec Maj et mettre en pause. Vérifier la réactivité et l’absence de traversée du bassin ou des bancs.
 - [ ] Essayer la RAM à l’envers puis rectifier. Vérifier la lisibilité des loquets et du diagnostic. Rejouer.
 - [ ] Au studio, tester une mauvaise fermeture puis corriger le titre. Vérifier après redémarrage que seule la bonne partie a reçu la validation.
 - [ ] Entrer au Ritz avec le bouton. Ressortir et vérifier le retour devant la porte. Terminer une mission, la rejouer, puis essayer le trajet vers les ateliers et le laboratoire.
 - [ ] Choisir **Accueil** depuis la pause, basculer deux fois avec F11 et vérifier les quatre rubriques du lanceur.
-- [ ] Créer Bob depuis **Profils**, marcher ailleurs, activer **Réduire les animations** puis quitter.
+- [ ] Créer Bob depuis **Profil**, marcher ailleurs, activer **Réduire les animations** puis quitter.
 - [ ] Relancer. Vérifier le nom et la position de Bob, puis sélectionner Alice et retrouver sa propre position. Vérifier que la fontaine reste fixe avec les deux profils.
 - [ ] Rétablir les animations, reprendre le jeu et comparer la fluidité sur le même trajet. Vérifier aussi la reprise après une nouvelle fermeture.
 
@@ -148,7 +169,7 @@ Le binaire est produit dans `target/aarch64-unknown-linux-gnu/release/console-ci
 
 ### Rejouer les mesures Linux
 
-Le dossier `mesures/` du paquet contient le compte rendu et les séries brutes. Les chiffres proviennent du PC virtuel. Pour répéter le protocole dans une session X11 à 800 × 480, placer les sources avec compteur `7253d5cd` dans un dossier voisin nommé `reference`. Utiliser Python 3, Rust et les bibliothèques de compilation indiquées plus haut. Depuis les nouvelles sources, exécuter les deux commandes sans utiliser le clavier ni déplacer la fenêtre pendant les séries.
+Le dossier `mesures/` du paquet contient le compte rendu et les séries brutes. Les chiffres proviennent du PC virtuel. Pour répéter le protocole dans une session X11 à 800 × 480, placer les sources avec compteur `7c173405` dans un dossier voisin nommé `reference`. Utiliser Python 3, Rust et les bibliothèques de compilation indiquées plus haut. Depuis les nouvelles sources, exécuter les deux commandes sans utiliser le clavier ni déplacer la fenêtre pendant les séries.
 
 ```bash
 python3 tools/measure.py ../reference avant.csv
@@ -167,8 +188,4 @@ Les scènes Blender 4.3.2 et leurs rendus PNG sont dans `assets/ateliers/`. Le f
 
 Les outils de création dans `tools/` servent uniquement à préparer les ressources. `menu_atlas.gd` précalcule les glyphes et les panneaux du thème Brume. Aucun générateur n’est requis pour compiler ou jouer. Voir [les crédits](assets/LICENSES.md).
 
-Ordre proposé pour les prochains lots, après validation sur le Pi :
-
-1. Récompenses de missions sans double attribution.
-2. Boutique sans tenues, avec points et achats propres à chaque profil.
-3. Outils pédagogiques CIEL, en reprenant les exercices et leur progression.
+En rendu logiciel SDL compatible, le sol utilise une seule zone rééchantillonnée de 1020 × 612 pixels, soit 2,38 Mio de pixels, réutilisable autour de la caméra en ville et au retour d’un bâtiment. Le rendu accéléré et les bords non alignés conservent le chemin de dessin direct. Les sprites de Caramiel et des éléments interactifs sont dessinés séparément. Le fond illustré et les icônes proviennent de `tools/launcher.svg`. Le son de confirmation est une copie de la ressource locale `console-ciel/assets/audio/confirm.wav`.
