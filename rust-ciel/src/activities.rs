@@ -206,6 +206,9 @@ pub struct Activity {
     pub locked: bool,
 }
 impl Activity {
+    pub fn spare_available(&self) -> bool {
+        self.drive == Drive::Empty
+    }
     pub fn new(task: Task, title: &'static str, progress: u16) -> Self {
         let mut cables = [None; 3];
         if task == Port {
