@@ -7,12 +7,30 @@ Raspberry Pi OS 64 bits avec bureau, Bookworm ou plus récent
 
 sh Essai_separe.sh
 
-Les essais restent dans ~/ciel-essai-enquetes/ après redémarrage.
+Les essais restent dans ~/ciel-essai-tactile/ après redémarrage.
 Pour jouer avec tes profils habituels, sauvegarde le dossier existant
 avant de lancer sh Lancer_Console_CIEL.sh. La première réussite HDMI
 passe le profil en v6. Le nouveau dépannage RJ45 passe le profil en v7.
 La version 7253d5cd ne relit pas la v7. Utilise Essai_separe.sh pour
 comparer les versions sans convertir tes profils habituels.
+
+Mode tactile
+Ouvre Paramètres → Commandes et touche Mode tactile pour l’activer.
+Touche Taille et Opacité pour faire défiler les trois valeurs. Joystick
+et ABXY masque ou affiche les commandes sans couper le toucher direct.
+Ces réglages locaux restent dans tactile.ciel pour les prochains lancements.
+
+Déplace le pouce sur le joystick ou glisse sur un espace libre de la
+carte. Maintiens X avec un autre doigt pour courir. Relâche pour arrêter.
+A agit à proximité. B ouvre la pause. Y affiche le plan ou l’aide.
+Tu peux aussi toucher une porte, le personnage ou le poste à portée.
+Le bandeau d’action reste utilisable. Les commandes de jeu disparaissent
+dans les menus, les enquêtes, les claviers et les ateliers.
+
+Pour déplacer une pièce ou un câble, touche la source puis la destination,
+ou glisse de l’une à l’autre. Un dépôt ne valide jamais le diagnostic.
+Utilise le clavier AZERTY des profils et de l’éditeur HTML. Maintiens
+Effacer une demi-seconde pour répéter la suppression.
 
 F3 ou toucher le bandeau pour masquer ou retrouver les mesures.
 Paramètres → Tester les commandes affiche les boutons et les quatre axes.
@@ -124,16 +142,18 @@ Essai de quatre minutes
 3:30  Reviens à l’accueil puis relance avec le même script. Vérifie le
       profil, les réglages et la progression. Compare le trajet à tiloloti 7c173405.
 
-Les mesures PC sont dans mesures/RESULTATS.txt. La cible reste 30 images/s.
+La cible reste 30 images/s. Le compteur affiche aussi le P95 et la RAM.
 
 Dépannage
 Vérifie que dpkg --print-architecture affiche arm64.
-En cas de bibliothèque absente, utilise ldd ./console-ciel-arm64.
+SDL2 et libpng sont dans lib/. Le bureau et ses pilotes restent nécessaires.
+En cas de bibliothèque absente, utilise
+LD_LIBRARY_PATH="$PWD/lib" ldd ./console-ciel-arm64
 Sur Bookworm, les paquets graphiques sont libsdl2-2.0-0 et libpng16-16.
 Sur Trixie, utilise libsdl2-2.0-0 et libpng16-16t64.
 Si le pilote graphique pose problème, essaie cette commande.
 
-SDL_RENDER_DRIVER=software ./console-ciel-arm64
+SDL_RENDER_DRIVER=software sh Lancer_Console_CIEL.sh
 
 Après installation des dépendances, le jeu fonctionne hors ligne.
 Validation sous QEMU ARM64 et événements tactiles simulés dans SDL.
