@@ -5,6 +5,7 @@ mod city;
 mod desk;
 mod devices;
 mod launcher;
+mod tactile;
 mod workshop;
 use crate::activities::{Activity, Task};
 use crate::rooms::Zone;
@@ -29,13 +30,20 @@ pub struct Menu<'a> {
     screen: &'a Screen,
     atlas: Texture,
     parts: Texture,
+    disc: Texture,
     skin: Texture,
     widths: Vec<i32>,
+    ink: Vec<Rect>,
 }
 
 impl<'a> Menu<'a> {
     pub fn load(screen: &'a Screen) -> Result<Self, String> {
-        let atlas = screen.texture(include_bytes!("../assets/menu.png"), false)?;
+        let pixels =
+            crate::platform::Pixels::decode(include_bytes!("../assets/menu.png"), screen.bgra)?;
+        let ink = (0..264 * 3)
+            .map(|k| pixels.ink(Self::cell(k / 264, k % 264)))
+            .collect();
+        let atlas = screen.upload(pixels, false)?;
         let widths = include_str!("../assets/advances.txt")
             .split_whitespace()
             .map(|n| n.parse().unwrap())
@@ -45,11 +53,16 @@ impl<'a> Menu<'a> {
             screen,
             atlas,
             skin: screen.texture(include_bytes!("../assets/launcher.png"), true)?,
+            disc: screen.disc()?,
             parts: screen.texture(include_bytes!("../assets/ateliers/tour.png"), false)?,
             widths,
+            ink,
         })
     }
 
+    fn cell(size: i32, i: i32) -> Rect {
+        Rect::new((i % 32) * 36, (i / 32 + size * 9) * 36, 36, 36)
+    }
     fn glyph(c: char) -> i32 {
         if (c as u32) < 256 {
             return c as i32;
@@ -72,8 +85,15 @@ impl<'a> Menu<'a> {
             let i = Self::glyph(c);
             let width = self.widths[(size * 264 + i) as usize];
             if c != ' ' {
-                let src = Rect::new((i % 32) * 36, (i / 32 + size * 9) * 36, 36, 36);
-                self.screen.draw(&self.atlas, src, src.moved(x - 4, y - 18));
+                let cell = Self::cell(size, i);
+                let src = self.ink[(size * 264 + i) as usize];
+                if src.w > 0 {
+                    self.screen.draw(
+                        &self.atlas,
+                        src,
+                        src.moved(x - 4 + src.x - cell.x, y - 18 + src.y - cell.y),
+                    );
+                }
             }
             x += width;
         }
@@ -231,7 +251,7 @@ impl<'a> Menu<'a> {
             self.text(r.x + 26, r.y + 54, SMALL, MUTED, detail);
         }
         self.panel(BUTTON, MANUAL);
-        self.center(628, 319, SMALL, BLUE, "Touches et gestes   ·   Y");
+        self.center(628, 319, SMALL, BLUE, "Commandes   ·   Y");
         let test = setting(3);
         self.panel(if app.setting == 3 { PRIMARY } else { BUTTON }, test);
         self.center(
@@ -422,8 +442,9 @@ impl<'a> Menu<'a> {
             self.footer("Avec la surveillante     ·     Espace ou toucher pour passer");
             return;
         }
-        if let Some(task) = &app.activity {
+        if let Some(task) = app.activity.as_ref().filter(|_| !app.save_failed) {
             self.activity(task, app);
+            self.draw_carry(app);
             return;
         }
         if let Panel::Create { launch } = app.panel {
@@ -443,6 +464,9 @@ impl<'a> Menu<'a> {
         }
         if app.page == Page::Play && !overlay {
             self.hud(app);
+            if app.virtual_pad() {
+                self.pad_overlay(app)
+            }
             return;
         }
         if !overlay {
@@ -468,13 +492,20 @@ impl<'a> Menu<'a> {
                 MUTED,
                 "Vérifie le fichier, les droits et l’espace disponible.",
             );
-            self.center(
-                400,
-                304,
-                NORMAL,
-                BLUE,
-                "Entrée  Réessayer       Échap  Reprendre",
-            );
+            for (i, name) in ["Réessayer", "Reprendre", "Quitter sans sauver"]
+                .iter()
+                .enumerate()
+            {
+                let r = recovery(i);
+                self.panel(BUTTON, r);
+                self.center(
+                    r.x + r.w / 2,
+                    r.y + 26,
+                    SMALL,
+                    if i == 2 { RED } else { BLUE },
+                    name,
+                );
+            }
             self.footer("F10  Quitter sans enregistrer la dernière position");
             return;
         }
@@ -483,7 +514,8 @@ impl<'a> Menu<'a> {
         match app.panel {
             Panel::Guide => self.guide(app),
             Panel::Badges => self.badges(app),
-            Panel::Controls => self.manual(),
+            Panel::Controls => self.touch_settings(app),
+            Panel::Manual => self.manual(),
             Panel::Shop => self.shop(app),
             Panel::Cases => self.cases(app),
             Panel::Desk => self.desk(app),
@@ -507,10 +539,11 @@ const ROWS: [&str; 5] = [
     "wxcvbn-_.'",
     "àâæçéèêëîïôœùûüÿ",
 ];
+pub(crate) const ERASE: Rect = Rect::new(438, 416, 154, 52);
 const CONTROLS: [(Rect, &str, Action); 4] = [
     (Rect::new(18, 416, 132, 52), "↑  Maj", Action::Shift),
     (Rect::new(158, 416, 272, 52), "Espace", Action::Text(' ')),
-    (Rect::new(438, 416, 154, 52), "Effacer", Action::Erase),
+    (ERASE, "Effacer", Action::Erase),
     (Rect::new(600, 416, 182, 52), "Valider", Action::Confirm),
 ];
 
@@ -557,7 +590,10 @@ const HELP: Rect = Rect::new(404, 256, 376, 52);
 // Keep the northern doors and the character visible. Clicks and rendering
 // use the same transform even on a letterboxed touchscreen.
 fn hud_rect(app: &App, r: Rect) -> Rect {
-    if app.game.stay.zone != Zone::Place && app.game.pos.1 < 235. {
+    if app.game.stay.zone != Zone::Place
+        && app.game.pos.1 < 235.
+        && (!app.virtual_pad() || r.x == INTERACT.x)
+    {
         r.moved(r.x, r.y + 307)
     } else {
         r
@@ -595,6 +631,16 @@ fn profile_offset(count: usize) -> i32 {
 }
 
 // Mouse targets and keyboard actions share a single state machine.
+pub(crate) fn recovery(i: usize) -> Rect {
+    Rect::new(100 + i as i32 * 202, 284, 194, 52)
+}
+pub(crate) fn hud_hit(app: &App, x: i32, y: i32) -> bool {
+    let hit = |r: Rect| r.overlaps(Rect::new(x, y, 1, 1));
+    hit(hud_rect(app, PAUSE))
+        || (app.game.stay.zone == Zone::Place && hit(PLAN))
+        || (hit(hud_rect(app, INTERACT)) && app.game.nearby().is_some())
+}
+
 pub fn click(app: &mut App, x: i32, y: i32) {
     let hit = |r: Rect| r.overlaps(Rect::new(x, y, 1, 1));
     if app.panel != Panel::None && hit(BACK) {
@@ -622,7 +668,13 @@ pub fn click(app: &mut App, x: i32, y: i32) {
                 app.action(Action::Next)
             }
         }
-        Panel::Badges | Panel::Controls => {}
+        Panel::Badges | Panel::Manual => {}
+        Panel::Controls => {
+            if let Some(i) = (0..5).find(|&i| hit(tactile::item(i))) {
+                app.touch.cursor = i;
+                app.action(Action::Confirm);
+            }
+        }
         Panel::Shop => {
             if let Some(i) = (0..3).find(|&i| hit(launcher::item(i))) {
                 app.theme_cursor = i;
