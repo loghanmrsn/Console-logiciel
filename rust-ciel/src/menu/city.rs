@@ -148,6 +148,8 @@ impl Menu<'_> {
             }
         }
         let hint=match zone{
+            Place if app.virtual_pad()=>"A  Agir     B  Pause     X  Courir     Y  Plan     ·     Touche une porte à proximité",
+            Place if app.touch.options.enabled=>"Glisse pour marcher     ·     Approche-toi puis touche une porte",
             Place=>"Flèches ou ZQSD  Marcher     Maj  Sprint     Espace  Entrer     Échap  Pause",
             School=>"Parle à la surveillante près du bureau ↑     ·     Espace     ·     Sortie ↓",
             Passage=>"← Accueil      ↑ CIEL, 2TNE, FED      ↓ Réunion, Cyber      Espace  Entrer",
