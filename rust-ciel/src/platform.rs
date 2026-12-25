@@ -1,6 +1,7 @@
 //! SDL 2 and libpng 1.6 subset for Linux and Windows. No Cargo registry or build scripts required.
 //! All native handles stay on the main thread. SDL owns textures via the renderer.
 use crate::app::Action;
+use crate::touch::{Id, Phase, MOUSE};
 use crate::world::V;
 use std::ffi::{c_char, c_int, c_void, CStr};
 use std::ptr::{null, null_mut};
@@ -122,6 +123,7 @@ extern "C" {
     fn SDL_SetTextureBlendMode(texture: Handle, blend: i32) -> i32;
     fn SDL_SetTextureScaleMode(texture: Handle, mode: i32) -> i32;
     fn SDL_StartTextInput();
+    fn SDL_SetTextureAlphaMod(texture: Handle, alpha: u8) -> i32;
     fn SDL_SetTextureColorMod(texture: Handle, r: u8, g: u8, b: u8) -> i32;
     fn SDL_SetRenderDrawBlendMode(renderer: Handle, mode: i32) -> i32;
     fn SDL_RenderFillRect(renderer: Handle, rect: *const Rect) -> i32;
@@ -204,6 +206,23 @@ pub struct Pixels {
     buf: Vec<u8>,
 }
 impl Pixels {
+    // Crop only fully transparent padding. RGBA and BGRA both store alpha last.
+    pub fn ink(&self, cell: Rect) -> Rect {
+        let (mut l, mut r, mut t, mut b) = (cell.w, 0, cell.h, 0);
+        for y in 0..cell.h {
+            let start = (((cell.y + y) * self.w + cell.x) * 4) as usize;
+            let row = &self.buf[start..start + cell.w as usize * 4];
+            for (x, pixel) in row.chunks_exact(4).enumerate() {
+                if pixel[3] != 0 {
+                    l = l.min(x as i32);
+                    r = r.max(x as i32 + 1);
+                    t = t.min(y);
+                    b = y + 1;
+                }
+            }
+        }
+        Rect::new(cell.x + l, cell.y + t, (r - l).max(0), (b - t).max(0))
+    }
     pub fn decode(data: &[u8], bgra: bool) -> Result<Self, String> {
         unsafe {
             let mut png: Png = std::mem::zeroed();
@@ -230,7 +249,7 @@ impl Pixels {
 pub struct Screen {
     pub bgra: bool,
     pub(crate) pad: std::cell::RefCell<crate::pad::Pad>,
-    finger: std::cell::Cell<Option<i64>>,
+    contacts: std::cell::RefCell<[Option<Id>; 10]>,
     focused: std::cell::Cell<bool>,
     window: Handle,
     renderer: Handle,
@@ -238,6 +257,11 @@ pub struct Screen {
 pub struct Texture(Handle, pub Rect);
 
 impl Texture {
+    pub fn alpha(&self, a: u8) {
+        unsafe {
+            SDL_SetTextureAlphaMod(self.0, a);
+        }
+    }
     pub fn opaque(self) -> Result<Self, String> {
         unsafe {
             check(SDL_SetTextureBlendMode(self.0, 0))?;
@@ -267,7 +291,7 @@ impl Screen {
                 window: null_mut(),
                 bgra: false,
                 pad: Default::default(),
-                finger: Default::default(),
+                contacts: Default::default(),
                 focused: std::cell::Cell::new(true),
                 renderer: null_mut(),
             };
@@ -352,6 +376,22 @@ impl Screen {
     pub fn release(&self, texture: Texture) {
         unsafe { SDL_DestroyTexture(texture.0) }
     }
+    // A single white mask is reused at all sizes for sticks, buttons and drags.
+    pub fn disc(&self) -> Result<Texture, String> {
+        let mut buf = vec![255; 128 * 128 * 4];
+        for (i, px) in buf.chunks_exact_mut(4).enumerate() {
+            let distance = V((i % 128) as f32 - 63.5, (i / 128) as f32 - 63.5).length();
+            px[3] = ((63.5 - distance) * 255.) as u8;
+        }
+        self.upload(
+            Pixels {
+                w: 128,
+                h: 128,
+                buf,
+            },
+            true,
+        )
+    }
     pub fn texture(&self, data: &[u8], smooth: bool) -> Result<Texture, String> {
         self.upload(Pixels::decode(data, self.bgra)?, smooth)
     }
@@ -406,6 +446,22 @@ impl Screen {
     pub fn present(&self) {
         unsafe { SDL_RenderPresent(self.renderer) }
     }
+    fn contact(&self, id: Id, phase: Phase) -> bool {
+        let mut slots = self.contacts.borrow_mut();
+        if let Some(slot) = slots.iter_mut().find(|s| **s == Some(id)) {
+            if phase == Phase::Up {
+                *slot = None;
+            }
+            return phase != Phase::Down;
+        }
+        if phase == Phase::Down {
+            if let Some(slot) = slots.iter_mut().find(|s| s.is_none()) {
+                *slot = Some(id);
+                return true;
+            }
+        }
+        false
+    }
     pub fn input(&self, mut send: impl FnMut(Action)) -> (V, bool, bool) {
         unsafe {
             let mut e = Event { storage: [0; 7] };
@@ -422,9 +478,10 @@ impl Screen {
                 match e.kind {
                     0x200 => {
                         let code = (&e as *const Event).cast::<u8>().add(12).read();
-                        if code == 12 || code == 13 {
-                            self.focused.set(code == 12);
-                            if code == 13 && self.finger.take().is_some() {
+                        if matches!(code, 7 | 9 | 12 | 13) {
+                            self.focused.set(matches!(code, 9 | 12));
+                            if code == 13 || code == 7 {
+                                self.contacts.borrow_mut().fill(None);
                                 dispatch(Action::Release);
                             }
                         }
@@ -433,24 +490,38 @@ impl Screen {
                     0x653 | 0x654 => self.pad.borrow_mut().refresh(),
                     0x2000 | 0x2001 => changed = true,
                     0x100 => dispatch(Action::Close),
-                    // Handle downs only. Ignore SDL's synthetic counterparts
-                    // (SDL_TOUCH_MOUSEID and SDL_MOUSE_TOUCHID) in either order.
-                    0x401 if e.mouse.button == 1 && e.mouse.which != u32::MAX => {
-                        dispatch(Action::Click(e.mouse.x, e.mouse.y));
+                    // Motion and button records share the x/y offsets in SDL2.
+                    // Exclude synthetic touch/mouse copies in either direction.
+                    0x400..=0x402
+                        if e.mouse.which != u32::MAX
+                            && (e.kind == 0x400 || e.mouse.button == 1) =>
+                    {
+                        let phase = match e.kind {
+                            0x401 => Phase::Down,
+                            0x402 => Phase::Up,
+                            _ => Phase::Move,
+                        };
+                        if self.contact(MOUSE, phase) {
+                            changed |= phase == Phase::Down;
+                            send(Action::Pointer(MOUSE, phase, e.mouse.x, e.mouse.y));
+                        }
                     }
                     0x700..=0x702 if e.finger.touch_id != -1 => {
                         let f = e.finger;
-                        let (x, y) = ((f.x * 800.).floor() as i32, (f.y * 480.).floor() as i32);
-                        if f.kind == 0x700 && self.finger.get().is_none() {
-                            self.finger.set(Some(f.finger_id));
-                            dispatch(Action::Touch(x, y));
-                        } else if self.finger.get() == Some(f.finger_id) {
-                            if f.kind == 0x701 {
-                                self.finger.set(None);
-                                send(Action::Release);
-                            } else {
-                                send(Action::Drag(x, y));
-                            }
+                        let id = Id(f.touch_id, f.finger_id);
+                        let phase = match f.kind {
+                            0x700 => Phase::Down,
+                            0x701 => Phase::Up,
+                            _ => Phase::Move,
+                        };
+                        if self.contact(id, phase) {
+                            changed |= phase == Phase::Down;
+                            send(Action::Pointer(
+                                id,
+                                phase,
+                                (f.x * 800.).floor() as i32,
+                                (f.y * 480.).floor() as i32,
+                            ));
                         }
                     }
                     0x303 => {
@@ -548,7 +619,7 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
         window: null_mut(),
         bgra: false,
         pad: Default::default(),
-        finger: Default::default(),
+        contacts: Default::default(),
         focused: std::cell::Cell::new(true),
         renderer: null_mut(),
     };
@@ -662,6 +733,41 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
             }
         );
     }
+    // One SDL queue / two touch devices. Reusing the same finger number
+    // must not let one controller release the other.
+    app.touch.options.enabled = true;
+    let push = |device, kind, x, y| {
+        let mut e = Event { storage: [0; 7] };
+        e.finger = Finger {
+            kind,
+            timestamp: 0,
+            touch_id: device,
+            finger_id: 31,
+            x: x as f32 / 800.,
+            y: y as f32 / 480.,
+        };
+        send(e);
+    };
+    push(1, 0x700, 101, 359);
+    push(1, 0x702, 154, 359);
+    push(2, 0x700, 694, 298);
+    screen.input(|e| app.action(e));
+    assert!(app.touch.direction().0 > 0.95 && app.touch.keys[2].is_some());
+    push(2, 0x701, 710, 300);
+    screen.input(|e| app.action(e));
+    assert!(app.touch.direction().0 > 0.95 && app.touch.keys[2].is_none());
+    push(2, 0x700, 694, 298);
+    let mut focus = Event { storage: [0; 7] };
+    focus.kind = 0x200;
+    unsafe {
+        focus.storage[1] = 13 << 32;
+    } // SDL_WINDOWEVENT_FOCUS_LOST
+    send(focus);
+    push(1, 0x702, 71, 359);
+    push(2, 0x701, 694, 298);
+    screen.input(|e| app.action(e));
+    assert_eq!(app.touch.direction(), V::default());
+    assert_eq!(app.touch.keys, [None; 4]);
 }
 
 #[test]
