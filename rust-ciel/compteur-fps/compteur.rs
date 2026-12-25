@@ -36,6 +36,7 @@ impl Window {
     }
 }
 
+#[cfg(any(unix, test))]
 fn parse_rss(status: &str) -> Option<u64> {
     let line = status
         .lines()
@@ -45,6 +46,37 @@ fn parse_rss(status: &str) -> Option<u64> {
     (parts.next()? == "kB").then_some(value)
 }
 
+#[cfg(windows)]
+fn memory() -> Option<u64> {
+    // PROCESS_MEMORY_COUNTERS (psapi.h), sizes in bytes.
+    #[repr(C)]
+    #[derive(Default)]
+    struct Counters {
+        size: u32,
+        faults: u32,
+        peak: usize,
+        working_set: usize,
+        quota_and_pagefile: [usize; 6],
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetCurrentProcess() -> *mut std::ffi::c_void;
+        fn K32GetProcessMemoryInfo(
+            process: *mut std::ffi::c_void,
+            out: *mut Counters,
+            size: u32,
+        ) -> i32;
+    }
+    let size = std::mem::size_of::<Counters>() as u32;
+    let mut c = Counters {
+        size,
+        ..Default::default()
+    };
+    let ok = unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), &mut c, size) };
+    (ok != 0).then_some((c.working_set / 1024) as u64)
+}
+
+#[cfg(unix)]
 fn memory() -> Option<u64> {
     parse_rss(&std::fs::read_to_string("/proc/self/status").ok()?)
 }
@@ -177,6 +209,11 @@ impl Meter {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn live_process_has_resident_memory() {
+        assert!(memory().is_some_and(|kib| kib > 0));
+    }
+
     #[test]
     fn current_rss_not_high_water_mark() {
         let status = "Name:\tconsole-ciel\nVmHWM:\t 400000 kB\nVmRSS:\t 123904 kB\n";
