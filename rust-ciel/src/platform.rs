@@ -1,4 +1,4 @@
-//! SDL 2 and libpng 1.6 subset for Linux. No Cargo registry or build scripts required.
+//! SDL 2 and libpng 1.6 subset for Linux and Windows. No Cargo registry or build scripts required.
 //! All native handles stay on the main thread. SDL owns textures via the renderer.
 use crate::app::Action;
 use crate::world::V;
@@ -90,11 +90,19 @@ struct RendererInfo {
     max_width: i32,
     max_height: i32,
 }
-#[link(name = "libSDL2-2.0.so.0", kind = "dylib", modifiers = "+verbatim")]
+#[cfg_attr(
+    unix,
+    link(name = "libSDL2-2.0.so.0", kind = "dylib", modifiers = "+verbatim")
+)]
+#[cfg_attr(windows, link(name = "SDL2", kind = "dylib"))]
 extern "C" {
     fn SDL_SetRenderTarget(renderer: Handle, texture: Handle) -> i32;
     fn SDL_GetRendererInfo(renderer: Handle, info: *mut RendererInfo) -> i32;
     fn SDL_GetWindowPixelFormat(window: Handle) -> u32;
+    #[cfg(windows)]
+    fn SDL_SetMainReady();
+    #[cfg(windows)]
+    fn SDL_SetHint(key: *const c_char, value: *const c_char) -> i32;
     fn SDL_Init(flags: u32) -> i32;
     fn SDL_Quit();
     fn SDL_GetError() -> *const c_char;
@@ -150,7 +158,11 @@ struct Png {
     warning_or_error: u32,
     message: [c_char; 64],
 }
-#[link(name = "libpng16.so.16", kind = "dylib", modifiers = "+verbatim")]
+#[cfg_attr(
+    unix,
+    link(name = "libpng16.so.16", kind = "dylib", modifiers = "+verbatim")
+)]
+#[cfg_attr(windows, link(name = "png16", kind = "static"))]
 extern "C" {
     fn png_image_begin_read_from_memory(image: *mut Png, bytes: *const u8, len: usize) -> i32;
     fn png_image_finish_read(
@@ -162,6 +174,10 @@ extern "C" {
     ) -> i32;
     fn png_image_free(image: *mut Png);
 }
+// Static libpng depends on zlib on Windows.
+#[cfg(windows)]
+#[link(name = "z", kind = "static")]
+extern "C" {}
 impl Drop for Png {
     fn drop(&mut self) {
         unsafe { png_image_free(self) }
@@ -238,6 +254,14 @@ impl Texture {
 impl Screen {
     pub fn open() -> Result<Self, String> {
         unsafe {
+            #[cfg(windows)]
+            {
+                SDL_SetMainReady();
+                SDL_SetHint(
+                    c"SDL_WINDOWS_DPI_AWARENESS".as_ptr(),
+                    c"permonitorv2".as_ptr(),
+                );
+            }
             check(SDL_Init(0x20))?; // SDL_INIT_VIDEO
             let mut s = Self {
                 window: null_mut(),
@@ -515,7 +539,11 @@ fn simulated_touch_and_its_mouse_copy_type_only_once() {
     extern "C" {
         fn SDL_PushEvent(event: *mut Event) -> i32;
     }
-    unsafe { check(SDL_Init(0x4000)).unwrap() }; // SDL_INIT_EVENTS
+    unsafe {
+        #[cfg(windows)]
+        SDL_SetMainReady();
+        check(SDL_Init(0x4000)).unwrap()
+    }; // SDL_INIT_EVENTS
     let screen = Screen {
         window: null_mut(),
         bgra: false,
