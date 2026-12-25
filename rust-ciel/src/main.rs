@@ -84,8 +84,8 @@ impl Art {
             patch: s
                 .ground_target(1020, 510)
                 .map(|t| (t, Rect::new(0, 0, 0, 0))),
-            ground: s.texture(Zone::Place.map().art, true)?.opaque()?,
-            facade: s.texture(include_bytes!("../assets/ateliers/facade.png"), true)?,
+            ground: s.texture(Zone::Place.map().art, false)?.opaque()?,
+            facade: s.texture(include_bytes!("../assets/ateliers/facade.png"), false)?,
             walk: s.texture(include_bytes!("../assets/walk.png"), false)?,
             town: s.texture(include_bytes!("../assets/town.png"), false)?,
             ui: s.texture(include_bytes!("../assets/ui.png"), false)?,
@@ -177,7 +177,7 @@ impl Art {
         Ok(())
     }
 
-    fn render(&mut self, s: &Screen, app: &App, menu: &Menu) -> Result<bool, String> {
+    fn render(&mut self, s: &Screen, app: &App) -> Result<bool, String> {
         s.clear();
         let zone = app.game.stay.zone;
         if self
@@ -239,7 +239,6 @@ impl Art {
         );
         if zone == Zone::Place {
             self.ground(s, view, x, y)?;
-            menu.shops(&screen_pos);
         } else if let Some((_, room)) = &self.room {
             s.draw(room, room.1, dest);
         }
@@ -334,11 +333,8 @@ impl Art {
         }
         s.clip(None);
         let mut src = self.rect[if playing { "game" } else { "menu" }];
-        if zone != Zone::Place {
+        if zone != Zone::Place || playing {
             src.h = 54;
-        } else if playing {
-            // The centre is transparent. The live HUD replaces the baked footer.
-            src.h = 122;
         }
         s.draw(&self.ui, src, src.moved(0, 0));
         Ok(visible)
@@ -414,7 +410,7 @@ fn main() -> Result<(), String> {
             debt -= STEP;
         }
         if first || changed || before != layers(&app) {
-            water_visible = art.render(&s, &app, &menu)?;
+            water_visible = art.render(&s, &app)?;
             menu.draw(&app);
             if app.page == Page::Menu && app.panel == Panel::None && !app.save_failed {
                 art.preview(&s);
