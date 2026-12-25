@@ -1,7 +1,8 @@
 //! Optional Pi 4 input. No device file is opened without explicit opt-in.
-use std::fs::{File, OpenOptions};
+
 use std::io;
-use std::os::fd::{AsRawFd, FromRawFd};
+
+#[cfg(any(unix, test))]
 use std::time::{Duration, Instant};
 
 pub const NAMES: [&str; 16] = [
@@ -18,6 +19,16 @@ struct Axis {
     sign: i32,
 }
 impl Axis {
+    fn valid(self) -> bool {
+        (0..=1023).contains(&self.min)
+            && (0..=1023).contains(&self.center)
+            && (0..=1023).contains(&self.max)
+            && (0..=511).contains(&self.dead)
+            && self.min + self.dead < self.center
+            && self.center + self.dead < self.max
+            && matches!(self.sign, -1 | 1)
+    }
+    #[cfg(any(unix, test))]
     fn normalized(self, raw: u16) -> i16 {
         let d = i32::from(raw) - self.center;
         let range = if d < 0 {
@@ -96,13 +107,6 @@ impl Config {
                         .try_into()
                         .map_err(|_| invalid())?;
                     if !(0..=7).contains(&channel)
-                        || !(0..=1023).contains(&min)
-                        || !(0..=1023).contains(&center)
-                        || !(0..=1023).contains(&max)
-                        || !(0..=511).contains(&dead)
-                        || min + dead >= center
-                        || center + dead >= max
-                        || !matches!(sign, -1 | 1)
                         || c.axes
                             .iter()
                             .flatten()
@@ -116,14 +120,18 @@ impl Config {
                         "RX" => 2,
                         _ => 3,
                     };
-                    c.axes[i] = Some(Axis {
+                    let axis = Axis {
                         channel: channel as u8,
                         min,
                         center,
                         max,
                         dead,
                         sign,
-                    });
+                    };
+                    if !axis.valid() {
+                        return Err(invalid());
+                    }
+                    c.axes[i] = Some(axis);
                 }
                 _ => {
                     let id = NAMES
@@ -146,11 +154,13 @@ impl Config {
     }
 }
 
+#[cfg(any(unix, test))]
 struct Filter {
     stable: u16,
     last: u16,
     since: [Instant; 16],
 }
+#[cfg(any(unix, test))]
 impl Filter {
     fn apply(&mut self, raw: u16, now: Instant, delay: Duration) -> u16 {
         for (i, t) in self.since.iter_mut().enumerate() {
@@ -166,156 +176,36 @@ impl Filter {
     }
 }
 
-// Linux UAPI gpio.h (GPIO character device v1) and spi/spidev.h.
-// All line requests are inputs, active low with external pull-ups.
-#[repr(C)]
-struct Lines {
-    offsets: [u32; 64],
-    flags: u32,
-    values: [u8; 64],
-    label: [u8; 32],
-    count: u32,
-    fd: i32,
-}
-#[repr(C)]
-#[derive(Default)]
-struct Transfer {
-    tx: u64,
-    rx: u64,
-    len: u32,
-    speed: u32,
-    delay: u16,
-    bits: u8,
-    cs: u8,
-    extra: [u8; 4],
-}
-const _: () = assert!(std::mem::size_of::<Lines>() == 364 && std::mem::size_of::<Transfer>() == 32);
-extern "C" {
-    fn ioctl(fd: i32, request: std::ffi::c_ulong, ...) -> i32;
-}
-fn command<T>(file: &File, request: std::ffi::c_ulong, data: &mut T) -> io::Result<i32> {
-    // Pointers to the matching C layout remain live for this blocking call.
-    let result = unsafe { ioctl(file.as_raw_fd(), request, data as *mut T) };
-    if result < 0 {
-        Err(io::Error::last_os_error())
-    } else {
-        Ok(result)
-    }
-}
-fn adc(spi: &File, channel: u8) -> io::Result<u16> {
-    let tx = [1, (8 | channel) << 4, 0];
-    let mut rx = [0u8; 3];
-    let mut msg = Transfer {
-        tx: tx.as_ptr() as u64,
-        rx: rx.as_mut_ptr() as u64,
-        len: 3,
-        speed: 500_000,
-        bits: 8,
-        ..Default::default()
-    };
-    if command(spi, 0x40206b00, &mut msg)? != 3 {
-        return Err(invalid());
-    }
-    Ok(u16::from_be_bytes([rx[1] & 3, rx[2]]))
-}
-struct Hardware {
-    lines: Option<File>,
-    spi: Option<File>,
-    filter: Filter,
-}
-impl Hardware {
-    fn open(c: &Config) -> io::Result<Self> {
-        let mut lines = None;
-        if !c.pins.is_empty() {
-            let mut req = Lines {
-                offsets: [0; 64],
-                flags: 1 | 4,
-                values: [0; 64],
-                label: [0; 32],
-                count: c.pins.len() as u32,
-                fd: -1,
-            };
-            req.label[..8].copy_from_slice(b"tiloloti");
-            for (p, (pin, _)) in req.offsets.iter_mut().zip(&c.pins) {
-                *p = (*pin).into();
-            }
-            command(&File::open("/dev/gpiochip0")?, 0xc16cb403, &mut req)?;
-            if req.fd < 0 {
-                return Err(invalid());
-            }
-            // A successful GET_LINEHANDLE returns a newly owned descriptor.
-            lines = Some(unsafe { File::from_raw_fd(req.fd) });
-        }
-        let mut spi = None;
-        if c.axes.iter().any(Option::is_some) {
-            let f = OpenOptions::new()
-                .read(true)
-                .write(true)
-                .open("/dev/spidev0.0")?;
-            let mut mode = 0u8;
-            command(&f, 0x80016b01, &mut mode)?;
-            if mode != 0 {
-                return Err(invalid());
-            }
-            spi = Some(f);
-        }
-        Ok(Self {
-            lines,
-            spi,
-            filter: Filter {
-                stable: 0,
-                last: 0,
-                since: [Instant::now(); 16],
-            },
-        })
-    }
-    fn read(&mut self, c: &Config, raw: &mut [Option<u16>; 4]) -> io::Result<(u16, [i16; 4])> {
-        let mut bits = 0;
-        if let Some(lines) = &self.lines {
-            let mut values = [0u8; 64];
-            command(lines, 0xc040b408, &mut values)?;
-            for (&v, &(_, button)) in values.iter().zip(&c.pins) {
-                if v != 0 {
-                    bits |= 1 << button;
-                }
-            }
-        }
-        let mut axes = [0; 4];
-        if let Some(spi) = &self.spi {
-            for (i, a) in c.axes.iter().enumerate() {
-                if let Some(a) = a {
-                    let n = adc(spi, a.channel)?;
-                    raw[i] = Some(n);
-                    axes[i] = a.normalized(n);
-                }
-            }
-        }
-        Ok((
-            self.filter.apply(
-                bits,
-                Instant::now(),
-                Duration::from_millis(c.debounce.unwrap_or(20)),
-            ),
-            axes,
-        ))
-    }
-}
+#[cfg(unix)]
+mod gpio;
+#[cfg(unix)]
+use gpio::Hardware;
 #[derive(Default)]
 pub struct Controls {
     config: Config,
+    #[cfg(unix)]
     device: Option<Hardware>,
     error: bool,
     pub raw: [Option<u16>; 4],
 }
 impl Controls {
     pub fn load() -> Self {
-        let Some(path) = std::env::var_os("CIEL_CONTROLS") else {
+        let path = std::env::var_os("CIEL_CONTROLS").map(std::path::PathBuf::from);
+        #[cfg(windows)]
+        let path = path.or_else(|| {
+            std::env::current_exe()
+                .ok()
+                .map(|p| p.with_file_name("commandes.ini"))
+                .filter(|p| p.is_file())
+        });
+        let Some(path) = path else {
             return Self::default();
         };
         let mut c = Self::default();
         match std::fs::read_to_string(path).and_then(|s| Config::parse(&s)) {
             Ok(conf) => {
                 c.config = conf;
+                #[cfg(unix)]
                 if c.config.enabled {
                     match Hardware::open(&c.config) {
                         Ok(h) => c.device = Some(h),
@@ -329,18 +219,22 @@ impl Controls {
     }
     fn fail(&mut self, e: io::Error) {
         eprintln!("Commandes tiloloti indisponibles : {e}");
-        self.device = None;
+        #[cfg(unix)]
+        {
+            self.device = None;
+        }
         self.raw = [None; 4];
         self.error = true;
     }
     pub fn status(&self) -> &'static str {
         if self.error {
-            "GPIO indisponible · vérifier la configuration"
-        } else if self.device.is_some() {
-            "GPIO actif"
-        } else {
-            "GPIO désactivé"
+            return "Configuration des commandes invalide";
         }
+        #[cfg(unix)]
+        if self.device.is_some() {
+            return "GPIO actif";
+        }
+        "GPIO désactivé"
     }
     pub fn merge(&mut self, usb: u16, mut axes: [i16; 4]) -> (u16, [i16; 4]) {
         let mut buttons = usb;
@@ -355,6 +249,7 @@ impl Controls {
                 *axis = 0;
             }
         }
+        #[cfg(unix)]
         if let Some(h) = &mut self.device {
             match h.read(&self.config, &mut self.raw) {
                 Ok((b, a)) => {
