@@ -1505,3 +1505,32 @@ fn touch_stick_does_not_follow_the_other_finger_or_survive_a_door() {
     assert_eq!(a.page, Page::Pause);
     assert!(!a.virtual_pad());
 }
+
+#[test]
+fn map_touch_stops_stick_and_pad_zoom_does_not_move_player() {
+    let dir = Scratch::new();
+    let mut a = player_touch(&dir);
+    let at = a.game.pos;
+    finger(&mut a, 2, Down, 146, 359);
+    assert_ne!(a.touch.direction(), V::default());
+    press_screen(&mut a, 715, 164);
+    assert_eq!(a.activity.as_ref().unwrap().task, Task::Plan);
+    assert_eq!(a.touch.direction(), V::default());
+    finger(&mut a, 2, Up, 146, 359);
+    press_screen(&mut a, 80, 232);
+    press_screen(&mut a, 650, 332);
+    press_screen(&mut a, 655, 389);
+    press(&mut a, &[Cursor(true), PadAccept, Vertical(false)]);
+    for _ in 0..10 {
+        a.tick(V(1., 0.), true, true);
+    }
+    press_screen(&mut a, 706, 37);
+    assert!(a.activity.is_none());
+    assert_eq!(a.game.pos, at);
+    for enter in [Help, Select] {
+        a.action(enter);
+        assert_eq!(a.activity.as_ref().unwrap().task, Task::Plan);
+        a.action(Back);
+        assert!(a.activity.is_none());
+    }
+}
