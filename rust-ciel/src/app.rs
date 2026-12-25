@@ -19,6 +19,7 @@ pub enum Page {
 pub enum Panel {
     Badges,
     Controls,
+    Manual,
     Guide,
     Shop,
     Desk,
@@ -72,6 +73,7 @@ pub enum Action {
     Discard,
     Fullscreen,
     Vertical(bool),
+    Pointer(crate::touch::Id, crate::touch::Phase, i32, i32),
     Click(i32, i32),
     Touch(i32, i32),
     Drag(i32, i32),
@@ -82,6 +84,7 @@ pub enum Action {
 }
 
 pub struct App {
+    pub touch: crate::touch::State,
     pub game: Game,
     pub journal: Journal,
     pub case: crate::cases::Session,
@@ -159,6 +162,7 @@ impl App {
             })
             .unwrap_or_default();
         Self {
+            touch: crate::touch::State::new(&store, &mut message),
             case: Default::default(),
             journal,
             lift: 0,
@@ -217,16 +221,23 @@ impl App {
     }
 
     pub fn tick(&mut self, movement: V, sprint: bool, water_visible: bool) {
+        if self.touch.repeat() {
+            self.action(Action::Erase)
+        }
         self.lift = self.lift.saturating_sub(1);
         if self.escort > 0 {
             self.escort -= 1;
         } else if self.page == Page::Play && self.activity.is_none() && self.panel == Panel::None {
             let movement = if movement == V::default() {
-                self.drag.map_or(movement, |(_, v)| v)
+                self.drag.map_or_else(|| self.touch.direction(), |(_, v)| v)
             } else {
                 movement
             };
-            self.game.tick(movement, sprint, water_visible);
+            self.game.tick(
+                movement,
+                sprint || self.touch.keys[2].is_some(),
+                water_visible,
+            );
         }
     }
 
@@ -424,6 +435,32 @@ impl App {
     }
 
     pub fn action(&mut self, action: Action) {
+        let context = |a: &Self| {
+            (
+                a.page,
+                a.panel,
+                a.game.stay.zone,
+                a.activity.as_ref().map(|t| (t.task, t.won)),
+                a.save_failed,
+                a.escort > 0,
+            )
+        };
+        let before = context(self);
+        match action {
+            Action::Pointer(id, phase, x, y) => self.pointer(id, phase, x, y),
+            Action::Release => {
+                self.touch.cancel();
+                self.drag = None
+            }
+            _ => self.apply(action),
+        }
+        if before != context(self) || action == Action::Fullscreen {
+            self.touch.cancel();
+            self.drag = None;
+        }
+    }
+
+    fn apply(&mut self, action: Action) {
         use Action::*;
         if self.page == Page::Quit {
             return;
@@ -512,10 +549,6 @@ impl App {
                 }
                 return;
             }
-            Release => {
-                self.drag = None;
-                return;
-            }
             _ => self.drag = None,
         }
         if self.page != Page::Play && matches!(action, Confirm | Space | Click(..)) {
@@ -548,6 +581,14 @@ impl App {
             a => a,
         };
         if self.save_failed {
+            if let Click(x, y) = action {
+                if let Some(i) = (0..3).find(|&i| {
+                    crate::menu::recovery(i).overlaps(crate::platform::Rect::new(x, y, 1, 1))
+                }) {
+                    self.action([Confirm, Back, Discard][i]);
+                }
+                return;
+            }
             match action {
                 Confirm => {
                     self.save_failed = false;
@@ -697,11 +738,28 @@ impl App {
                     self.panel = Panel::Guide
                 }
             }
-            Panel::Controls => {
+            Panel::Manual => {
                 if matches!(action, Help | Confirm | Back | Space) {
-                    self.panel = Panel::Settings
+                    self.panel = Panel::Controls
                 }
             }
+            Panel::Controls => match action {
+                Previous | Next => Self::navigate(&mut self.touch.cursor, 5, action),
+                Help => self.panel = Panel::Manual,
+                Back => {
+                    self.panel = Panel::Settings;
+                    self.message = None
+                }
+                Confirm | Space if self.touch.cursor == 4 => self.panel = Panel::Manual,
+                Confirm | Space => {
+                    self.message = self
+                        .touch
+                        .adjust(&self.store, self.touch.cursor)
+                        .err()
+                        .map(|_| "Réglage non enregistré. Fichier tactile conservé.");
+                }
+                _ => (),
+            },
             Panel::Guide if matches!(action, Next | Previous) => self.panel = Panel::Badges,
             Panel::Guide => {
                 if matches!(action, Help | Back | Confirm | Space) {
@@ -723,7 +781,11 @@ impl App {
                 }
             },
             Panel::Settings => match action {
-                Help => self.panel = Panel::Controls,
+                Help => {
+                    self.touch.cursor = 0;
+                    self.message = None;
+                    self.panel = Panel::Controls
+                }
                 Confirm | Space | Previous | Next if self.setting == 3 => self.panel = Panel::Test,
                 Vertical(down) => self.setting = (self.setting + if down { 1 } else { 5 }) % 6,
                 Confirm | Space | Previous | Next if self.setting == 4 => {
