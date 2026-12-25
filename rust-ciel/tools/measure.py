@@ -6,6 +6,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument("project",type=Path)
 parser.add_argument("output",type=Path)
 parser.add_argument("--runs",type=int,default=5)
+parser.add_argument("--touch",action="store_true",help="Include the virtual pad in the rendering workload")
 args=parser.parse_args()
 driver=r"""
     use app::Action::*;
@@ -83,7 +84,7 @@ with tempfile.TemporaryDirectory() as tmp:
         println!("{},{},{},{},{},{}",iteration,scene,rendered as u8,(done-start).as_micros(),(done-prev).as_micros(),texture_us);
         if rendered {prev=done;}
 ''' + end)
-    src='static TEXTURE_US:std::sync::atomic::AtomicU64=std::sync::atomic::AtomicU64::new(0);\n'+src
+    src=src.replace('mod activities;', 'mod activities;\nstatic TEXTURE_US:std::sync::atomic::AtomicU64=std::sync::atomic::AtomicU64::new(0);')
     # Time only the work that blocks entry, including any wait for a decoder.
     start="        if self.room.is_none() && zone != Zone::Place {"
     end="        let playing = app.page == Page::Play;"
@@ -99,6 +100,8 @@ with tempfile.TemporaryDirectory() as tmp:
         data=work/f'data{i}'/'console-ciel-rust';data.mkdir(parents=True)
         (data/'profil-0000000000000001.ciel').write_text('CIEL PROFILE 1\nid=0000000000000001\nname=Test\nx=2610\ny=1780\nface=down\n')
         (data/'session.ciel').write_text('CIEL SESSION 1\nactive=0000000000000001\n')
+        if args.touch:
+            (data/'tactile.ciel').write_text('CIEL TOUCH 1\nenabled=true\nvisible=true\nsize=1\nopacity=1\n')
         usage=resource.getrusage(resource.RUSAGE_CHILDREN)
         started=time.monotonic()
         result=subprocess.run([work/'target/release/console-ciel'],env=dict(env,XDG_DATA_HOME=str(data.parent)),capture_output=True,text=True,timeout=45)
