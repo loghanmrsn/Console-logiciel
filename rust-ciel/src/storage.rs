@@ -3,7 +3,10 @@ use crate::rooms::{Stay, Zone};
 use crate::world::{Face, Game, START, V};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, ErrorKind, Read, Write};
+#[cfg(unix)]
 use std::os::unix::fs::OpenOptionsExt;
+#[cfg(windows)]
+use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
 const SETTINGS: &str = "settings.ciel";
@@ -21,6 +24,8 @@ pub const MAX_NAME: usize = 16;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Profile {
+    // Preserve the exact bytes for verify and compare-and-swap until the next save.
+    legacy_interior: bool,
     pub id: u64,
     pub name: String,
     pub pos: V,
@@ -37,7 +42,31 @@ fn invalid() -> io::Error {
 
 fn random_id() -> io::Result<u64> {
     let mut bytes = [0; 8];
+    #[cfg(unix)]
     File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+    #[cfg(windows)]
+    {
+        #[link(name = "bcrypt")]
+        extern "system" {
+            fn BCryptGenRandom(
+                algorithm: *mut std::ffi::c_void,
+                buffer: *mut u8,
+                len: u32,
+                flags: u32,
+            ) -> i32;
+        }
+        let status = unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                bytes.as_mut_ptr(),
+                bytes.len() as u32,
+                2,
+            )
+        };
+        if status != 0 {
+            return Err(io::Error::other(format!("BCryptGenRandom : {status:#x}")));
+        }
+    }
     Ok(u64::from_ne_bytes(bytes))
 }
 
@@ -118,6 +147,16 @@ impl Profile {
             Face::Left => "left",
             Face::Right => "right",
         };
+        if self.legacy_interior {
+            return format!(
+                "CIEL PROFILE 2\nroom={}\nid={:016x}\nname={}\nx={}\ny={}\nface={face}\n",
+                self.stay.zone.map().id,
+                self.id,
+                self.name,
+                self.pos.0,
+                self.pos.1
+            );
+        }
         let (version, extra) = if self.stay == Stay::default() {
             (PROFILE, String::new())
         } else {
@@ -164,7 +203,16 @@ impl Profile {
                 .ok_or_else(invalid)
         };
         let version = field("")?;
-        if version != PROFILE
+        let legacy = if version == "CIEL PROFILE 2" {
+            match Zone::parse(field("room=")?) {
+                Some(zone @ (Zone::A | Zone::Hall | Zone::School | Zone::Ctf)) => Some(zone),
+                _ => return Err(invalid()),
+            }
+        } else {
+            None
+        };
+        if legacy.is_none()
+            && version != PROFILE
             && version != HOTEL_PROFILE
             && version != CITY_PROFILE
             && version != STUDIO_PROFILE
@@ -184,7 +232,12 @@ impl Profile {
             "right" => Face::Right,
             _ => return Err(invalid()),
         };
-        let stay = if version == PROFILE {
+        let stay = if let Some(zone) = legacy {
+            Stay {
+                zone,
+                ..Stay::default()
+            }
+        } else if version == PROFILE {
             Stay::default()
         } else {
             Stay {
@@ -203,6 +256,7 @@ impl Profile {
             }
         };
         let p = Self {
+            legacy_interior: legacy.is_some(),
             stay,
             id,
             name,
@@ -257,14 +311,14 @@ pub(crate) fn read(path: &Path) -> io::Result<Option<String>> {
 // the final rename. The writer callback lets tests simulate a partial write.
 fn replace(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>) -> io::Result<()> {
     let tmp = path.with_extension(format!("{:016x}.tmp", random_id()?));
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&tmp)?;
-    let result = write(&mut file)
-        .and_then(|_| file.sync_all())
-        .and_then(|_| fs::rename(&tmp, path));
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    options.mode(0o600);
+    let mut file = options.open(&tmp)?;
+    let result = write(&mut file).and_then(|_| file.sync_all());
+    drop(file);
+    let result = result.and_then(|_| fs::rename(&tmp, path));
     if result.is_err() {
         let _ = fs::remove_file(tmp);
     }
@@ -280,6 +334,10 @@ impl Store {
                 .map(PathBuf::from)
                 .filter(|p| p.is_absolute())
         };
+        #[cfg(windows)]
+        let root = absolute("LOCALAPPDATA")
+            .ok_or_else(|| io::Error::other("Dossier LocalAppData introuvable"))?;
+        #[cfg(unix)]
         let root = absolute("XDG_DATA_HOME")
             .or_else(|| absolute("HOME").map(|p| p.join(".local/share")))
             .ok_or_else(|| io::Error::other("Dossier personnel introuvable"))?;
@@ -289,13 +347,25 @@ impl Store {
     // Only replace the exact record previously validated by the caller.
     // flock serializes writers from two running instances on Linux.
     pub(crate) fn commit(&self, name: &str, old: Option<&str>, new: &str) -> io::Result<()> {
+        #[cfg(unix)]
         use std::os::fd::AsRawFd;
+        #[cfg(unix)]
         extern "C" {
             fn flock(fd: i32, operation: i32) -> i32;
         }
         fs::create_dir_all(&self.0)?;
+        #[cfg(windows)]
+        let _lock = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .share_mode(0)
+            .open(self.0.join("writer.lock"))?;
+        #[cfg(unix)]
         let dir = File::open(&self.0)?;
         // LOCK_EX | LOCK_NB. Dropping dir releases the lock, even on failure.
+        #[cfg(unix)]
         if unsafe { flock(dir.as_raw_fd(), 2 | 4) } != 0 {
             return Err(io::Error::last_os_error());
         }
@@ -314,7 +384,9 @@ impl Store {
             })?;
         }
         replace(&path, |f| f.write_all(new.as_bytes()))?;
-        dir.sync_all()
+        #[cfg(unix)]
+        dir.sync_all()?;
+        Ok(())
     }
 
     pub fn profiles(&self, game: &Game) -> io::Result<(Vec<Profile>, usize)> {
@@ -350,6 +422,7 @@ impl Store {
             return Err(invalid());
         }
         let p = Profile {
+            legacy_interior: false,
             id: random_id()?,
             name,
             pos: START,
@@ -365,6 +438,7 @@ impl Store {
             return Err(invalid());
         }
         let updated = Profile {
+            legacy_interior: false,
             pos: game.pos,
             face: game.face,
             stay: game.stay,
@@ -472,6 +546,38 @@ mod tests {
     use crate::tests::Scratch;
 
     #[test]
+    fn legacy_windows_rooms_keep_their_coordinates_and_original_bytes() {
+        for (room, x, y) in [
+            ("school_reception", 800, 900),
+            ("room_01", 150, 408),
+            ("building_02", 3200, 4000),
+            ("ctf_lobby", 900, 1100),
+        ] {
+            let dir = Scratch::new();
+            let store = Store(dir.0.clone());
+            let path = dir.0.join(filename(1));
+            let original=format!("CIEL PROFILE 2\nroom={room}\nid=0000000000000001\nname=Zoé\nx={x}\ny={y}\nface=up\n");
+            fs::write(&path, &original).unwrap();
+            let mut game = Game::new();
+            let (mut profiles, damaged) = store.profiles(&game).unwrap();
+            assert_eq!(damaged, 0);
+            let p = profiles.pop().unwrap();
+            store.verify(&p).unwrap();
+            assert_eq!(p.stay.zone.map().id, room);
+            assert_eq!(p.pos, V(x as f32, y as f32));
+            assert_eq!(fs::read_to_string(&path).unwrap(), original);
+            game.resume(p.stay, p.pos, Face::Down);
+            let saved = store.save(&p, &game).unwrap();
+            assert!(!saved.legacy_interior);
+            assert_eq!(
+                fs::read_to_string(path.with_extension("ciel.bak")).unwrap(),
+                original
+            );
+            assert_eq!(store.profiles(&game).unwrap().0, vec![saved]);
+        }
+    }
+
+    #[test]
     fn interrupted_write_never_truncates_the_live_file() {
         let dir = Scratch::new();
         let file = dir.0.join(SESSION);
@@ -490,6 +596,7 @@ mod tests {
     fn profile_parser_rejects_truncation_new_versions_and_impossible_states() {
         let game = Game::new();
         let good = Profile {
+            legacy_interior: false,
             id: 1,
             name: "Anaïs".into(),
             pos: START,
