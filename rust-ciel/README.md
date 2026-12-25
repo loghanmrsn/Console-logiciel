@@ -189,3 +189,20 @@ Les scènes Blender 4.3.2 et leurs rendus PNG sont dans `assets/ateliers/`. Le f
 Les outils de création dans `tools/` servent uniquement à préparer les ressources. `menu_atlas.gd` précalcule les glyphes et les panneaux du thème Brume. Aucun générateur n’est requis pour compiler ou jouer. Voir [les crédits](assets/LICENSES.md).
 
 En rendu logiciel SDL compatible, le sol utilise une seule zone rééchantillonnée de 1020 × 612 pixels, soit 2,38 Mio de pixels, réutilisable autour de la caméra en ville et au retour d’un bâtiment. Le rendu accéléré et les bords non alignés conservent le chemin de dessin direct. Les sprites de Caramiel et des éléments interactifs sont dessinés séparément. Le fond illustré et les icônes proviennent de `tools/launcher.svg`. Le son de confirmation est une copie de la ressource locale `console-ciel/assets/audio/confirm.wav`.
+
+## Windows 10 et 11 x64
+
+Voir [README-Windows.txt](README-Windows.txt) pour le lancement et les profils. Windows utilise le même `src/`, les mêmes données et le même compteur optionnel que Linux. Le rendu logique reste en 800 × 480. SDL2 garde les proportions et gère le DPI par écran. Le pilote GPIO/SPI est exclu à la compilation Windows. Les anciens profils Windows v2 des quatre intérieurs sont conservés à la lecture puis réenregistrés au format commun au prochain changement, avec une copie .bak. La RAM du compteur est la mémoire résidente du processus, via le working set sous Windows et VmRSS sous Linux.
+
+Pour une compilation croisée depuis Linux, utiliser Rust 1.85.1 avec la cible x86_64-pc-windows-gnu, MinGW-w64, les bibliothèques d’importation de SDL2 et les archives statiques MinGW x64 libpng16 et zlib. Fournir SDL_LIB et PNG_LIB, les chemins absolus des deux dossiers lib. Créer le dossier temporaire **une seule fois**, puis compiler les deux cibles depuis ce même dossier. Avec les bibliothèques utilisées pour cette édition, l’éditeur de liens MinGW nécessite aussi libssp.
+
+```bash
+lot=$(mktemp -d)
+python3 compteur-fps/preparer.py "$lot/commun"
+cd "$lot/commun"
+export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc-posix
+export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS="-Lnative=$SDL_LIB -Lnative=$PNG_LIB -C link-arg=-lssp -C link-arg=-ladvapi32 -C link-arg=-lmsvcrt"
+cargo build --release --locked --offline --target x86_64-pc-windows-gnu
+```
+
+Distribuer console-ciel.exe avec la DLL x64 de SDL2 correspondant à la bibliothèque d’importation, commandes.ini et les licences. Les compilations sans compteur peuvent se faire directement dans rust-ciel. Garder les sorties de compilation séparées entre le projet de base et sa variante instrumentée.
