@@ -189,6 +189,7 @@ pub struct Activity {
     pub display: DisplayLink,
     drive: Drive,
     spare: bool,
+    pub(crate) plan: crate::menu::plan::Plan,
     pub task: Task,
     pub title: &'static str,
     pub cursor: usize,
@@ -225,6 +226,7 @@ impl Activity {
         Self {
             task,
             title,
+            plan: Default::default(),
             cursor: 0,
             won: false,
             message: "",
