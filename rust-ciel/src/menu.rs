@@ -5,6 +5,7 @@ mod city;
 mod desk;
 mod devices;
 mod launcher;
+pub(crate) mod plan;
 mod tactile;
 mod workshop;
 use crate::activities::{Activity, Task};
@@ -32,6 +33,7 @@ pub struct Menu<'a> {
     parts: Texture,
     disc: Texture,
     skin: Texture,
+    plan_art: Texture,
     widths: Vec<i32>,
     ink: Vec<Rect>,
 }
@@ -52,6 +54,9 @@ impl<'a> Menu<'a> {
         Ok(Self {
             screen,
             atlas,
+            plan_art: screen
+                .texture(include_bytes!("../assets/plan.png"), false)?
+                .opaque()?,
             skin: screen.texture(include_bytes!("../assets/launcher.png"), true)?,
             disc: screen.disc()?,
             parts: screen.texture(include_bytes!("../assets/ateliers/tour.png"), false)?,
@@ -172,7 +177,9 @@ impl<'a> Menu<'a> {
             );
             self.text(55, y + 34, SMALL, MUTED, detail);
         }
-        self.footer("En ville, touche Plan pour te repérer.   ·   Échap ou Retour pour fermer");
+        self.footer(
+            "En ville, touche la mini-carte ou utilise F1.   ·   Échap ou Retour pour fermer",
+        );
     }
 
     fn buttons(&self, app: &App) {
@@ -599,7 +606,7 @@ fn hud_rect(app: &App, r: Rect) -> Rect {
         r
     }
 }
-const PLAN: Rect = Rect::new(658, 120, 116, 43);
+const PLAN: Rect = Rect::new(658, 120, 116, 80);
 const INTERACT: Rect = Rect::new(226, 66, 348, 50);
 const PAUSE: Rect = Rect::new(658, 68, 116, 42);
 const BACK: Rect = Rect::new(660, 6, 124, 44);
@@ -637,7 +644,7 @@ pub(crate) fn recovery(i: usize) -> Rect {
 pub(crate) fn hud_hit(app: &App, x: i32, y: i32) -> bool {
     let hit = |r: Rect| r.overlaps(Rect::new(x, y, 1, 1));
     hit(hud_rect(app, PAUSE))
-        || (app.game.stay.zone == Zone::Place && hit(PLAN))
+        || (app.game.stay.zone == Zone::Place && hit(plan::mini_rect(app.game.pos)))
         || (hit(hud_rect(app, INTERACT)) && app.game.nearby().is_some())
 }
 
@@ -651,7 +658,7 @@ pub fn click(app: &mut App, x: i32, y: i32) {
         Panel::None if app.page == Page::Play => {
             if hit(hud_rect(app, INTERACT)) && app.game.nearby().is_some() {
                 app.action(Action::Space);
-            } else if hit(PLAN) && app.game.stay.zone == Zone::Place {
+            } else if hit(plan::mini_rect(app.game.pos)) && app.game.stay.zone == Zone::Place {
                 app.game.stop();
                 app.activity = Some(Activity::new(
                     Task::Plan,
