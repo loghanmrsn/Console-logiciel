@@ -146,7 +146,9 @@ impl Meter {
     pub fn handle(&mut self, action: Action, app: &App) -> bool {
         match action {
             Action::Meter => (),
-            Action::Touch(x, y) | Action::Click(x, y)
+            Action::Pointer(_, crate::touch::Phase::Down, x, y)
+            | Action::Touch(x, y)
+            | Action::Click(x, y)
                 if Self::area(app).overlaps(Rect::new(x, y, 1, 1)) => {}
             _ => return false,
         }
