@@ -12,6 +12,7 @@ mod platform;
 mod rooms;
 mod sound;
 mod storage;
+mod touch;
 mod world;
 use app::{App, Page, Panel};
 use menu::Menu;
@@ -81,7 +82,7 @@ impl Art {
             room: None,
             incoming: None,
             patch: s
-                .ground_target(1020, 612)
+                .ground_target(1020, 510)
                 .map(|t| (t, Rect::new(0, 0, 0, 0))),
             ground: s.texture(Zone::Place.map().art, true)?.opaque()?,
             facade: s.texture(include_bytes!("../assets/ateliers/facade.png"), true)?,
@@ -143,8 +144,9 @@ impl Art {
     fn upload_room(s: &Screen, zone: Zone, pixels: Pixels) -> Result<Texture, String> {
         let texture = s.upload(pixels, true)?;
         match zone {
-            Zone::Hardware | Zone::Ethernet | Zone::Storage => texture.opaque(),
-            _ => Ok(texture),
+            // The studio is the only room with transparent pixels.
+            Zone::Web => Ok(texture),
+            _ => texture.opaque(),
         }
     }
 
@@ -158,8 +160,8 @@ impl Art {
                     || src.y + src.h > region.y + region.h
                 {
                     let left = (src.x - 50).clamp(0, (self.ground.1.w - 500) / 25 * 25);
-                    let top = (src.y - 50).clamp(0, (self.ground.1.h - 300) / 25 * 25);
-                    *region = Rect::new(left, top, 500, 300);
+                    let top = (src.y - 25).clamp(0, (self.ground.1.h - 250) / 25 * 25);
+                    *region = Rect::new(left, top, 500, 250);
                     if !s.resample(&self.ground, *region, target)? {
                         s.release(self.patch.take().unwrap().0);
                     }
@@ -198,9 +200,10 @@ impl Art {
         let g = &app.game;
         let (extent, zoom) = g.view();
         if zone == Zone::Place && app.page == Page::Play {
-            // Start the bounded worker before the 110-unit interaction radius.
+            // Leave about 0.37 s at sprint speed before the 110-unit door.
+            // Two adjacent shops are 460 units apart, so the ranges stay separate.
             if let Some(door) = rooms::ENTRANCES.iter().find(|e| {
-                (g.pos - e.outside).squared() <= 175. * 175. && e.room.map().size == V(1400., 920.)
+                (g.pos - e.outside).squared() <= 215. * 215. && e.room.map().size == V(1400., 920.)
             }) {
                 self.approach(s, door.room);
             }
@@ -304,8 +307,11 @@ impl Art {
                 }
                 continue;
             }
-            let mut src = self.rect[obj.image];
             let (x, y) = screen_pos(V(obj.center.0, obj.depth));
+            if x + obj.offset.0 >= view.x + view.w || y + obj.offset.1 >= view.y + view.h {
+                continue;
+            }
+            let mut src = self.rect[obj.image];
             if obj.image == "water" {
                 let frame = app.water_frame();
                 src.w /= 6;
@@ -341,7 +347,7 @@ impl Art {
 
 // Compare just the visible, animated layers. Advancing a timer alone does
 // not change a pixel. Inputs and OS requests are handled separately.
-fn layers(app: &App) -> (V, Face, i32, i32, u8, u8) {
+fn layers(app: &App) -> impl PartialEq + std::fmt::Debug {
     let g = &app.game;
     (
         g.pos,
@@ -350,6 +356,14 @@ fn layers(app: &App) -> (V, Face, i32, i32, u8, u8) {
         app.water_frame(),
         app.escort,
         app.lift,
+        app.touch.direction(),
+        app.touch.keys,
+        (app.touch.carrying(), app.touch.carried()),
+        app.input.len(),
+        app.activity
+            .as_ref()
+            .and_then(|a| a.editor.as_ref())
+            .map(|e| e.code.len()),
     )
 }
 
@@ -375,6 +389,7 @@ fn main() -> Result<(), String> {
     let mut deadline = last;
     loop {
         let start = Instant::now();
+        let before = layers(&app);
         s.pad.borrow_mut().testing = app.panel == Panel::Test;
         let (dir, fast, changed) = s.input(|event| app.action(event));
         if app.audio != enabled {
@@ -394,7 +409,6 @@ fn main() -> Result<(), String> {
         }
         debt += (start - last).as_secs_f32().min(0.1);
         last = start;
-        let before = layers(&app);
         while debt >= STEP {
             app.tick(dir, fast, water_visible);
             debt -= STEP;
