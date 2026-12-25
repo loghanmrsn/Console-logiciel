@@ -76,7 +76,7 @@ impl Menu<'_> {
         self.footer("Sans joystick, glisse sur la carte pour marcher.     ·     Les touches physiques restent actives.");
     }
 
-    fn circle(&self, V(x, y): V, r: i32, color: Color, alpha: u8) {
+    pub(super) fn circle(&self, V(x, y): V, r: i32, color: Color, alpha: u8) {
         self.disc.tint(color);
         self.disc.alpha(alpha);
         self.screen.draw(
