@@ -555,7 +555,7 @@ fn all_facades_stop_sprint_and_every_return_is_walkable() {
 fn tap(app: &mut App, i: usize) {
     let a = app.activity.as_ref().unwrap();
     let r = a.buttons()[i].rect;
-    app.action(Click(r.x + r.w / 2, r.y + r.h / 2));
+    action_point(app, r.x + r.w / 2, r.y + r.h / 2);
 }
 // Coordinates in the logical SDL window, deliberately independent from the hit boxes.
 pub const RAM_STEPS: &[(i32, i32)] = &[
@@ -595,6 +595,13 @@ pub const HTML_STEPS: &[(i32, i32)] = &[
     (40, 250),
     (702, 451),
 ];
+fn action_point(a: &mut App, x: i32, y: i32) {
+    if a.touch.options.enabled {
+        press_screen(a, x, y)
+    } else {
+        a.action(Click(x, y))
+    }
+}
 fn solve(app: &mut App, t: Task) {
     let steps: &[usize] = match t {
         Ram | Ssd | Heading | WebLink => {
@@ -619,10 +626,11 @@ fn solve(app: &mut App, t: Task) {
                 _ => &[(100, 352), (702, 451)],
             };
             for &(x, y) in taps {
-                app.action(Click(x, y));
+                action_point(app, x, y);
             }
             &[]
         }
+        Repair => &[0, 1, 4, 5],
         Video => &[0, 1, 4, 5],
         Disk => &[2, 4, 4, 2, 4],
         Backup => &[0, 2, 3],
@@ -1280,4 +1288,220 @@ fn journal_audio_backup_and_corruption() {
     next.notes[0] = 1;
     assert!(!b.update_journal(next));
     assert_eq!(fs::read_to_string(path).unwrap(), "corrompu");
+}
+
+use crate::touch::{
+    Id,
+    Phase::{self, Down, Move, Up},
+};
+fn finger(app: &mut App, n: i64, phase: Phase, x: i32, y: i32) {
+    app.action(Pointer(Id(5, n), phase, x, y));
+}
+fn press_screen(app: &mut App, x: i32, y: i32) {
+    for phase in [Down, Up] {
+        finger(app, 1, phase, x, y);
+    }
+}
+fn player_touch(dir: &Scratch) -> App {
+    let mut a = first_player(dir);
+    a.touch.options.enabled = true;
+    a
+}
+fn drag_to(app: &mut App, from: (i32, i32), to: (i32, i32)) {
+    finger(app, 2, Down, from.0, from.1);
+    finger(app, 2, Move, to.0, to.1);
+    assert!(app.touch.carried().is_some());
+    finger(app, 2, Up, to.0, to.1);
+    assert!(app.touch.carried().is_none());
+}
+fn on_map(app: &mut App, pos: V, dy: i32) {
+    let delta = (pos - app.game.camera(772, 390)) * app.game.stay.zone.map().zoom;
+    press_screen(
+        app,
+        400 + delta.0.round() as i32,
+        249 + delta.1.round() as i32 + dy,
+    );
+}
+#[test]
+fn touch_settings_restart_hide_and_malformed_file() {
+    let dir = Scratch::new();
+    let mut a = dir.launch();
+    for (x, y) in [
+        (558, 373),
+        (620, 316),
+        (200, 147),
+        (590, 150),
+        (190, 246),
+        (560, 250),
+    ] {
+        press_screen(&mut a, x, y);
+    }
+    let opt = dir.launch().touch.options;
+    assert!(opt.enabled && !opt.visible);
+    assert_eq!((opt.size, opt.opacity), (2, 2));
+    press_screen(&mut a, 170, 152);
+    assert!(!dir.launch().touch.options.enabled);
+    let path = dir.0.join("saves/tactile.ciel");
+    fs::write(&path, "CIEL TOUCH 1\nenabled=").unwrap();
+    let mut b = dir.launch();
+    assert!(b.message.is_some());
+    for (x, y) in [(555, 380), (620, 313), (160, 142)] {
+        press_screen(&mut b, x, y)
+    }
+    assert_eq!(fs::read_to_string(path).unwrap(), "CIEL TOUCH 1\nenabled=");
+}
+
+#[test]
+fn touch_all_facades_and_return_without_reentry() {
+    let dir = Scratch::new();
+    let mut a = player_touch(&dir);
+    for e in ENTRANCES {
+        a.game.restore(e.outside, Face::Up);
+        on_map(&mut a, e.outside, if e.room == A { 10 } else { -50 });
+        assert_eq!(a.game.stay.zone, e.room);
+        on_map(&mut a, e.exit, -14);
+        assert_eq!(a.game.stay.zone, Place, "{:?}", e.room);
+        assert_eq!(a.game.pos, e.landing);
+        for _ in 0..5 {
+            a.tick(V::default(), false, false);
+        }
+        assert_eq!(a.game.stay.zone, Place);
+        assert!(a.game.can_stand(a.game.pos));
+    }
+}
+
+#[test]
+fn touch_all_thirteen_stations_and_actors() {
+    let dir = Scratch::new();
+    let mut a = player_touch(&dir);
+    for (z, t) in [
+        (Hardware, Ram),
+        (Hardware, Ssd),
+        (Hardware, Video),
+        (Storage, Disk),
+        (Storage, Backup),
+        (Ethernet, Link),
+        (Ethernet, Repair),
+        (Ethernet, Port),
+        (Web, Heading),
+        (Web, WebLink),
+        (Lab, Ip4),
+        (Lab, Ip6),
+        (Lab, Routing),
+        (School, Guide),
+    ] {
+        let at = z
+            .spots()
+            .iter()
+            .find(|p| p.interaction == Interaction::Start(t))
+            .unwrap()
+            .at;
+        a.game.go(z, at, Face::Up);
+        let point = match t {
+            Ram => V(214., 447.),
+            Heading => V(400., 472.),
+            _ => at,
+        };
+        on_map(&mut a, point, -25);
+        assert_eq!(a.activity.as_ref().map(|d| d.task), Some(t));
+        assert!(!a.virtual_pad());
+        if t != Guide {
+            solve(&mut a, t)
+        }
+        press_screen(&mut a, 703, 38);
+        assert!(a.activity.is_none());
+    }
+    assert_eq!(crate::menu::progress(&dir.launch()), (13, 13));
+}
+
+#[test]
+fn touch_drops_only_on_valid_parts_and_never_validate_by_release() {
+    let dir = Scratch::new();
+    let mut a = player_touch(&dir);
+    station(&mut a, Hardware, Ram);
+    for &(x, y) in &RAM_STEPS[..4] {
+        press_screen(&mut a, x, y);
+    }
+    drag_to(&mut a, (354, 190), (630, 157));
+    assert_eq!(a.activity.as_ref().unwrap().bench.as_ref().unwrap().mat, 1);
+    press_screen(&mut a, 700, 34);
+    station(&mut a, Ethernet, Repair);
+    drag_to(&mut a, (120, 263), (610, 316));
+    assert!(a.activity.as_ref().unwrap().error);
+    drag_to(&mut a, (120, 263), (614, 181));
+    assert_eq!(a.activity.as_ref().unwrap().repair.socket, Some(0));
+    press_screen(&mut a, 109, 343);
+    press_screen(&mut a, 608, 400);
+    assert!(a.activity.as_ref().unwrap().won);
+    press_screen(&mut a, 710, 31);
+    station(&mut a, Ethernet, Link);
+    drag_to(&mut a, (148, 154), (702, 27));
+    assert_eq!(a.activity.as_ref().unwrap().cables, [None; 3]);
+    drag_to(&mut a, (148, 154), (123, 310));
+    drag_to(&mut a, (401, 150), (284, 310));
+    assert_eq!(
+        a.activity.as_ref().unwrap().cables,
+        [Some(0), Some(1), None]
+    );
+    assert!(!a.activity.as_ref().unwrap().won);
+    press_screen(&mut a, 600, 403);
+    assert!(a.activity.as_ref().unwrap().won);
+}
+
+#[test]
+fn touch_hold_delete_release_and_controls_without_overlay() {
+    let dir = Scratch::new();
+    let mut a = dir.launch();
+    a.touch.options.enabled = true;
+    a.touch.options.visible = false;
+    press_screen(&mut a, 220, 272);
+    for _ in 0..5 {
+        press_screen(&mut a, 82, 233);
+    }
+    finger(&mut a, 1, Down, 536, 447);
+    for _ in 0..37 {
+        a.tick(V::default(), false, false)
+    }
+    finger(&mut a, 1, Up, 536, 447);
+    for _ in 0..40 {
+        a.tick(V::default(), false, false)
+    }
+    assert_eq!(a.input, "aa");
+    press_screen(&mut a, 689, 443);
+    assert!(a.exploring() && !a.virtual_pad());
+    finger(&mut a, 1, Down, 100, 359);
+    finger(&mut a, 1, Move, 150, 359);
+    a.tick(V::default(), false, false);
+    assert!(a.game.pos.0 > START.0);
+    finger(&mut a, 1, Up, 155, 359);
+    let p = a.game.pos;
+    a.tick(V::default(), false, false);
+    assert_eq!(p, a.game.pos);
+}
+
+#[test]
+fn touch_stick_does_not_follow_the_other_finger_or_survive_a_door() {
+    let dir = Scratch::new();
+    let mut a = player_touch(&dir);
+    finger(&mut a, 1, Down, 100, 359);
+    finger(&mut a, 1, Move, 142, 359);
+    finger(&mut a, 2, Down, 694, 299);
+    finger(&mut a, 2, Move, 64, 359);
+    assert_eq!(a.touch.direction(), V(1., 0.));
+    assert!(a.touch.keys[2].is_some());
+    finger(&mut a, 1, Up, 152, 359);
+    assert_eq!(a.touch.direction(), V::default());
+    assert!(a.touch.keys[2].is_some());
+    finger(&mut a, 2, Up, 52, 359);
+    a.game.restore(V(560., 1310.), Face::Up);
+    finger(&mut a, 1, Down, 100, 307);
+    finger(&mut a, 2, Down, 746, 350);
+    assert_eq!(a.game.stay.zone, Hardware);
+    finger(&mut a, 1, Move, 101, 313);
+    assert_eq!(a.touch.direction(), V::default());
+    finger(&mut a, 1, Up, 103, 309);
+    finger(&mut a, 2, Up, 746, 350);
+    press_screen(&mut a, 695, 401);
+    assert_eq!(a.page, Page::Pause);
+    assert!(!a.virtual_pad());
 }
