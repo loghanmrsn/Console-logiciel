@@ -32,6 +32,23 @@ Pour ajouter un raccourci au menu du bureau : `bash ./Installer_raccourci.sh`. G
 
 ## Version Rust (prototype)
 
+### Tiloloti · Édition tactile
+
+**[Télécharger pour Windows 10 et 11 x64](https://github.com/loghanmrsn/Console-logiciel/releases/download/rust-tactile-547c33a6/Tiloloti-Tactile-Windows-x64.zip)** · **[Télécharger pour Raspberry Pi 4 ARM64](https://github.com/loghanmrsn/Console-logiciel/releases/download/rust-tactile-547c33a6/Tiloloti-Tactile-Pi4-ARM64.zip)**
+
+Extrayez tout le ZIP, puis lancez le jeu hors ligne.
+
+- **Windows** — Ouvrez le dossier `Tiloloti` et double-cliquez sur `Tiloloti.exe`.
+- **Raspberry Pi OS 64 bits avec bureau** — Dans `Console_CIEL_Rust`, lancez `sh Lancer_Console_CIEL.sh` ou `sh Essai_separe.sh` pour utiliser des profils de test séparés.
+
+Dans **Paramètres → Commandes**, activez **Mode tactile**. Réglez la taille et l’opacité du joystick et des boutons **A, B, X, Y**, ou masquez-les pour jouer par gestes. Touchez les portes et les personnages à proximité. Dans les ateliers, faites glisser une pièce ou touchez-la puis choisissez sa destination.
+
+[Notes de version et empreintes SHA-256](https://github.com/loghanmrsn/Console-logiciel/releases/tag/rust-tactile-547c33a6) · [Guide de cette édition](https://github.com/loghanmrsn/Console-logiciel/blob/547c33a6eaa6d03b3bb7a7530013b1c41d4f0d10/rust-ciel/README.md)
+
+Les deux versions ont été testées en émulation sous QEMU et Wine. Les essais sur Pi 4 physique, dalle tactile et Windows natif restent à faire.
+
+### Versions Rust précédentes
+
 **[Télécharger le ZIP pour Raspberry Pi ARM64](https://github.com/loghanmrsn/Console-logiciel/releases/download/rust-ateliers-arm64-c13dfb8a/Console-CIEL-Rust-Ateliers-ARM64-c13dfb8a.zip)** · [Guide du prototype Rust](https://github.com/loghanmrsn/Console-logiciel/blob/rust-caramiel-e705bb06/rust-ciel/README.md)
 
 Explorez la place des Tilleuls avec Caramiel, indépendamment de Godot et de ses sauvegardes. Ce ZIP est réservé au **Raspberry Pi 4 sous Raspberry Pi OS 64 bits avec bureau**. Après extraction, suivez `Console_CIEL_Rust/DEMARRER.txt`. L’essai sur un Raspberry Pi physique reste à faire.
