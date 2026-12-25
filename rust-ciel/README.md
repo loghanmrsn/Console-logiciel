@@ -7,7 +7,7 @@ Ce prototype Rust/SDL2 fonctionne hors ligne en 800 × 480. Il reprend la place 
 Utiliser Raspberry Pi OS **64 bits** avec bureau (Bookworm ou plus récent). Extraire le ZIP puis ouvrir un terminal dans `Console_CIEL_Rust/`.
 
 ```bash
-sh Essai_separe.sh  # profils de comparaison dans ~/ciel-essai-enquetes/
+sh Essai_separe.sh  # profils de comparaison dans ~/ciel-essai-tactile/
 # Pour utiliser les profils habituels après sauvegarde du dossier
 sh Lancer_Console_CIEL.sh
 ```
@@ -15,6 +15,26 @@ sh Lancer_Console_CIEL.sh
 Le binaire embarque ses ressources. Rust et Godot ne sont pas nécessaires pour jouer. Le ZIP de la première préversion GitHub `rust-prototype-e77a4f86` précède ce lot et ne contient pas encore les profils.
 
 Si le lancement échoue, vérifier que `dpkg --print-architecture` affiche `arm64` et que `ldd ./console-ciel-arm64` trouve SDL2 ≥ 2.0.12, libpng 1.6, libgcc et la glibc. Les paquets graphiques sont `libsdl2-2.0-0` et `libpng16-16` sur Bookworm (`libpng16-16t64` sur Trixie). Une fois les bibliothèques présentes, le jeu fonctionne sans réseau. En cas de problème de pilote, essayer `SDL_RENDER_DRIVER=software ./console-ciel-arm64`.
+
+## Mode tactile
+Ouvre Paramètres → Commandes et touche Mode tactile pour l’activer.
+Touche Taille et Opacité pour faire défiler les trois valeurs. Joystick
+et ABXY masque ou affiche les commandes sans couper le toucher direct.
+Ces réglages locaux restent dans tactile.ciel pour les prochains lancements.
+
+Déplace le pouce sur le joystick ou glisse sur un espace libre de la
+carte. Maintiens X avec un autre doigt pour courir. Relâche pour arrêter.
+A agit à proximité. B ouvre la pause. Y affiche le plan ou l’aide.
+Tu peux aussi toucher une porte, le personnage ou le poste à portée.
+Le bandeau d’action reste utilisable. Les commandes de jeu disparaissent
+dans les menus, les enquêtes, les claviers et les ateliers.
+
+Pour déplacer une pièce ou un câble, touche la source puis la destination,
+ou glisse de l’une à l’autre. Un dépôt ne valide jamais le diagnostic.
+Utilise le clavier AZERTY des profils et de l’éditeur HTML. Maintiens
+Effacer une demi-seconde pour répéter la suppression.
+
+Un nouveau lancement commence avec les commandes virtuelles désactivées en l’absence de préférence. Le fichier optionnel versionné est commun aux profils de la machine. Les anciens profils et journaux gardent leur format. Les anciennes données de test restent dans `~/ciel-essai-enquetes/`.
 
 ## Jouer, Enquêtes, Profil, Paramètres et Boutique
 
@@ -35,7 +55,7 @@ Chaque dossier classé donne une médaille unique. La **Boutique** propose trois
 
 ### Utilisation du lanceur
 
-Le ZIP tiloloti comprend le compteur désactivable avec F3 ou au toucher. Le dossier [compteur-fps](compteur-fps/) reste amovible dans le dépôt. La compilation Cargo standard l’omet. Pour le réintégrer, lancer `python3 compteur-fps/preparer.py /tmp/ciel-avec-mesures` avec une destination neuve, puis compiler dans ce dossier. Le ZIP embarque les sources déjà préparées.
+Le ZIP tiloloti comprend le compteur désactivable avec F3 ou au toucher. Le dossier [compteur-fps](compteur-fps/) reste amovible dans le dépôt. La compilation Cargo standard l’omet. Pour le réintégrer, lancer `python3 compteur-fps/preparer.py /tmp/ciel-avec-mesures` avec une destination neuve, puis compiler dans ce dossier. Les ZIP de jeu ne requièrent pas les sources pour démarrer.
 
 Voir [le guide des commandes](COMMANDES.md) pour le test des boutons et la configuration facultative des axes. GPIO désactivé par défaut.
 
@@ -169,11 +189,14 @@ Le binaire est produit dans `target/aarch64-unknown-linux-gnu/release/console-ci
 
 ### Rejouer les mesures Linux
 
-Le dossier `mesures/` du paquet contient le compte rendu et les séries brutes. Les chiffres proviennent du PC virtuel. Pour répéter le protocole dans une session X11 à 800 × 480, placer les sources avec compteur `7c173405` dans un dossier voisin nommé `reference`. Utiliser Python 3, Rust et les bibliothèques de compilation indiquées plus haut. Depuis les nouvelles sources, exécuter les deux commandes sans utiliser le clavier ni déplacer la fenêtre pendant les séries.
+Pour reproduire les mesures sur un bureau X11 à 800 × 480, préparer le projet du commit `37655e7e` avec son compteur dans `../reference`. Utiliser Python 3, Rust et les bibliothèques de compilation indiquées plus haut. Depuis les nouvelles sources, utiliser le même script pour les trois séries, sans déplacer la fenêtre. La dernière série ajoute les commandes à l’écran, avec les mêmes mouvements scriptés.
 
 ```bash
+lot=$(mktemp -d)
+python3 compteur-fps/preparer.py "$lot/commun"
 python3 tools/measure.py ../reference avant.csv
-python3 tools/measure.py . apres.csv
+python3 tools/measure.py "$lot/commun" apres.csv
+python3 tools/measure.py "$lot/commun" tactile.csv --touch
 ```
 
 Le script instrumente une copie temporaire de la boucle, force le rendu logiciel SDL et crée des profils de test séparés. Les scénarios partent de positions connues et utilisent les actions Rust et de vrais appels de présentation SDL. La compilation normale ne dépend ni de ce script ni de Python.
@@ -182,13 +205,13 @@ Le script instrumente une copie temporaire de la boucle, force le rendu logiciel
 
 Les sprites et le sol reprennent `console-ciel/assets/art/character/walk.png` et `console-ciel/assets/art/town_ground/courtyard.png` de la référence Godot 4.6.3, commit `e705bb06`. Une collision a été ajoutée pour le studio. Les 93 formes de collision initiales, le zoom de 0,68 et la suspension de l’animation de l’eau hors champ sont conservés. Le rendu vise 30 images/s et la simulation utilise un pas de 1/60 s. La ville ne redimensionne que la partie visible du sol, avec une marge de filtrage. À l’arrêt, le rendu suit les changements de sprite, de jet d’eau et d’interface. Les mouvements de souris seuls ne déclenchent plus de dessin.
 
-En ville, seule la dernière petite salle reste disponible pour une nouvelle entrée. La limite est de 1 288 000 pixels, soit 4,91 Mio de données RGBA brutes, hors surcoût éventuel du pilote. Un autre intérieur ou le retour au lanceur libère cette texture. Le décodage PNG peut commencer à 175 unités de la porte des quatorze petits intérieurs, avant la zone d’action de 110 unités. Un transfert SDL anticipé est possible quand le PNG est prêt et qu’il reste au moins la moitié du budget d’image. Si la préparation est inachevée, l’entrée attend la fin du décodage. Le tampon temporaire peut coexister avec la texture pendant son transfert. Le mode Performance dispose de son propre fichier et le diagnostic HDMI utilise la version 6 du profil.
+En ville, seule la dernière petite salle reste disponible pour une nouvelle entrée. La limite est de 1 288 000 pixels, soit 4,91 Mio de données RGBA brutes, hors surcoût éventuel du pilote. Un autre intérieur ou le retour au lanceur libère cette texture. Le décodage PNG peut commencer à 215 unités de la porte des quatorze petits intérieurs, avant la zone d’action de 110 unités. Un transfert SDL anticipé est possible quand le PNG est prêt et qu’il reste au moins la moitié du budget d’image. Si la préparation est inachevée, l’entrée attend la fin du décodage. Le tampon temporaire peut coexister avec la texture pendant son transfert. Le mode Performance dispose de son propre fichier et le diagnostic HDMI utilise la version 6 du profil.
 
 Les scènes Blender 4.3.2 et leurs rendus PNG sont dans `assets/ateliers/`. Le fichier `tour.blend` regroupe le décor et les pièces de l’atlas manipulées par Rust. Les scènes `facade.blend` et `studio.blend` contiennent la maison et les postes. Pour reproduire ces ressources dans un dossier de travail, utiliser `blender -b -t 4 --python tools/ateliers.py -- sortie-ateliers`. Le jeu utilise les PNG intégrés au binaire.
 
 Les outils de création dans `tools/` servent uniquement à préparer les ressources. `menu_atlas.gd` précalcule les glyphes et les panneaux du thème Brume. Aucun générateur n’est requis pour compiler ou jouer. Voir [les crédits](assets/LICENSES.md).
 
-En rendu logiciel SDL compatible, le sol utilise une seule zone rééchantillonnée de 1020 × 612 pixels, soit 2,38 Mio de pixels, réutilisable autour de la caméra en ville et au retour d’un bâtiment. Le rendu accéléré et les bords non alignés conservent le chemin de dessin direct. Les sprites de Caramiel et des éléments interactifs sont dessinés séparément. Le fond illustré et les icônes proviennent de `tools/launcher.svg`. Le son de confirmation est une copie de la ressource locale `console-ciel/assets/audio/confirm.wav`.
+En rendu logiciel SDL compatible, le sol utilise une seule zone rééchantillonnée de 1020 × 510 pixels, soit 1,98 Mio de pixels, réutilisable autour de la caméra en ville et au retour d’un bâtiment. Le rendu accéléré et les bords non alignés conservent le chemin de dessin direct. Les sprites de Caramiel et des éléments interactifs sont dessinés séparément. Le fond illustré et les icônes proviennent de `tools/launcher.svg`. Le son de confirmation est une copie de la ressource locale `console-ciel/assets/audio/confirm.wav`.
 
 ## Windows 10 et 11 x64
 
