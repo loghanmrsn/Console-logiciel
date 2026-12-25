@@ -1,12 +1,27 @@
 use super::*;
 use crate::{
     activities::{Task::*, QUIT},
-    rooms::{Interaction, Zone::*, ENTRANCES},
+    rooms::{Interaction, Zone::*},
     world::V,
 };
 
 const TEAL: [u8; 4] = [36, 79, 85, 255];
 const GOLD: [u8; 4] = [238, 190, 103, 255];
+
+fn district(V(x, y): V) -> &'static str {
+    match (x, y) {
+        (..1900., ..820.) => "Quartier du Ritz",
+        (..1900., ..1490.) => "Passage CIEL",
+        (..1900., ..2230.) => "Rue du marché",
+        (..1900., _) => "Les terrasses",
+        (3750.0.., ..690.) => "Les villas",
+        (..3500., ..970.) => "Louise Michel",
+        (3440.0.., ..1140.) => "Studio web",
+        (3340.0.., ..2200.) => "Rue des Arts",
+        (_, 2350.0..) => "Place de la mairie",
+        _ => "Place des Tilleuls",
+    }
+}
 
 impl Menu<'_> {
     pub(super) fn paragraph(&self, text: &str, mut y: i32, size: i32, color: Color) {
@@ -22,54 +37,6 @@ impl Menu<'_> {
         }
         self.text(42, y, size, color, &line);
     }
-    // Draw the three storefronts over the blank south wall of A, behind the player.
-    pub(crate) fn shops(&self, project: &dyn Fn(V) -> (i32, i32)) {
-        for e in ENTRANCES
-            .iter()
-            .filter(|e| matches!(e.room, Hardware | Storage | Ethernet))
-        {
-            let (x, y) = project(V(e.outside.0, 1250.));
-            if !(-160..960).contains(&x) || !(45..570).contains(&y) {
-                continue;
-            }
-            let tint = match e.room {
-                Hardware => TEAL,
-                Storage => [69, 84, 124, 255],
-                _ => [133, 79, 58, 255],
-            };
-            self.screen
-                .fill(Rect::new(x - 123, y - 82, 246, 82), [226, 220, 204, 255]);
-            for i in [-1, 1] {
-                self.screen.fill(
-                    Rect::new(x + 73 * i - 37, y - 47, 74, 40),
-                    [128, 159, 166, 255],
-                );
-                self.screen.fill(
-                    Rect::new(x + 73 * i - 34, y - 44, 68, 31),
-                    [188, 211, 213, 255],
-                );
-                self.screen
-                    .fill(Rect::new(x + 73 * i, y - 44, 3, 31), [237, 232, 218, 255]);
-                self.screen
-                    .fill(Rect::new(x + 24 * i - 20, y - 52, 39, 52), tint);
-                self.screen.fill(
-                    Rect::new(x + 24 * i - 17, y - 47, 34, 41),
-                    [71, 101, 115, 255],
-                );
-                self.screen
-                    .fill(Rect::new(x + 10 * i - 1, y - 29, 3, 13), GOLD);
-            }
-            self.screen.fill(Rect::new(x - 122, y - 81, 244, 30), tint);
-            self.center(
-                x,
-                y - 66,
-                SMALL,
-                [255; 3],
-                &format!("CIEL   /   {}", e.room.map().name),
-            );
-        }
-    }
-
     pub(super) fn hud(&self, app: &App) {
         let g = &app.game;
         let zone = g.stay.zone;
@@ -114,14 +81,15 @@ impl Menu<'_> {
             self.center(x, top + 14, SMALL, [255; 3], label);
         }
         s.clip(None);
-        if zone != Place {
-            let title = hud_rect(app, Rect::new(26, 68, 186, 42));
-            self.panel(BUTTON, title);
-            self.center(119, title.y + 21, SMALL, INK, m.name);
+        let title = hud_rect(app, Rect::new(26, 68, 186, 42));
+        self.panel(BUTTON, title);
+        let location = if zone == Place {
+            self.mini(g.pos);
+            district(g.pos)
         } else {
-            self.panel(BUTTON, PLAN);
-            self.center(716, 141, SMALL, INK, "Plan");
-        }
+            m.name
+        };
+        self.center(119, title.y + 21, SMALL, INK, location);
         let pause = hud_rect(app, PAUSE);
         self.panel(BUTTON, pause);
         self.center(716, pause.y + 21, SMALL, INK, "Pause · P");
@@ -150,7 +118,7 @@ impl Menu<'_> {
         let hint=match zone{
             Place if app.virtual_pad()=>"A  Agir     B  Pause     X  Courir     Y  Plan     ·     Touche une porte à proximité",
             Place if app.touch.options.enabled=>"Glisse pour marcher     ·     Approche-toi puis touche une porte",
-            Place=>"Flèches ou ZQSD  Marcher     Maj  Sprint     Espace  Entrer     Échap  Pause",
+            Place=>"Flèches / ZQSD  Marcher   Maj  Sprint   Espace  Entrer   F1  Plan   Échap  Pause",
             School=>"Parle à la surveillante près du bureau ↑     ·     Espace     ·     Sortie ↓",
             Passage=>"← Accueil      ↑ CIEL, 2TNE, FED      ↓ Réunion, Cyber      Espace  Entrer",
             Workshop=>"← City CIEL     ·     Espace  Examiner     ·     Sortie au sud ↓",
@@ -167,45 +135,6 @@ impl Menu<'_> {
         };
         self.footer(hint);
     }
-    fn plan(&self, app: &App) {
-        let s = self.screen;
-        s.fill(Rect::new(36, 112, 728, 257), [218, 229, 221, 255]);
-        let xy = |p: V| (36 + (p.0 * 0.16) as i32, 112 + (p.1 * 0.083) as i32);
-        for x in [1900., 3300.] {
-            s.fill(
-                Rect::new(xy(V(x, 0.)).0 - 7, 180, 14, 125),
-                [167, 182, 183, 255],
-            );
-        }
-        s.fill(Rect::new(38, 297, 723, 12), [167, 182, 183, 255]);
-        for e in ENTRANCES {
-            let (x, y) = xy(e.outside);
-            let name = match e.room {
-                Web => "Studio web",
-                Hardware => "Info",
-                Storage => "Serveurs",
-                Ethernet => "Réseau",
-                A => "A",
-                Hall => "Ritz",
-                School => "Lycée",
-                Ctf => "CTF",
-                _ => "",
-            };
-            s.fill(Rect::new(x - 10, y - 7, 20, 14), TEAL);
-            if !name.is_empty() {
-                let label_y = if matches!(e.room, Hardware | Ethernet | Storage) {
-                    y + 18
-                } else {
-                    y - 17
-                };
-                self.center(x, label_y, SMALL, INK, name);
-            }
-        }
-        self.center(452, 246, SMALL, BLUE, "Fontaine");
-        let (x, y) = xy(app.game.pos);
-        s.fill(Rect::new(x - 7, y - 7, 14, 14), [182, 65, 41, 255]);
-        self.text(40, 405, NORMAL, RED, "Caramiel en rouge");
-    }
     pub(super) fn activity(&self, d: &Activity, app: &App) {
         let s = self.screen;
         s.fill(Rect::new(0, 0, 800, 69), TEAL);
@@ -219,6 +148,7 @@ impl Menu<'_> {
                 Ram => "Vendeur   /   Kit compatible fourni · 2 × 8 Go",
                 Ssd => "Vendeur   /   SSD 1 To fourni · Sauvegarde vérifiée",
                 Heading | WebLink => "Nora   /   Web designer",
+                Plan => district(app.game.pos),
                 _ => app.game.stay.zone.map().name,
             },
         );
@@ -239,6 +169,9 @@ impl Menu<'_> {
         );
         self.panel(BUTTON, QUIT);
         self.center(711, 35, NORMAL, INK, "Quitter");
+        if d.task == Plan {
+            return self.plan(d, app);
+        }
         if let Some(b) = &d.bench {
             self.tower(d, b);
             if !d.won {
@@ -392,9 +325,7 @@ impl Menu<'_> {
                 }
             }
         }
-        if d.task == Plan {
-            self.plan(app);
-        }
+
         if !d.won && matches!(d.task, Port | Link | Wires) {
             let n = match d.task {
                 Port => 1,
