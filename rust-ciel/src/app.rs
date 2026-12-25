@@ -507,12 +507,22 @@ impl App {
                 self.panel = Panel::Test;
                 return;
             }
-            Select
-                if self.page == Page::Play
+            Select | Help
+                if self.panel == Panel::None
+                    && self.page == Page::Play
                     && self.activity.is_none()
                     && self.game.stay.zone == Zone::Place =>
             {
-                Click(700, 140)
+                let r = crate::menu::plan::mini_rect(self.game.pos);
+                Click(r.x + r.w / 2, r.y + r.h / 2)
+            }
+            Select
+                if self
+                    .activity
+                    .as_ref()
+                    .is_some_and(|a| a.task == crate::activities::Task::Plan) =>
+            {
+                Back
             }
             Select => Help,
             a => a,
@@ -630,6 +640,12 @@ impl App {
             .as_ref()
             .is_some_and(|t| self.investigating(t.task));
         if let Some(task) = &mut self.activity {
+            if task.task == crate::activities::Task::Plan {
+                if task.plan.handle(action, self.game.pos) {
+                    self.activity = None;
+                }
+                return;
+            }
             if in_case && task.won {
                 if matches!(action, Back | Confirm | Space | PauseKey)
                     || matches!(action,Click(x,y) if [crate::activities::QUIT,crate::activities::RUN,crate::activities::RESET].iter().any(|r|r.overlaps(crate::platform::Rect::new(x,y,1,1))))
