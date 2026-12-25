@@ -87,6 +87,12 @@ Sur un écran de 800 × 480, le premier démarrage utilise le plein écran sans 
 
 ## Ville et activités
 
+**Plan de la ville.** Touche la mini-carte, appuie sur F1 ou utilise Y ou Select en ville. Le jeu se met en pause. Le point rouge indique Caramiel, les repères jaunes les cinq lieux avec ateliers et les points blancs les autres entrées. Touche un repère ou parcours les lieux avec les flèches ou la croix. Utilise **Zoom × 2**, Entrée ou A pour examiner le quartier. **Ma position** recentre le plan sur Caramiel. Quitter, Échap ou B reprend la partie.
+
+**Quartiers.** Depuis la fontaine, va vers l’ouest pour les boutiques CIEL et le marché, vers le nord pour le lycée Louise Michel et vers le nord-est pour le studio web et les villas. La mairie et les lieux culturels se trouvent au sud. Les villas sont un décor. Les coordonnées des portes et des obstacles restent celles de l’édition tactile.
+
+Le générateur graphique se lance depuis `rust-ciel/` avec `node tools/ville.mjs`. Il relit les coordonnées et le découpage de l’atlas pour produire le sol, les façades, les accessoires et le plan. Les PNG sont intégrés dans le binaire Rust. Node.js sert uniquement à régénérer les dessins.
+
 **18 entrées sur la carte.** Approcher une porte, toucher Entrer ou appuyer sur Espace. Les sorties ramènent sur le trottoir. Les dix commerces et lieux publics de quartier sont visitables, ainsi que le hall du Ritz, le bâtiment A, le hall Sudo Hack, le lycée, la maison du web designer et les trois boutiques. L’internat reste en travaux. Une ancienne partie dans le local du Ritz peut ressortir par le bas. La réservation et le diagnostic du Ritz restent archivés.
 
 Les boutiques se trouvent sur le côté sud du bâtiment A, à l’ouest de la fontaine. Les boutiques disposent de deux postes, avec un troisième en informatique et en réseau. Utiliser Espace, puis les boutons ou les flèches et Entrée. Échap quitte un exercice. Après la correction, Rejouer conserve la validation.
