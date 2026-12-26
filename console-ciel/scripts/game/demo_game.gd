@@ -101,6 +101,7 @@ func _build() -> void:
 	_room.focus_mode = Control.FOCUS_ALL
 	_room.mouse_filter = Control.MOUSE_FILTER_STOP
 	_room.stretch = true
+	_room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_room.custom_minimum_size = Vector2(240, 170)
 	_room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_room.size_flags_vertical = Control.SIZE_EXPAND_FILL

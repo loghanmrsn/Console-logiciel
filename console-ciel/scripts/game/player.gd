@@ -6,9 +6,7 @@ const ACCELERATION := 2400.0
 var controls_enabled := true
 var reserve_map_arrow := false
 var facing := Vector2.DOWN
-var accent := Color("527fa3")
 var avatar3d: Control
-var _visual_scale := 1.0
 var sprite: AnimatedSprite2D
 var _direction := "down"
 
@@ -22,40 +20,23 @@ func _ready() -> void:
 	add_child(collider)
 	sprite = AnimatedSprite2D.new()
 	sprite.name = "CharacterAnimation"
-	sprite.position = Vector2(0, -23)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.sprite_frames = preload("res://assets/art/character/walk.tres")
 	add_child(sprite)
-	if PlatformService.visuals_3d:
-		avatar3d=load("res://scripts/character/character_view.gd").new()
-		avatar3d.preview_mode=false
-		avatar3d.name="Player3D"
-		avatar3d.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		add_child(avatar3d)
-		set_character(preload("res://scripts/services/character_catalog.gd").record(AppState.profile).appearance)
-		sprite.hide()
 	set_visual_scale(1.0)
 	_update_animation(false)
 
-func set_character(appearance: Dictionary) -> void:
-	if avatar3d!=null: avatar3d.configure(appearance)
-
 func set_visual_scale(multiplier: float) -> void:
 	# Feet stay anchored to the same collision body; this changes only the art.
-	_visual_scale=multiplier
-	if avatar3d!=null:
-		avatar3d.size=Vector2(56,84)*multiplier
-		avatar3d.position=Vector2(-28,-77)*multiplier
-	if sprite==null: return
-	var width := sprite.sprite_frames.get_frame_texture("down",0).get_width()
-	sprite.scale=Vector2.ONE*(.94*64.0/width)*multiplier
-	sprite.position=Vector2(0,-27)*multiplier
+	var width := sprite.sprite_frames.get_frame_texture("down", 0).get_width()
+	sprite.scale = Vector2.ONE * (64.0 / width) * multiplier
+	sprite.position = Vector2(0, -30) * multiplier
 
 func _physics_process(delta: float) -> void:
 	var router := get_node_or_null("/root/SceneRouter")
 	if not controls_enabled or not is_visible_in_tree() or (router != null and not router.gameplay_allowed()):
 		velocity = Vector2.ZERO
-		_update_animation(false)
+		_update_animation(false, true)
 		return
 	var direction := Input.get_vector("game_left", "game_walk_right" if reserve_map_arrow else "game_right", "game_up", "game_down")
 	if direction.length_squared() > .001:
@@ -75,19 +56,12 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_animation(get_position_delta().length_squared() > .0001)
 
-func _update_animation(walking: bool) -> void:
-	if sprite == null: return
-	if avatar3d!=null:
-		avatar3d.set_motion(walking and not SettingsService.current.get("reduce_motion",false),facing)
-		avatar3d.visible=not get_parent().get_meta("hide_character_3d",false)
+func _update_animation(walking: bool, frozen := false) -> void:
+	var reduced := bool(SettingsService.current.get("reduce_motion", false))
+	var clip := _direction if walking else "idle_" + _direction
+	if sprite.animation != clip: sprite.animation = clip
+	if reduced or frozen:
+		if sprite.is_playing(): sprite.stop()
 		return
-	var settings := get_node_or_null("/root/SettingsService")
-	var reduced: bool = settings != null and settings.current.get("reduce_motion", false)
-	sprite.self_modulate = Color.WHITE.lerp(accent, .12)
-	if sprite.animation != _direction: sprite.animation = _direction
-	if walking and not reduced:
-		sprite.play()
-		sprite.speed_scale = clampf(velocity.length() / SPEED, .35, SPRINT_MULTIPLIER)
-	else:
-		sprite.stop()
-		sprite.frame = 0
+	sprite.speed_scale = clampf(velocity.length() / SPEED, .35, SPRINT_MULTIPLIER) if walking else 1.0
+	if not sprite.is_playing(): sprite.play()

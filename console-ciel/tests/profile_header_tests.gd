@@ -1,6 +1,5 @@
 extends SceneTree
 ## Native header placement and real player updates with isolated local data.
-const LocalAvatars := preload("res://scripts/services/local_avatar_library.gd")
 const DESTINATIONS := ["home", "shop", "settings", "profiles", "game"]
 const LABELS := ["Accueil", "Boutique", "Paramètres", "Profil"]
 
@@ -15,7 +14,6 @@ var shop
 var investigation
 var router
 var test_root := ""
-var image_path := ""
 
 
 func _initialize() -> void:
@@ -37,21 +35,14 @@ func _run() -> void:
 	test_root = "user://tests/profile_header_%s_%s" % [Time.get_ticks_usec(), OS.get_process_id()]
 	saves.root_path = test_root.path_join("saves")
 	settings.storage_root = test_root.path_join("settings")
-	image_path = test_root.path_join("images")
-	_check(DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(image_path)) == OK, "Only an isolated image directory is created")
-	var image := Image.create(180, 110, false, Image.FORMAT_RGB8)
-	image.fill(Color("#648897"))
-	_check(image.save_png(image_path.path_join("portrait.png")) == OK, "The local portrait fixture is written")
-	LocalAvatars.directories_override = [image_path]
-	LocalAvatars.refresh()
 	state.clear_profile()
 	root.size = Vector2i(1280, 720)
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await _frames(35)
 	_check(not app.header_player.visible, "An empty session does not show stale player information")
-	var created: Dictionary = profiles.create_profile("WWWWWWWWWWWWWWWW", "avatar_default", "portrait.png")
-	_check(created.ok, "A maximum-width name and a real local photo are saved")
+	var created: Dictionary = profiles.create_profile("WWWWWWWWWWWWWWWW")
+	_check(created.ok, "A maximum-width name and Caramiel are saved")
 	if created.ok:
 		_check(profiles.start_game().ok, "The saved investigation is available for game header checks")
 		await _test_updates(created.data.id)
@@ -63,22 +54,22 @@ func _run() -> void:
 func _test_updates(first_id: String) -> void:
 	app._show_screen("home")
 	await _frames()
-	_check_identity("initial local portrait")
-	_check(app.header_avatar.local_image == "portrait.png" and app.header_avatar.image_texture is Texture2D, "The header really decodes the selected local portrait")
+	_check_identity("initial Caramiel portrait")
+	_check(app.header_avatar.FRAMES == preload("res://assets/art/character/walk.tres"), "The header uses the gameplay sprite")
 	_check(investigation.begin_mission("lighting").ok and investigation.submit_lighting(["source_switch", "switch_lamp", "lamp_return"]).ok, "A real educational mission earns points")
 	await _frames()
 	_check(state.profile.wallet.points == 50 and app.header_points.text == "50 pts", "An earned reward immediately updates the top-left balance")
-	_check(shop.purchase("avatar_orbit").ok, "A cosmetic purchase uses earned points")
+	_check(shop.purchase("frame_round").ok, "A cosmetic purchase uses earned points")
 	await _frames()
 	_check(state.profile.wallet.points == 30 and app.header_points.text == "30 pts", "A successful purchase immediately updates the header balance")
 	var before: Dictionary = state.profile.duplicate(true)
 	_check(not shop.purchase("game_test_1").ok, "The actual higher-priced game is refused when funds are insufficient")
 	await _frames()
 	_check(state.profile == before and app.header_points.text == "30 pts", "A refused purchase keeps the visible balance and saved profile")
-	_check(shop.equip("avatar_orbit").ok and shop.purchase("frame_round").ok and shop.equip("frame_round").ok, "Purchased avatar and frame are really equipped")
+	_check(shop.equip("frame_round").ok, "Purchased frame is really equipped")
 	await _frames()
 	_check_identity("after equipment")
-	_check(app.header_avatar.local_image.is_empty() and app.header_avatar.image_texture == null, "Choosing an equipped catalog avatar replaces the former photo in the header")
+	_check(app.header_avatar.frame == "frame_round", "Frame appears around Caramiel")
 	var equipped: Dictionary = state.profile.duplicate(true)
 	var second: Dictionary = profiles.create_profile("Autre joueur")
 	_check(second.ok, "A second isolated profile is created")
@@ -88,9 +79,9 @@ func _test_updates(first_id: String) -> void:
 	_check(profiles.select_profile(first_id).ok and state.profile == equipped, "Selecting the first saved player restores its actual equipment and wallet")
 	await _frames()
 	_check_identity("saved player selected again")
-	_check(profiles.update_profile("WWWWWWWWWWWWWWWW", "avatar_orbit", "portrait.png").ok, "The saved profile selects its local portrait again")
+	_check(not profiles.update_profile("WWWWWWWWWWWWWWWW", "avatar_orbit", "portrait.png").ok, "Removed avatar selections are refused")
 	await _frames()
-	_check(app.header_avatar.image_texture is Texture2D and app.header_avatar.local_image == "portrait.png", "Editing the local photo immediately updates the header")
+	_check(state.profile == equipped, "Refused portrait does not change the active profile")
 	var large_wallet: Dictionary = state.profile.duplicate(true)
 	large_wallet.wallet.points = saves.MAX_POINTS
 	var saved: Dictionary = saves.write_profile(large_wallet)
@@ -165,7 +156,7 @@ func _check_identity(context: String) -> void:
 	_check(app.header_profile.text == state.profile.display_name and app.header_profile.tooltip_text == state.profile.display_name, "The real nickname and its complete tooltip are updated: " + context)
 	_check(app.header_points.text == "%d pts" % state.profile.wallet.points, "The actual wallet is updated: " + context)
 	var avatar: Dictionary = shop.item(state.profile.equipped.avatar)
-	_check(app.header_avatar.color == Color(avatar.color) and app.header_avatar.frame == state.profile.equipped.frame and app.header_avatar.frame_spec == shop.item(state.profile.equipped.frame), "The actual equipped avatar and frame are updated: " + context)
+	_check(avatar.name == "Caramiel" and app.header_avatar.frame == state.profile.equipped.frame and app.header_avatar.frame_spec == shop.item(state.profile.equipped.frame), "The actual equipped avatar and frame are updated: " + context)
 
 
 func _check_text(label: Label, allow_ellipsis: bool, message: String) -> void:
@@ -242,8 +233,6 @@ func _finish() -> void:
 		root.remove_child(app)
 		app.queue_free()
 	await _frames(5)
-	LocalAvatars.directories_override = []
-	LocalAvatars.refresh()
 	_remove_tree(test_root)
 	print("PROFILE_HEADER : %d assertions, %d échec(s)." % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)

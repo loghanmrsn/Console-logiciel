@@ -65,9 +65,11 @@ Console CIEL permet d’apprendre en explorant un atelier, une salle réseau et 
 
 Sur Raspberry Pi, la console utilise le rendu Compatibility de Godot en 2D. Le joueur, le bus et les trajets au lycée utilisent des sprites. Les parcours 3D et le dressing sont en pause. Le rendu est plafonné à 30 images/s.
 
-**Nouveaux personnages (Windows) :** dans **Mon personnage 3D**, choisissez **Petit humain** ou **Petit lapin**, puis les couleurs et les vêtements. **Essayer le lapin à écharpe** propose une tenue entièrement gratuite. La boutique ajoute une catégorie **Accessoires** : écharpe gratuite, sac à dos et lunettes rondes à débloquer avec les points du jeu. Les anciens profils gardent leur silhouette classique et leurs achats.
+**Caramiel dans les sources en cours de développement**
 
-**Parcours 3D :** depuis l’accueil, choisissez **Explorer le quartier et le lycée en 3D**. La surveillante mène au couloir : atelier CIEL, salle réseau, puis salle cybersécurité. Six exercices enregistrent votre progression par profil. La sortie à l’extrémité gauche utilise une porte blanche à deux battants modélisée dans Blender. La marche de base gagne environ 35 %, et le texte derrière les ordinateurs de l’accueil disparaît.
+Le chat caramel au chapeau violet est le seul personnage jouable. Il est gratuit et déjà équipé. Les PNJ partagent son apparence et gardent leurs propres dialogues et missions. Les téléchargements ci-dessus correspondent encore aux versions publiées.
+
+[Caramiel au lycée](console-ciel/docs/screenshots/caramiel/caramiel.png) · [En ville](console-ciel/docs/screenshots/caramiel/ville.png) · [Boutique](console-ciel/docs/screenshots/caramiel/boutique.png) · [Planche des variantes réservées au développement](console-ciel/docs/screenshots/caramiel/variantes.png)
 
 ### L’enquête éducative
 
@@ -109,11 +111,11 @@ Les treize missions de l’enquête rapportent **50 points à leur première ré
 
 Les pénalités retirent les points disponibles. Si le solde ne suffit pas, le reste devient une **dette**, visible en haut de l’écran et dans le profil. Les prochaines récompenses remboursent cette dette en priorité. Recommencer l’enquête conserve les pénalités et la dette.
 
-La boutique propose des avatars, des cadres, des thèmes et quatre emplacements de jeux : **Test 1, Test 2, Test 3 et Test 4**, à **200 points chacun**. Ces quatre jeux sont encore en préparation.
+La boutique propose des cadres, des thèmes et quatre emplacements de jeux, **Test 1, Test 2, Test 3 et Test 4**, à **200 points chacun**. Ces quatre jeux sont encore en préparation.
 
 Les achats sont conservés dans le profil et apparaissent dans sa bibliothèque ou son inventaire. Un solde insuffisant empêche l’achat ; un article déjà possédé n’est pas facturé une seconde fois. Sans autre dépense ni pénalité, le parcours complet, hôtel et CTF compris, permet d’acheter les quatre jeux, avec 200 points restants.
 
-### Les profils et les avatars
+### Les profils et Caramiel
 
 Chaque joueur dispose de son pseudo, de sa progression, de ses points et de ses achats. Le profil actif et son avatar apparaissent en haut à gauche.
 
@@ -123,11 +125,7 @@ Le **terminal Dev**, accessible depuis Profil ou le menu Pause, accepte `add coi
 
 Les déplacements et la caméra utilisent une interpolation commune ; le personnage accélère progressivement et s’arrête immédiatement au relâchement. Le filtrage des textures et le regard des PNJ sont affinés, dans la même direction artistique.
 
-Dans **Profil → Modifier**, il est possible de choisir un avatar ou une photo locale. Pour ajouter ses images :
-
-1. Copier des fichiers **PNG, JPEG ou WebP** dans le dossier **images_profil/**, à côté de l’exécutable.
-2. Ouvrir **Mes images → Actualiser les images**.
-3. Sélectionner une image et valider.
+Dans **Profil → Personnaliser**, vous pouvez modifier votre pseudo. À la sélection d’un ancien profil, Caramiel remplace les anciennes apparences et les photos locales. Le logiciel retire les tenues de l’inventaire et conserve la progression, les points, les cadres, les thèmes et les jeux. Il garde une copie du profil précédent dans le fichier de sauvegarde `.bak` lors de la migration.
 
 Le clavier virtuel propose les lettres minuscules, **⇧** pour les majuscules et **123** pour les chiffres et les caractères spéciaux. Le clavier physique reste utilisable.
 
@@ -188,7 +186,7 @@ L’entrée du lycée conduit à l’accueil. Le PNJ **Surveillant**, une survei
 
 L’atelier du lycée s’appelle **City CIEL**. Une porte à gauche mène au laboratoire réseau, avec murs en relief, postes, routeur et switch. Trois missions guidées (50 points chacune) apprennent le masque **IPv4 /24**, le préfixe **IPv6 /64** et le routage entre deux réseaux. IPv4 contient **32 bits**, IPv6 **128 bits**. Un cours et un clavier virtuel restent disponibles.
 
-La place des Tilleuls réunit **14 bâtiments et un internat en travaux** autour de la fontaine. Le personnage 2D porte une casquette jaune et un haut bleu. **Bus : 1 € = 10 points par trajet**, aller et retour ; montée, paiement, attente assise et descente sont animés. Un accès à pied reste gratuit. La carte se masque avec son raccourci (→ par défaut) ; utilisez D ou le joystick pour marcher à droite.
+La place des Tilleuls réunit **14 bâtiments et un internat en travaux** autour de la fontaine. Caramiel se déplace en pixel art dans quatre directions. **Bus : 1 € = 10 points par trajet**, aller et retour ; montée, paiement, attente assise et descente sont animés. Un accès à pied reste gratuit. La carte se masque avec son raccourci (→ par défaut) ; utilisez D ou le joystick pour marcher à droite.
 
 Les commerces disposent d’enseignes encadrées ; la Poste porte une grande enveloppe. Cafés, bar et restaurants ont des tables avec tasses, chaises et ardoises de menu. L’intérieur du bus est dessiné en perspective, avec allée, sièges, poste de conduite, portes et valideur de billet.
 
@@ -202,9 +200,10 @@ La version **0.33.0** ajoute l’accueil du lycée et l’accompagnement par la 
 
 Les postes informatiques disposent d’écrans sur pieds agrandis. Le couloir des ateliers conserve une seule porte vers City CIEL ; les autres portes et les inscriptions murales et au sol sont retirées. Le retour à l’accueil reste accessible.
 
-Le logiciel propose un personnage 3D animé et un configurateur accessible depuis l’accueil, les profils et la boutique. Le gabarit reste fixe (1,70 m) ; teint, yeux, sourire, lèvres, cheveux et vêtements sont personnalisables. T-shirts et pantalons regular en noir, bleu et blanc, chaussettes noires/blanches, baskets en toile et casquette denim sont gratuits. Les pulls amples, pantalons baggy/ballon, chapeaux, autres casquettes, certaines coiffures et chaussures se débloquent avec les points de mission, sans argent réel ni marque affichée. Les articles peuvent être essayés avant achat.
+Les animations de repos et de marche de Caramiel partagent une planche transparente. Pour la régénérer depuis `console-ciel/` avec Godot 4.6.3, utilisez `godot --headless --script tools/bake_walk.gd`. Ajoutez `-- /tmp/variantes.png` pour produire la grille des 40 combinaisons à partir de `assets/art/character/caramiel.json`. Le jeu charge uniquement la planche caramel au chapeau violet à chevrons.
 
-La marche est naturelle : le personnage reste debout en avançant, en tournant et à l’arrêt. Les anciens profils utilisent aussi cette marche, en conservant leur apparence. **Marcher en 3D** ouvre un espace de test avec murs et passage de porte. Le personnage est rendu en vraie 3D dans le jeu actuel ; les niveaux et leurs collisions restent en 2D pendant cette étape de migration. Les aperçus immobiles sont rendus une fois, les mises à jour de thème sont réutilisées et les interactions stables sont recalculées moins souvent.
+<details>
+<summary>Anciens essais 3D et dressing, actuellement désactivés</summary>
 
 La version **0.33.0** améliore les matières du personnage : peau au relief discret, mèches, coton, maille, denim, cuir, feutre et paille. La boutique propose une section **Dressing 3D** avec vignettes des articles, recherche, filtres, choix de couleur et essayage. Le prix, la disponibilité et l’équipement sont distingués. Acheter et porter restent deux actions séparées ; les achats utilisent uniquement les points de mission. La section **Jeux et thèmes** reste disponible. Le gabarit et les collisions sont conservés.
 
@@ -212,6 +211,32 @@ La version **0.34.0** corrige les rotations qui finissaient par coucher le perso
 
 Depuis l’accueil, **Balade au parc des Cimes** ouvre le jardin, la serre, le refuge et le sentier du belvédère. Les sweats à capuche et cardigans ont des poches de toile avec rabats, coutures et boutons.
 
+</details>
+
 Sur la place, le panneau près de la fontaine propose deux missions par jour. Une bonne réponse rapporte 15 points, une fois par mission et par profil. L’internat en chantier est visible à côté du lycée. Les trois avatars ont des épaules, des avant-bras et des mollets remodelés. Dans les ateliers, chaque poste pédagogique porte un repère au sol. À pied, la porte du lycée mène à l’accueil. En bus, on descend devant cette même façade, sur le trottoir.
 
 La version **0.38.1** retire la présélection et la tenue Madison du dressing et de la boutique. Les anciens profils restent lisibles : le haut retiré apparaît comme un T-shirt blanc, sans supprimer l’historique des achats ni modifier le solde.
+
+## Version Rust (prototype)
+
+Le [guide du prototype Rust](rust-ciel/README.md) détaille les commandes et les tests. Cette version fonctionne hors ligne, indépendamment de Godot. Elle ne lit ni ne modifie les sauvegardes Godot.
+
+Dans le menu en français, choisissez **Commencer** avec Entrée. Sur la place des Tilleuls, déplacez Caramiel avec les flèches ou ZQSD, maintenez Maj pour sprinter et utilisez Échap pour mettre le jeu en pause ou reprendre. Ce premier parcours en 800 × 480 reprend les sprites de Caramiel, la fontaine animée et les collisions de la place.
+
+### Lancer sur Linux PC ou Raspberry Pi ARM64
+
+Sur un PC Linux x86-64 ou un Raspberry Pi 4 sous Raspberry Pi OS **64 bits** avec bureau (Bookworm ou plus récent), utilisez Rust et Cargo (testés en 1.85.1), un éditeur de liens C tel que GCC, SDL2 ≥ 2.0.12, libpng 1.6, libgcc et la glibc. Sous Bookworm, les paquets de rendu sont `libsdl2-2.0-0` et `libpng16-16`.
+
+Depuis la racine du dépôt, exécutez ces commandes sur la machine qui fera tourner le jeu. Cargo compile pour son architecture sans télécharger de dépendances.
+
+```bash
+cd rust-ciel
+cargo test --locked --offline
+cargo run --release --locked --offline
+```
+
+Si vous disposez du ZIP de test précompilé, ouvrez un terminal dans le dossier contenant les exécutables et lancez `./console-ciel-x86_64` sur PC Linux ou `./console-ciel-arm64` sur Raspberry Pi. Ces exécutables utilisent les mêmes bibliothèques système et fonctionnent sans Rust ni Cargo.
+
+### Vérifications
+
+Les cinq tests Rust passent. Le parcours a été rejoué à froid sous Linux x86-64 dans une fenêtre SDL sur écran X11 virtuel, avec des entrées clavier simulées. Les vérifications couvrent le menu, les déplacements, les collisions, la pause, la reprise et la sortie. L’exécutable Linux ARM64 a été compilé et son format vérifié. **L’essai sur un Raspberry Pi physique reste à faire.**

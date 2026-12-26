@@ -654,9 +654,9 @@ func _test_shop_purchase() -> void:
 	opener.grab_focus()
 	await _press(KEY_ENTER)
 	_check(app.screen == "shop", "Validation native ouvre la boutique avec les points gagnés")
-	var product_id := "avatar_orbit"
+	var product_id := "frame_round"
 	var product := _find(app, "product_" + product_id) as Button
-	_check(product != null and product.text.begins_with("Acheter"), "Avatar Orbite proposé à l’achat")
+	_check(product != null and product.text.begins_with("Acheter"), "Cadre Arrondi proposé à l’achat")
 	if product == null:
 		return
 	var price: int = shop.item(product_id).price
@@ -678,7 +678,7 @@ func _test_shop_purchase() -> void:
 	await _frames(4)
 	_check(app.screen == "shop" and not is_instance_valid(app.modal), "La confirmation d’achat revient au catalogue")
 	_check(state.profile.wallet.points == before_points - price and state.profile.owned_items.has(product_id), "Achat UI réussi : débit exact et article possédé")
-	_check(state.profile.equipped.avatar == "avatar_default", "Une rafale de validation après l'achat n'équipe pas automatiquement l'objet")
+	_check(state.profile.equipped.frame == "frame_default", "Une rafale de validation après l'achat n'équipe pas automatiquement l'objet")
 	var purchased: Dictionary = saves.read_profile(state.profile.id)
 	_check(purchased.ok and purchased.data.wallet.points == before_points - price and purchased.data.owned_items.has(product_id), "L’achat et le solde sont enregistrés ensemble sur disque")
 	product = _find(app, "product_" + product_id) as Button
@@ -687,9 +687,9 @@ func _test_shop_purchase() -> void:
 		product.grab_focus()
 		await _frames(4)
 		await _press(KEY_ENTER)
-		_check(state.profile.equipped.avatar == product_id, "Équiper applique réellement l’avatar acheté")
+		_check(state.profile.equipped.frame == product_id, "Équiper applique réellement le cadre acheté")
 		var equipped: Dictionary = saves.read_profile(state.profile.id)
-		_check(equipped.ok and equipped.data.equipped.avatar == product_id, "L’avatar équipé reste enregistré dans le profil")
+		_check(equipped.ok and equipped.data.equipped.frame == product_id, "Le cadre équipé reste enregistré dans le profil")
 		var equipped_button := _find(app, "product_" + product_id) as Button
 		_check(equipped_button != null and equipped_button.text.contains("Équipé"), "Le catalogue affiche l’état Équipé après sauvegarde")
 	await _joy(JOY_BUTTON_B)
@@ -711,7 +711,7 @@ func _test_profile_isolation() -> void:
 	if state.profile.is_empty() or state.profile.id == first_id:
 		return
 	var second_id: String = state.profile.id
-	_check(state.profile.wallet.points == 0 and not state.profile.owned_items.has("avatar_orbit") and state.profile.progress.completed_missions.is_empty(), "Nouveau joueur indépendant : aucun point, achat ou objectif du premier")
+	_check(state.profile.wallet.points == 0 and not state.profile.owned_items.has("frame_round") and state.profile.progress.completed_missions.is_empty(), "Nouveau joueur indépendant : aucun point, achat ou objectif du premier")
 	await _activate("new_game")
 	await _frames(4)
 	await _approach("lighting")

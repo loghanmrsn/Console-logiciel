@@ -1,0 +1,160 @@
+Console CIEL Rust · Lanceur Raspberry Pi 4
+Raspberry Pi OS 64 bits avec bureau, Bookworm ou plus récent
+
+1. Extrais le ZIP dans ton dossier personnel.
+2. Ouvre le dossier Console_CIEL_Rust, puis un terminal dans ce dossier.
+3. Pour comparer avec des profils séparés, lance à chaque fois
+
+sh Essai_separe.sh
+
+Les essais restent dans ~/ciel-essai-tactile/ après redémarrage.
+Pour jouer avec tes profils habituels, sauvegarde le dossier existant
+avant de lancer sh Lancer_Console_CIEL.sh. La première réussite HDMI
+passe le profil en v6. Le nouveau dépannage RJ45 passe le profil en v7.
+La version 7253d5cd ne relit pas la v7. Utilise Essai_separe.sh pour
+comparer les versions sans convertir tes profils habituels.
+
+Mode tactile
+Ouvre Paramètres → Commandes et touche Mode tactile pour l’activer.
+Touche Taille et Opacité pour faire défiler les trois valeurs. Joystick
+et ABXY masque ou affiche les commandes sans couper le toucher direct.
+Ces réglages locaux restent dans tactile.ciel pour les prochains lancements.
+
+Déplace le pouce sur le joystick ou glisse sur un espace libre de la
+carte. Maintiens X avec un autre doigt pour courir. Relâche pour arrêter.
+A agit à proximité. B ouvre la pause. Y affiche le plan ou l’aide.
+Tu peux aussi toucher une porte, le personnage ou le poste à portée.
+Le bandeau d’action reste utilisable. Les commandes de jeu disparaissent
+dans les menus, les enquêtes, les claviers et les ateliers.
+
+Pour déplacer une pièce ou un câble, touche la source puis la destination,
+ou glisse de l’une à l’autre. Un dépôt ne valide jamais le diagnostic.
+Utilise le clavier AZERTY des profils et de l’éditeur HTML. Maintiens
+Effacer une demi-seconde pour répéter la suppression.
+
+F3 ou toucher le bandeau pour masquer ou retrouver les mesures.
+Paramètres → Tester les commandes affiche les boutons et les quatre axes.
+Le GPIO est désactivé par défaut. Lire COMMANDES.md avant toute activation.
+Au clavier virtuel, utiliser la croix puis A, Y pour Maj, X pour effacer
+et Select pour valider.
+
+Le premier lancement passe en plein écran sur une dalle 800 × 480.
+F11 change de mode. Le choix reste enregistré dans Paramètres.
+
+Le clavier AZERTY intégré s’ouvre au premier lancement de Jouer et
+dans Profil → Créer un profil. Touche les boutons ou clique dessus.
+Pour écrire Zoé, appuie sur Maj, z, o, é puis Valider.
+Maj s’applique à la prochaine lettre. Effacer retire le dernier caractère.
+Retour annule la création. Le pseudo est limité à 16 caractères.
+Un clavier physique reste utilisable avec Entrée et Échap.
+
+Commandes du lanceur et du jeu
+- Reprendre ou Jouer ouvre ta partie. Sans profil actif, crée ou choisis
+  un profil. Le compteur regroupe 13 badges, un par atelier.
+- Touche « Où sont les ateliers ? » ou appuie sur F1 pour afficher
+  les directions et ta progression par lieu.
+- Paramètres affiche le mode écran et les commandes. Touche un réglage
+  ou utilise les flèches puis Entrée. Retour ou Échap ferme cette page.
+- Réduire les animations fige les jets et Caramiel au repos.
+  La marche, le sprint et les collisions sont conservés.
+- Performance réduit la cadence des jets. Les mouvements restent identiques.
+- Au tactile, glisse sous les boutons en jeu et relâche pour arrêter.
+- Manette SDL2, croix ou stick gauche, A valide, B revient, Start met
+  en pause, LB ou RB accélère. Stick droit puis A pour pointer et cliquer.
+- Marche avec les flèches ou ZQSD. Maintiens Maj pour sprinter.
+- Échap ou P ouvre la pause et enregistre ta position.
+- Dans la pause, sélectionne Accueil pour revenir au lanceur.
+- Quitte normalement avant de couper le courant.
+
+Les profils Rust restent séparés dans ~/.local/share/console-ciel-rust/
+ou sous $XDG_DATA_HOME si ce dossier est configuré. Les profils Godot
+sont indépendants. Les graphismes sont intégrés dans le programme.
+
+Journal et enquêtes
+Crée ou sélectionne un profil puis ouvre Enquêtes sur l’accueil.
+Choisis un dossier et le niveau Guidé ou Expert pour rejoindre le poste.
+Touche Examiner, ou appuie sur A ou Espace. Compare deux ou trois relevés.
+Sélectionne le relevé suspect puis Isole la panne. Y donne un indice.
+Une fois le diagnostic confirmé, lance la réparation, teste le résultat
+et signe le rapport. Ouvre Enquêtes pour retrouver tes relevés et reprendre.
+Les manipulations non terminées reprennent au début de leur étape.
+
+Chaque dossier rapporte une médaille unique. La boutique permet d’appliquer
+des fonds débloqués par tes résultats. Aucune dépense ni connexion.
+Aide puis Mes badges affiche les 13 ateliers. Les enquêtes restent facultatives.
+Paramètres propose le son des confirmations et une copie du profil actif.
+Les copies copie-*.txt se trouvent dans le même dossier que les sauvegardes.
+Copie tout ce dossier pour transférer les profils et les journaux du jeu.
+
+Ville et missions CIEL
+Depuis la fontaine, va à gauche jusqu’à l’avenue, remonte un peu puis
+longe la façade sud du bâtiment A. Le bouton Plan indique ta position.
+Les trois portes CIEL sont entre le bâtiment A et les commerces.
+Utilise Espace ou le bouton Entrer. Approche un poste, valide, puis
+utilise les boutons ou les flèches et Entrée. Échap quitte une activité.
+
+De gauche à droite
+- Informatique : remplace les barrettes ou le SSD de la tour.
+  Au centre, sélectionne Écran noir. Touche une prise active pour
+  débrancher le câble. Rebranche-le et vérifie la source de l’écran.
+- Serveurs : change le disque en panne ou restaure une copie dans le simulateur.
+- Réseau : corrige le port Ethernet et câble le PC et le serveur.
+  Au centre, ouvre Maintenance. Raccorde la fiche au réseau Atelier,
+  demande une adresse IP avec DHCP et teste le serveur avec le ping.
+
+Tour PC
+Débranche la fiche à gauche. Touche le panneau puis les loquets.
+Sélectionne la pièce, puis sa destination. Pose les anciennes pièces
+sur le tapis vert. Utilise Retourner pour aligner l’encoche orange.
+Appuie aux deux extrémités puis contrôle, referme et redémarre avec ON.
+Pour le SSD, utilise Visser avant le contrôle.
+
+Maison du web designer
+Sur le plan, cherche Studio web au nord-est, au-dessus du CTF.
+À gauche, Nora demande de corriger un titre. À droite, répare un lien.
+Touche le code pour placer le curseur. Utilise Effacer puis le clavier
+intégré. Tester actualise la page de démo sans accès à Internet.
+
+Chaque activité donne une explication après réussite. Rejouer conserve
+la validation. Le Ritz se visite librement. Le local informatique reste
+quittable pour les profils enregistrés dedans.
+
+Au nord de la fontaine, entre au lycée Louise Michel. Va vers le bureau,
+parle à la surveillante et demande-lui de rejoindre les ateliers.
+Dans le couloir, les ateliers 1, 2 et 5 sont en haut, 3 et 4 en bas.
+L’atelier 1 mène au laboratoire City CIEL par la gauche. En salle cyber,
+va à droite pour la porte sécurisée. Retour à l’accueil par la gauche
+du couloir des ateliers ou par le bas de la salle cyber.
+
+Au laboratoire, applique les réglages, trace le chemin et teste le ping.
+
+Les profils AZERTY, Ritz, Ville et Ateliers sont acceptés. Le studio utilise
+le format v5 que les versions précédentes ne lisent pas. Les missions
+terminées sont enregistrées par profil. Une tentative interrompue
+reprend au début.
+
+Essai de quatre minutes
+0:00  Crée un profil, vérifie le clavier, puis les réglages et F11.
+0:45  Marche et sprinte autour du bassin, puis dirige-toi vers l’ouest.
+1:30  Entre, ressors et reviens dans la boutique informatique.
+2:00  Ouvre l’atelier RAM. Débranche, ouvre le panneau, touche les loquets.
+2:30  Au centre, teste l’écran, corrige le câble et la source, puis valide.
+3:30  Reviens à l’accueil puis relance avec le même script. Vérifie le
+      profil, les réglages et la progression. Compare le trajet à tiloloti 7c173405.
+
+La cible reste 30 images/s. Le compteur affiche aussi le P95 et la RAM.
+
+Dépannage
+Vérifie que dpkg --print-architecture affiche arm64.
+SDL2 et libpng sont dans lib/. Le bureau et ses pilotes restent nécessaires.
+En cas de bibliothèque absente, utilise
+LD_LIBRARY_PATH="$PWD/lib" ldd ./console-ciel-arm64
+Sur Bookworm, les paquets graphiques sont libsdl2-2.0-0 et libpng16-16.
+Sur Trixie, utilise libsdl2-2.0-0 et libpng16-16t64.
+Si le pilote graphique pose problème, essaie cette commande.
+
+SDL_RENDER_DRIVER=software sh Lancer_Console_CIEL.sh
+
+Après installation des dépendances, le jeu fonctionne hors ligne.
+Validation sous QEMU ARM64 et événements tactiles simulés dans SDL.
+Essai sur Raspberry Pi et écran tactile physiques à faire.

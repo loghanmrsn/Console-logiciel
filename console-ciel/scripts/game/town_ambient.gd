@@ -20,9 +20,8 @@ func _ready() -> void:
 		var sprite := AnimatedSprite2D.new()
 		sprite.sprite_frames = preload("res://assets/art/character/walk.tres")
 		sprite.speed_scale = 0.7
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		sprite.scale = Vector2.ONE*.32
-		sprite.modulate = [Color("e2d2c4"),Color("b6cbd9"),Color("c6d4b6"),Color("d5bdd0")][index%4]
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.scale = Vector2.ONE*(41.0/49.0)
 		sprite.position = route[corner]
 		sprite.play("right")
 		add_child(sprite)

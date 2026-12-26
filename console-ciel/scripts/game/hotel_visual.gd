@@ -88,7 +88,7 @@ func _hall_signage() -> void:
 	_text("HÔTEL RITZ", Vector2(3200, 3320), 37, INK, true)
 	_text("★ ★ ★ ★ ★", Vector2(3200, 3360), 23, GOLD, true)
 	_text("RÉCEPTION", Vector2(3200, 3587), 25, INK, true)
-	_person(Vector2(3200, 3402), false)
+	_person(Vector2(3200, 3420), 50)
 	var outage := bool(state.get("reserved", false)) and not bool(state.get("repaired", false))
 	_rounded(Rect2(3410, 3390, 86, 46), Color("35464c"), 4)
 	draw_circle(Vector2(3479, 3403), 4, Color("d2936b") if outage else Color("93bea6"))
@@ -538,19 +538,12 @@ func _suitcase(at: Vector2) -> void:
 func _seated_guest(at: Vector2) -> void:
 	# The guest remains visibly seated between the repeated rest choices.
 	_rounded(Rect2(at + Vector2(-20, 20), Vector2(40, 10)), Color("78918c"), 5)
-	draw_line(at + Vector2(-7, 12), at + Vector2(-11, 29), Color("405563"), 8)
-	draw_line(at + Vector2(7, 12), at + Vector2(11, 29), Color("405563"), 8)
-	_rounded(Rect2(at + Vector2(-14, -12), Vector2(28, 30)), Color("557d95"), 7)
-	draw_circle(at + Vector2(0, -22), 12, Color("c9ac8c"))
-	draw_arc(at + Vector2(0, -24), 11, PI, TAU, 16, Color("60584b"), 6, true)
-	draw_line(at + Vector2(-14, -2), at + Vector2(-10, 15), Color("c9ac8c"), 6)
-	draw_line(at + Vector2(14, -2), at + Vector2(10, 15), Color("c9ac8c"), 6)
+	_person(at + Vector2(0, 24), 64)
 
-func _person(at: Vector2, _guest: bool) -> void:
-	draw_circle(at + Vector2(0, -17), 13, Color("d0b28d"))
-	_rounded(Rect2(at + Vector2(-15, -5), Vector2(30, 22)), INK, 6)
-	draw_colored_polygon(PackedVector2Array([at + Vector2(-5, -5), at + Vector2(5, -5), at + Vector2(0, 8)]), IVORY)
-	draw_circle(at + Vector2(0, 5), 3, GOLD)
+func _person(at: Vector2, width: float) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var art := preload("res://assets/art/character/walk.tres").get_frame_texture("down", 0)
+	draw_texture_rect(art, Rect2(at - Vector2(width * .5, width), Vector2.ONE * width), false)
 
 func _chandelier(at: Vector2) -> void:
 	draw_circle(at + Vector2(5, 9), 100, Color("dfd6c1"))
